@@ -64,6 +64,9 @@
     html[data-livery="jdm"] #livery-ribbon {
       background: linear-gradient(90deg, #06b6d4 0%, #06b6d4 52%, #18181b 52%, #18181b 56%, #f43f5e 56%, #f43f5e 100%);
     }
+    html[data-livery="sakura"] #livery-ribbon {
+      background: linear-gradient(90deg, #ec4899 0%, #ec4899 42%, #f9a8d4 42%, #f9a8d4 72%, #fb7185 72%, #fb7185 100%);
+    }
     html[data-livery] .content-scroll {
       background-image:
         repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 6px, transparent 6px, transparent 14px);
@@ -79,6 +82,9 @@
     }
     html[data-livery="jdm"] .brand-bar {
       background: linear-gradient(125deg, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0.12) 52%, rgba(244, 63, 94, 0.18) 72%, transparent 90%);
+    }
+    html[data-livery="sakura"] .brand-bar {
+      background: linear-gradient(125deg, rgba(236, 72, 153, 0.18) 0%, rgba(249, 168, 212, 0.2) 55%, rgba(251, 113, 133, 0.16) 78%, transparent 92%);
     }
 
     button, input, select {
@@ -2210,7 +2216,10 @@
       { id: 'livery-gulf',   name: { en: 'Gulf Racing Livery',    ar: 'ليفري Gulf Racing' },    primary: '#f97316', bg: '#0b1220', card: '#131d31', fg: '#f1f5f9', livery: 'gulf',    swatch: 'linear-gradient(135deg,#38bdf8 50%,#f97316 50%)' },
       { id: 'livery-martini',name: { en: 'Martini Racing Livery', ar: 'ليفري Martini Racing' }, primary: '#ef4444', bg: '#0d111a', card: '#161d2b', fg: '#f8fafc', livery: 'martini', swatch: 'linear-gradient(135deg,#1d4ed8 33%,#38bdf8 33% 66%,#ef4444 66%)' },
       { id: 'livery-rosso',  name: { en: 'Carbon Rosso Livery',   ar: 'ليفري Carbon Rosso' },   primary: '#dc2626', bg: '#110d0e', card: '#1c1416', fg: '#faf5f5', livery: 'rosso',   swatch: 'linear-gradient(135deg,#dc2626 65%,#facc15 65%)' },
-      { id: 'livery-jdm',    name: { en: 'JDM Drift Livery',      ar: 'ليفري JDM Drift' },      primary: '#06b6d4', bg: '#0c0d12', card: '#161822', fg: '#f4f4f5', livery: 'jdm',     swatch: 'linear-gradient(135deg,#06b6d4 50%,#f43f5e 50%)' }
+      { id: 'livery-jdm',    name: { en: 'JDM Drift Livery',      ar: 'ليفري JDM Drift' },      primary: '#06b6d4', bg: '#0c0d12', card: '#161822', fg: '#f4f4f5', livery: 'jdm',     swatch: 'linear-gradient(135deg,#06b6d4 50%,#f43f5e 50%)' },
+      { id: 'sakura-light',  name: { en: 'Sakura Pink',           ar: 'وردي ساكورا (فاتح)' },   primary: '#ec4899', bg: '#fff5f8', card: '#ffffff', fg: '#3b1224' },
+      { id: 'velvet-rose',   name: { en: 'Velvet Rose',           ar: 'وردي مخملي (داكن)' },    primary: '#f472b6', bg: '#150d14', card: '#211520', fg: '#fdf2f8' },
+      { id: 'livery-sakura', name: { en: 'Sakura Pink Livery',    ar: 'ليفري وردي ساكورا' },    primary: '#ec4899', bg: '#180e16', card: '#241521', fg: '#fdf2f8', livery: 'sakura',  swatch: 'linear-gradient(135deg,#ec4899 45%,#f9a8d4 45% 75%,#fb7185 75%)' }
     ];
 
     function hexToRgb(hex) {
