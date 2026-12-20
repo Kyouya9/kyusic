@@ -1066,6 +1066,177 @@
       .vol-controls { display: none; }
       .mini-track { max-width: 48%; }
     }
+
+    /* =========================================================================
+       VISUAL POLISH LAYER (Spotify / Apple Music Grade Aesthetics — 0% CPU)
+       ========================================================================= */
+    .brand-icon {
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--ng-primary) 34%, transparent);
+    }
+    .brand-title {
+      font-size: 18px;
+      letter-spacing: -0.025em;
+    }
+
+    .btn-primary {
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--ng-primary) 26%, transparent);
+      transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--ng-primary) 36%, transparent);
+    }
+
+    .nav-item {
+      position: relative;
+      padding: 9px 12px;
+      border-radius: 11px;
+    }
+    .nav-item.active {
+      background: color-mix(in srgb, var(--ng-primary) 13%, var(--ng-surface));
+      color: var(--ng-fg);
+      box-shadow: inset 3px 0 0 var(--ng-primary);
+    }
+    html[dir="rtl"] .nav-item.active {
+      box-shadow: inset -3px 0 0 var(--ng-primary);
+    }
+    .nav-item.active svg {
+      color: var(--ng-primary);
+    }
+
+    .topbar {
+      padding: 13px 22px;
+      background: color-mix(in srgb, var(--ng-bg) 92%, var(--ng-card));
+    }
+    .search-input {
+      border-radius: 999px;
+      padding-top: 8.5px;
+      padding-bottom: 8.5px;
+      background: color-mix(in srgb, var(--ng-card) 88%, var(--ng-surface));
+    }
+    .search-input:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ng-primary) 18%, transparent);
+    }
+
+    .content-scroll {
+      padding: 20px 24px 28px;
+      background-image: radial-gradient(ellipse 85% 220px at 50% -40px, color-mix(in srgb, var(--ng-primary) 12%, transparent), transparent 72%);
+    }
+    html[data-livery] .content-scroll {
+      background-image:
+        radial-gradient(ellipse 85% 220px at 50% -40px, color-mix(in srgb, var(--ng-primary) 14%, transparent), transparent 72%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 6px, transparent 6px, transparent 14px);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .track-list-card {
+      border-radius: 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    }
+    .track-row {
+      padding: 11px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ng-border) 70%, transparent);
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .track-row:hover {
+      background: color-mix(in srgb, var(--ng-surface) 85%, transparent);
+    }
+    .track-row.is-current {
+      background: color-mix(in srgb, var(--ng-primary) 11%, var(--ng-surface));
+      box-shadow: inset 3px 0 0 var(--ng-primary);
+    }
+    html[dir="rtl"] .track-row.is-current {
+      box-shadow: inset -3px 0 0 var(--ng-primary);
+    }
+    .track-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+
+    /* Elevated Right Now Playing Panel */
+    #now-playing-panel {
+      width: 316px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--ng-primary) 8%, var(--ng-sidebar)) 0%, var(--ng-sidebar) 220px);
+    }
+    .np-cover-wrap {
+      max-width: 236px;
+      border-radius: 18px;
+      box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .np-cover-wrap:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.65);
+    }
+    .lyrics-card {
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--ng-card) 85%, var(--ng-bg));
+    }
+
+    /* Elevated Bottom Player Dock with Filled Sliders */
+    .player-footer {
+      padding: 11px 22px 13px;
+      background: color-mix(in srgb, var(--ng-card) 94%, var(--ng-bg));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.16);
+    }
+    .play-circle {
+      width: 44px;
+      height: 44px;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--ng-primary) 36%, transparent);
+    }
+    .play-circle:hover {
+      transform: scale(1.04);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--ng-primary) 46%, transparent);
+    }
+    .mini-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    input[type="range"].nagham-range::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--ng-primary) 0%,
+        var(--ng-primary) var(--fill, 0%),
+        var(--ng-border) var(--fill, 0%),
+        var(--ng-border) 100%
+      );
+    }
+    input[type="range"].nagham-range::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--ng-primary) 0%,
+        var(--ng-primary) var(--fill, 0%),
+        var(--ng-border) var(--fill, 0%),
+        var(--ng-border) 100%
+      );
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-box {
+      border-radius: 20px;
+      animation: modalPop 0.16s ease-out;
+    }
+    .track-menu {
+      border-radius: 14px;
+      animation: modalPop 0.12s ease-out;
+    }
   </style>
 </head>
 <body>
@@ -3154,6 +3325,8 @@
 
     function onSeekInput(val) {
       isSeeking = true;
+      const slider = document.getElementById('seek-slider');
+      if (slider) slider.style.setProperty('--fill', val + '%');
       document.getElementById('time-current').textContent = formatTime((parseFloat(val) / 100) * getTotalDurationSec());
     }
 
@@ -3163,12 +3336,21 @@
       if (tot > 0) seekTo((parseFloat(val) / 100) * tot);
     }
 
+    function syncVolumeSliderFill() {
+      const vs = document.getElementById('volume-slider');
+      if (!vs) return;
+      const v = state.muted ? 0 : state.volume;
+      vs.value = v;
+      vs.style.setProperty('--fill', Math.round(v * 100) + '%');
+    }
+
     function setVolume(val) {
       state.volume = parseFloat(val);
       state.muted = state.volume === 0;
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
       ytEngine.applyAudioSettings();
+      syncVolumeSliderFill();
       saveState();
       updateVolumeIcon();
     }
@@ -3178,7 +3360,7 @@
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
       ytEngine.applyAudioSettings();
-      document.getElementById('volume-slider').value = state.muted ? 0 : state.volume;
+      syncVolumeSliderFill();
       updateVolumeIcon();
     }
 
@@ -3743,7 +3925,7 @@
       document.getElementById('shuffle-btn').classList.toggle('active', state.shuffle);
       document.getElementById('repeat-btn').classList.toggle('active', state.repeatMode !== 'off');
       document.getElementById('repeat-one-badge').classList.toggle('hidden', state.repeatMode !== 'one');
-      document.getElementById('volume-slider').value = state.muted ? 0 : state.volume;
+      syncVolumeSliderFill();
       document.getElementById('speed-btn').textContent = SPEEDS[state.speedIndex] + 'x';
       updateVolumeIcon();
     }
@@ -3840,7 +4022,9 @@
       document.getElementById('time-total').textContent = tot > 0 ? formatTime(tot) : (getCurrentTrack()?.source === 'youtube' ? 'YT' : '0:00');
       const slider = document.getElementById('seek-slider');
       slider.disabled = tot <= 0;
-      slider.value = tot > 0 ? Math.min(100, (cur / tot) * 100) : 0;
+      const pct = tot > 0 ? Math.min(100, (cur / tot) * 100) : 0;
+      slider.value = pct;
+      slider.style.setProperty('--fill', pct + '%');
       syncActiveLyricLine(cur);
     }
 
