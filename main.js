@@ -4,6 +4,11 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
+// Disable GPU Hardware Acceleration completely (0% GPU usage)
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-gpu-compositing');
+
 const REMOTE_HTML_URL = 'https://kyouya9.github.io/kyusic/index.html';
 const PREFERRED_PORT = 47821;
 
