@@ -1115,6 +1115,13 @@
             </span>
             <span id="count-url" class="nav-count tabular-nums">0</span>
           </button>
+          <button data-view="spotify" onclick="setView('spotify')" class="nav-item">
+            <span class="nav-item-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/><path d="M7 8.5c3.5-1 7.5-1 11 .8"/></svg>
+              <span>Spotify</span>
+            </span>
+            <span id="count-spotify" class="nav-count tabular-nums">0</span>
+          </button>
         </div>
 
         <div class="nav-group">
@@ -1147,6 +1154,11 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="spotify-top-btn" onclick="openModal('spotify-modal')" class="btn-outline" title="Connect Spotify">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
+            <span id="spotify-top-label" class="hide-sm">Spotify</span>
+          </button>
+
           <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing & Lyrics">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <span class="hide-sm" data-i18n="btnLyricsPanel">Lyrics</span>
@@ -1253,6 +1265,11 @@
             <span id="viz-mode-label" class="mono">Web Audio</span>
           </div>
           <canvas id="visualizer-canvas" height="44"></canvas>
+        </div>
+
+        <!-- Compact Spotify Player (visible only for Spotify items) -->
+        <div id="spotify-embed-card" class="hidden" style="border-radius:12px;overflow:hidden;border:1px solid var(--ng-border);background:var(--ng-bg);">
+          <iframe id="spotify-iframe" style="border-radius:12px;display:block;" src="" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
 
         <!-- Synced & Editable Lyrics -->
@@ -1406,6 +1423,7 @@
       <div class="tabs-bar">
         <button data-addtab="local" onclick="switchAddTab('local')" class="add-tab active" data-i18n="tabLocal">Local Files</button>
         <button data-addtab="youtube" onclick="switchAddTab('youtube')" class="add-tab" data-i18n="tabYoutube">YouTube Link</button>
+        <button data-addtab="spotify" onclick="switchAddTab('spotify')" class="add-tab">Spotify</button>
         <button data-addtab="url" onclick="switchAddTab('url')" class="add-tab" data-i18n="tabUrl">Direct Audio URL</button>
       </div>
       <div class="modal-body">
@@ -1436,6 +1454,24 @@
             </div>
           </div>
           <button type="submit" class="btn-primary btn-full" data-i18n="ytSubmit">Add YouTube Song</button>
+        </form>
+
+        <form id="add-panel-spotify" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitSpotifyTrack(event)">
+          <div class="form-field">
+            <label for="sp-url-input" data-i18n="spUrlLabel">Spotify Song, Album, or Playlist URL</label>
+            <input id="sp-url-input" type="url" required placeholder="https://open.spotify.com/track/..." class="text-input" dir="ltr" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="sp-title-input" data-i18n="songTitleLabel">Song Title</label>
+              <input id="sp-title-input" type="text" required placeholder="e.g. Starboy" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="sp-artist-input" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="sp-artist-input" type="text" placeholder="e.g. The Weeknd" class="text-input" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary btn-full" data-i18n="spSubmit">Add from Spotify</button>
         </form>
 
         <form id="add-panel-url" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitUrlTrack(event)">
@@ -1625,6 +1661,67 @@
     </div>
   </div>
 
+  <!-- MODAL 7: Connect Spotify Account -->
+  <div id="spotify-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'spotify-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="spModalTitle">Connect Spotify</h3>
+        <button class="icon-btn" onclick="closeModal('spotify-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Quick Option: No setup needed -->
+        <div style="padding:11px 12px;border-radius:12px;background:var(--ng-bg);border:1px solid var(--ng-border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span class="hint-text" style="flex:1;min-width:180px;" data-i18n="spQuickHint">Want to add a Spotify song/playlist link without setup?</span>
+          <button onclick="closeModal('spotify-modal'); openModal('add-modal'); switchAddTab('spotify');" class="btn-soft" data-i18n="spQuickBtn">Paste Spotify Link</button>
+        </div>
+
+        <!-- Connected Account View -->
+        <div id="sp-connected-view" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="padding:12px;border-radius:12px;background:var(--ng-bg);border:1px solid var(--ng-primary);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <p style="margin:0;font-weight:800;font-size:14px;" id="sp-user-name">Spotify Connected</p>
+              <p class="hint-text" data-i18n="spConnectedSub">Your Spotify account is linked to Kyusic.</p>
+            </div>
+            <span class="badge" style="background:var(--ng-primary);color:var(--ng-primary-fg);">✓ Active</span>
+          </div>
+          <button id="sp-sync-btn" onclick="importSpotifyLibrary()" class="btn-primary btn-full" data-i18n="spSyncBtn">Import My Spotify Playlists &amp; Liked Songs</button>
+          <button onclick="disconnectSpotify()" class="btn-outline btn-full" style="color:var(--ng-danger);" data-i18n="spDisconnectBtn">Disconnect Spotify</button>
+        </div>
+
+        <!-- Setup / Connect View -->
+        <form id="sp-connect-form" style="display:flex;flex-direction:column;gap:12px;" onsubmit="startSpotifyLogin(event)">
+          <p class="hint-text" data-i18n="spStepsIntro">To sync your Spotify playlists &amp; liked songs directly:</p>
+          <ol style="margin:0;padding-inline-start:18px;font-size:12px;color:var(--ng-muted);line-height:1.7;">
+            <li data-i18n="spStep1">Open Spotify Developer Dashboard and click "Create app".</li>
+            <li data-i18n="spStep2">Copy the Redirect URI below and paste it into your app's Redirect URIs.</li>
+            <li data-i18n="spStep3">Copy your Client ID, paste it below, and click Connect.</li>
+          </ol>
+
+          <div style="display:flex;gap:6px;align-items:center;">
+            <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer" class="btn-outline" style="flex:1;" data-i18n="spOpenDash">Open Spotify Dashboard ↗</a>
+          </div>
+
+          <div class="form-field">
+            <label data-i18n="spRedirectLabel">Redirect URI (Copy &amp; paste in Spotify Dashboard)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="sp-redirect-uri" type="text" readonly class="text-input mono" dir="ltr" style="font-size:12px;" />
+              <button type="button" onclick="copySpotifyRedirect()" class="btn-soft" data-i18n="btnCopy">Copy</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="sp-client-id" data-i18n="spClientIdLabel">Spotify Client ID</label>
+            <input id="sp-client-id" type="text" required placeholder="Paste your 32-character Client ID" class="text-input mono" dir="ltr" />
+          </div>
+
+          <button type="submit" class="btn-primary btn-full" data-i18n="spConnectBtn">Connect Spotify Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 0. INTERNATIONALIZATION (Default: English LTR, Switchable to Arabic RTL)
@@ -1786,7 +1883,32 @@
         menuAddToAlbum: 'Add to Album / Playlist',
         menuNewAlbum: 'New Album with this Song',
         menuEditLyrics: 'Edit Lyrics',
-        menuDelete: 'Delete Song'
+        menuDelete: 'Delete Song',
+        spUrlLabel: 'Spotify Song, Album, or Playlist URL',
+        spSubmit: 'Add from Spotify',
+        spModalTitle: 'Connect Spotify',
+        spQuickHint: 'Want to add a Spotify song/playlist link without setup?',
+        spQuickBtn: 'Paste Spotify Link',
+        spConnectedSub: 'Your Spotify account is linked to Kyusic.',
+        spSyncBtn: 'Import My Spotify Playlists & Liked Songs',
+        spDisconnectBtn: 'Disconnect Spotify',
+        spStepsIntro: 'To sync your Spotify playlists & liked songs directly:',
+        spStep1: 'Open Spotify Developer Dashboard and click "Create app".',
+        spStep2: 'Copy the Redirect URI below and paste it into your app\'s Redirect URIs.',
+        spStep3: 'Copy your Client ID, paste it below, and click Connect.',
+        spOpenDash: 'Open Spotify Dashboard ↗',
+        spRedirectLabel: 'Redirect URI (Copy & paste in Spotify Dashboard)',
+        spClientIdLabel: 'Spotify Client ID',
+        spConnectBtn: 'Connect Spotify Account',
+        btnCopy: 'Copy',
+        toastSpInvalid: 'Invalid Spotify URL (use a track, album, or playlist link)',
+        toastSpAdded: 'Added from Spotify',
+        toastCopied: 'Copied to clipboard',
+        toastSpConnected: 'Spotify connected!',
+        toastSpDisconnected: 'Spotify disconnected',
+        toastSpSyncing: 'Importing your Spotify library...',
+        toastSpSynced: (t, p) => `Imported ${t} songs & ${p} playlists from Spotify!`,
+        toastSpAuthErr: 'Spotify sign-in failed — check your Client ID & Redirect URI'
       },
       ar: {
         dir: 'rtl',
@@ -1944,7 +2066,32 @@
         menuAddToAlbum: 'إضافة إلى ألبوم / قائمة',
         menuNewAlbum: 'ألبوم جديد بهذه الأغنية',
         menuEditLyrics: 'تعديل الكلمات',
-        menuDelete: 'حذف الأغنية'
+        menuDelete: 'حذف الأغنية',
+        spUrlLabel: 'رابط أغنية أو ألبوم أو قائمة تشغيل من Spotify',
+        spSubmit: 'إضافة من Spotify',
+        spModalTitle: 'ربط حساب Spotify',
+        spQuickHint: 'تبي تضيف رابط أغنية أو قائمة Spotify بدون إعداد؟',
+        spQuickBtn: 'لصق رابط Spotify',
+        spConnectedSub: 'حسابك في Spotify مربوط الآن مع Kyusic.',
+        spSyncBtn: 'استيراد قوائمي وأغانيّ المفضلة من Spotify',
+        spDisconnectBtn: 'فصل حساب Spotify',
+        spStepsIntro: 'لسحب قوائمك وأغانيك المفضلة من حسابك في Spotify:',
+        spStep1: 'افتح Spotify Developer Dashboard واضغط "Create app".',
+        spStep2: 'انسخ رابط Redirect URI بالأسفل والصقه في خانة Redirect URIs.',
+        spStep3: 'انسخ الـ Client ID والصقه هنا واضغط ربط الحساب.',
+        spOpenDash: 'فتح لوحة مطوري Spotify ↗',
+        spRedirectLabel: 'رابط Redirect URI (انسخه والصقه في لوحة Spotify)',
+        spClientIdLabel: 'معرّف التطبيق (Spotify Client ID)',
+        spConnectBtn: 'ربط حساب Spotify',
+        btnCopy: 'نسخ',
+        toastSpInvalid: 'رابط Spotify غير صالح (استخدم رابط أغنية أو ألبوم أو قائمة)',
+        toastSpAdded: 'تمت الإضافة من Spotify',
+        toastCopied: 'تم النسخ',
+        toastSpConnected: 'تم ربط حساب Spotify بنجاح!',
+        toastSpDisconnected: 'تم فصل حساب Spotify',
+        toastSpSyncing: 'جاري استيراد مكتبتك من Spotify...',
+        toastSpSynced: (t, p) => `تم استيراد ${t} أغنية و ${p} قائمة من Spotify!`,
+        toastSpAuthErr: 'تعذر تسجيل الدخول — تأكد من Client ID و Redirect URI'
       }
     };
 
@@ -2666,6 +2813,10 @@
       localAudio.pause();
       streamAudio.pause();
       ytEngine.stop();
+      const spCard = document.getElementById('spotify-embed-card');
+      const spFrame = document.getElementById('spotify-iframe');
+      if (spCard) spCard.classList.add('hidden');
+      if (spFrame) spFrame.src = '';
     }
 
     async function playTrack(trackId, autoPlay = true) {
@@ -2679,6 +2830,17 @@
       if (track.source === 'youtube') {
         document.getElementById('viz-mode-label').textContent = 'YouTube Audio';
         ytEngine.load(track, autoPlay);
+      } else if (track.source === 'spotify') {
+        document.getElementById('viz-mode-label').textContent = 'Spotify';
+        const spCard = document.getElementById('spotify-embed-card');
+        const spFrame = document.getElementById('spotify-iframe');
+        const spType = track.spotifyType || 'track';
+        if (spCard && spFrame && track.spotifyId) {
+          spFrame.height = spType === 'track' ? '152' : '352';
+          spFrame.src = `https://open.spotify.com/embed/${spType}/${track.spotifyId}?utm_source=generator&theme=0`;
+          spCard.classList.remove('hidden');
+          toggleNowPlayingPanel(true);
+        }
       }
 
       if (track.source === 'demo') {
@@ -3280,7 +3442,7 @@
     }
 
     function sourceLabel(src) {
-      return { local: tr('srcLocal'), youtube: tr('srcYoutube'), url: tr('srcUrl'), demo: tr('srcDemo') }[src] || src;
+      return { local: tr('srcLocal'), youtube: tr('srcYoutube'), spotify: 'Spotify', url: tr('srcUrl'), demo: tr('srcDemo') }[src] || src;
     }
 
     function formatTime(sec) {
@@ -3296,7 +3458,7 @@
     function getFilteredTracks() {
       let list = state.tracks;
       if (state.currentView === 'favorites') list = list.filter(t => state.favorites.includes(t.id));
-      else if (['local', 'youtube', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
+      else if (['local', 'youtube', 'spotify', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
       else if (state.currentView.startsWith('pl-')) {
         const pl = state.playlists.find(p => p.id === state.currentView);
         list = (pl ? pl.trackIds : []).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
@@ -3314,6 +3476,8 @@
       document.getElementById('count-local').textContent = state.tracks.filter(t => t.source === 'local').length;
       document.getElementById('count-youtube').textContent = state.tracks.filter(t => t.source === 'youtube').length;
       document.getElementById('count-url').textContent = state.tracks.filter(t => t.source === 'url').length;
+      const spCount = document.getElementById('count-spotify');
+      if (spCount) spCount.textContent = state.tracks.filter(t => t.source === 'spotify').length;
 
       document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === state.currentView);
@@ -3419,6 +3583,7 @@
         favorites: tr('navFavorites'),
         local: tr('navLocal'),
         youtube: tr('navYoutube'),
+        spotify: 'Spotify',
         url: tr('navUrl')
       };
       if (state.currentView.startsWith('pl-')) {
@@ -3686,7 +3851,7 @@
     }
 
     function switchAddTab(tab) {
-      ['local', 'youtube', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
+      ['local', 'youtube', 'spotify', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
       document.querySelectorAll('.add-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.addtab === tab));
     }
 
@@ -3909,6 +4074,7 @@
       if (id === 'add-modal') switchAddTab('local');
       if (id === 'theme-modal') { renderThemePresets(); syncThemeModalInputs(); }
       if (id === 'album-modal') { switchAlbumTab('folder'); updateAlbumStagedSummary(); }
+      if (id === 'spotify-modal') updateSpotifyModalUI();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -4032,9 +4198,270 @@
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
         closeTrackMenu();
-        ['theme-modal', 'add-modal', 'album-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        ['theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
+
+    // =========================================================================
+    // 11D. SPOTIFY INTEGRATION (Direct Links + PKCE OAuth Account Sync)
+    // =========================================================================
+    const SP_STORAGE_KEY = 'kyusic_spotify_auth_v1';
+
+    function getSpotifyAuth() {
+      try { return JSON.parse(localStorage.getItem(SP_STORAGE_KEY) || 'null'); } catch (_) { return null; }
+    }
+
+    function saveSpotifyAuth(obj) {
+      try {
+        if (!obj) localStorage.removeItem(SP_STORAGE_KEY);
+        else localStorage.setItem(SP_STORAGE_KEY, JSON.stringify(obj));
+      } catch (_) {}
+    }
+
+    function getSpotifyRedirectUri() {
+      if (location.protocol.startsWith('http')) {
+        return location.origin + location.pathname;
+      }
+      return 'http://127.0.0.1:47821/';
+    }
+
+    function parseSpotifyUrl(urlStr) {
+      const m = String(urlStr || '').trim().match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/i);
+      if (m) return { type: m[1].toLowerCase(), id: m[2] };
+      const uri = String(urlStr || '').trim().match(/^spotify:(track|album|playlist):([A-Za-z0-9]+)$/i);
+      if (uri) return { type: uri[1].toLowerCase(), id: uri[2] };
+      return null;
+    }
+
+    function submitSpotifyTrack(e) {
+      e.preventDefault();
+      const parsed = parseSpotifyUrl(document.getElementById('sp-url-input').value);
+      if (!parsed) { showToast(tr('toastSpInvalid')); return; }
+      const title = document.getElementById('sp-title-input').value.trim();
+      const artist = document.getElementById('sp-artist-input').value.trim() || 'Spotify';
+      const track = {
+        id: 'sp-' + Date.now(),
+        title,
+        artist,
+        source: 'spotify',
+        spotifyType: parsed.type,
+        spotifyId: parsed.id,
+        duration: 0,
+        artSeed: Math.floor(Math.random() * 100) + 30
+      };
+      state.tracks.unshift(track);
+      saveState();
+      e.target.reset();
+      closeModal('add-modal');
+      showToast(tr('toastSpAdded'));
+      playTrack(track.id, true);
+    }
+
+    function updateSpotifyModalUI() {
+      const uriEl = document.getElementById('sp-redirect-uri');
+      if (uriEl) uriEl.value = getSpotifyRedirectUri();
+
+      const auth = getSpotifyAuth();
+      const connected = !!(auth && auth.accessToken);
+      const topBtn = document.getElementById('spotify-top-btn');
+      const topLbl = document.getElementById('spotify-top-label');
+      if (topBtn) topBtn.classList.toggle('is-active', connected);
+      if (topLbl) topLbl.textContent = connected ? (auth.displayName || 'Spotify ✓') : 'Spotify';
+
+      const connView = document.getElementById('sp-connected-view');
+      const formView = document.getElementById('sp-connect-form');
+      if (connView && formView) {
+        connView.classList.toggle('hidden', !connected);
+        formView.classList.toggle('hidden', connected);
+        if (connected) {
+          document.getElementById('sp-user-name').textContent = auth.displayName || 'Spotify Connected';
+        } else if (auth && auth.clientId) {
+          document.getElementById('sp-client-id').value = auth.clientId;
+        }
+      }
+    }
+
+    function copySpotifyRedirect() {
+      const val = getSpotifyRedirectUri();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(val).then(() => showToast(tr('toastCopied'))).catch(() => {});
+      }
+    }
+
+    function randomString(len) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => chars[b % chars.length]).join('');
+    }
+
+    async function sha256Base64Url(str) {
+      const data = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return btoa(String.fromCharCode(...new Uint8Array(hash)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function startSpotifyLogin(e) {
+      e.preventDefault();
+      const clientId = document.getElementById('sp-client-id').value.trim();
+      if (!clientId) return;
+      const verifier = randomString(64);
+      const challenge = await sha256Base64Url(verifier);
+      const redirectUri = getSpotifyRedirectUri();
+
+      saveSpotifyAuth({ clientId, verifier, redirectUri });
+      const params = new URLSearchParams({
+        response_type: 'code',
+        client_id: clientId,
+        scope: 'user-read-private user-library-read playlist-read-private playlist-read-collaborative',
+        code_challenge_method: 'S256',
+        code_challenge: challenge,
+        redirect_uri: redirectUri
+      });
+      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    }
+
+    async function handleSpotifyCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const err = params.get('error');
+      if (err) {
+        history.replaceState({}, '', location.pathname);
+        showToast(tr('toastSpAuthErr'));
+        return;
+      }
+      if (!code) return;
+
+      const auth = getSpotifyAuth();
+      if (!auth || !auth.clientId || !auth.verifier) return;
+      history.replaceState({}, '', location.pathname);
+
+      try {
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: auth.clientId,
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: auth.redirectUri || getSpotifyRedirectUri(),
+            code_verifier: auth.verifier
+          })
+        });
+        const data = await res.json();
+        if (!data.access_token) throw new Error('No token');
+
+        const meRes = await fetch('https://api.spotify.com/v1/me', {
+          headers: { Authorization: `Bearer ${data.access_token}` }
+        });
+        const me = meRes.ok ? await meRes.json() : {};
+        saveSpotifyAuth({
+          clientId: auth.clientId,
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || '',
+          expiresAt: Date.now() + (data.expires_in || 3600) * 1000,
+          displayName: me.display_name || me.id || 'Spotify'
+        });
+        updateSpotifyModalUI();
+        showToast(tr('toastSpConnected'));
+        openModal('spotify-modal');
+      } catch (_) {
+        showToast(tr('toastSpAuthErr'));
+      }
+    }
+
+    async function importSpotifyLibrary() {
+      const auth = getSpotifyAuth();
+      if (!auth || !auth.accessToken) return;
+      showToast(tr('toastSpSyncing'));
+      const headers = { Authorization: `Bearer ${auth.accessToken}` };
+      let addedTracks = 0;
+      let addedPlaylists = 0;
+
+      try {
+        // 1) Import Liked Songs (up to 50)
+        const likedRes = await fetch('https://api.spotify.com/v1/me/tracks?limit=50', { headers });
+        if (likedRes.status === 401) {
+          disconnectSpotify();
+          showToast(tr('toastSpAuthErr'));
+          return;
+        }
+        if (likedRes.ok) {
+          const likedData = await likedRes.json();
+          const items = likedData.items || [];
+          const likedIds = [];
+          for (const item of items) {
+            const trk = item.track;
+            if (!trk || !trk.id) continue;
+            const existing = state.tracks.find(x => x.spotifyId === trk.id && x.spotifyType === 'track');
+            if (existing) { likedIds.push(existing.id); continue; }
+            const id = 'sp-' + trk.id;
+            const cover = trk.album?.images?.[0]?.url || '';
+            state.tracks.unshift({
+              id,
+              title: trk.name,
+              artist: (trk.artists || []).map(a => a.name).join(', ') || 'Spotify',
+              source: 'spotify',
+              spotifyType: 'track',
+              spotifyId: trk.id,
+              coverData: cover || undefined,
+              duration: Math.round((trk.duration_ms || 0) / 1000),
+              artSeed: Math.floor(Math.random() * 100) + 30
+            });
+            if (!state.favorites.includes(id)) state.favorites.push(id);
+            likedIds.push(id);
+            addedTracks++;
+          }
+          if (likedIds.length > 0 && !state.playlists.some(p => p.id === 'pl-sp-liked')) {
+            state.playlists.unshift({ id: 'pl-sp-liked', name: 'Spotify Liked Songs', isAlbum: true, favorite: true, trackIds: likedIds });
+            addedPlaylists++;
+          }
+        }
+
+        // 2) Import User Playlists (up to 20)
+        const plRes = await fetch('https://api.spotify.com/v1/me/playlists?limit=20', { headers });
+        if (plRes.ok) {
+          const plData = await plRes.json();
+          for (const pl of (plData.items || [])) {
+            if (!pl || !pl.id) continue;
+            const plKey = 'pl-sp-' + pl.id;
+            if (state.playlists.some(x => x.id === plKey)) continue;
+            const trId = 'sppl-' + pl.id;
+            if (!state.tracks.some(x => x.id === trId)) {
+              state.tracks.unshift({
+                id: trId,
+                title: pl.name,
+                artist: pl.owner?.display_name || 'Spotify Playlist',
+                source: 'spotify',
+                spotifyType: 'playlist',
+                spotifyId: pl.id,
+                coverData: pl.images?.[0]?.url || undefined,
+                duration: 0,
+                artSeed: Math.floor(Math.random() * 100) + 40
+              });
+            }
+            state.playlists.push({ id: plKey, name: pl.name, isAlbum: true, favorite: false, trackIds: [trId] });
+            addedPlaylists++;
+          }
+        }
+
+        saveState();
+        renderAll();
+        closeModal('spotify-modal');
+        setView('spotify');
+        showToast(tr('toastSpSynced')(addedTracks, addedPlaylists));
+      } catch (_) {
+        showToast(tr('toastSpAuthErr'));
+      }
+    }
+
+    function disconnectSpotify() {
+      const auth = getSpotifyAuth();
+      saveSpotifyAuth(auth?.clientId ? { clientId: auth.clientId } : null);
+      updateSpotifyModalUI();
+      showToast(tr('toastSpDisconnected'));
+    }
 
     // Boot
     loadState();
@@ -4042,6 +4469,8 @@
     buildEqUI();
     setLanguage(state.lang);
     ytEngine.ensureLoaded();
+    updateSpotifyModalUI();
+    handleSpotifyCallback();
     setInterval(updateProgressUI, 250);
     drawVisualizer();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
