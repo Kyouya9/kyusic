@@ -1000,7 +1000,7 @@
   <audio id="local-audio" preload="metadata"></audio>
   <audio id="stream-audio" preload="metadata"></audio>
   <div id="yt-audio-host" aria-hidden="true">
-    <iframe id="yt-iframe" src="" title="YouTube audio engine" allow="accelerometer; autoplay; encrypted-media"></iframe>
+    <div id="yt-player-slot"></div>
   </div>
 
   <!-- Mobile Sidebar Backdrop -->
@@ -2451,11 +2451,166 @@
       return state.tracks.find(t => t.id === state.currentTrackId) || null;
     }
 
+    // =========================================================================
+    // 4B. YOUTUBE AUDIO ENGINE (Official YouTube IFrame Player API)
+    // =========================================================================
+    const ytEngine = {
+      player: null,
+      ready: false,
+      apiLoading: false,
+      pending: null,
+
+      ensureLoaded() {
+        if (this.player || this.apiLoading) return;
+        if (window.YT && window.YT.Player) {
+          this.initPlayer();
+          return;
+        }
+        this.apiLoading = true;
+        window.onYouTubeIframeAPIReady = () => {
+          this.apiLoading = false;
+          this.initPlayer();
+        };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.onerror = () => { this.apiLoading = false; };
+        document.head.appendChild(tag);
+      },
+
+      initPlayer() {
+        if (this.player) return;
+        const playerVars = {
+          autoplay: 1,
+          controls: 0,
+          rel: 0,
+          playsinline: 1
+        };
+        if (location.protocol.startsWith('http')) {
+          playerVars.origin = location.origin;
+        }
+        this.player = new YT.Player('yt-player-slot', {
+          height: '200',
+          width: '200',
+          playerVars,
+          events: {
+            onReady: () => {
+              this.ready = true;
+              this.applyAudioSettings();
+              if (this.pending) {
+                const p = this.pending;
+                this.pending = null;
+                this.load(p.track, p.autoPlay);
+              }
+            },
+            onStateChange: (ev) => {
+              const cur = getCurrentTrack();
+              if (!cur || cur.source !== 'youtube') return;
+              if (ev.data === YT.PlayerState.PLAYING) {
+                state.isPlaying = true;
+                this.applyAudioSettings();
+                const d = this.getDuration();
+                if (d > 0 && cur.duration !== d) {
+                  cur.duration = d;
+                }
+                renderHeroAndBar();
+                renderTrackList();
+              } else if (ev.data === YT.PlayerState.PAUSED) {
+                if (state.isPlaying) {
+                  state.isPlaying = false;
+                  renderHeroAndBar();
+                  renderTrackList();
+                }
+              } else if (ev.data === YT.PlayerState.ENDED) {
+                onTrackEnded();
+              }
+            },
+            onError: () => {
+              const cur = getCurrentTrack();
+              if (cur && cur.source === 'youtube') {
+                state.isPlaying = false;
+                showToast(tr('toastStreamErr'));
+                renderAll();
+              }
+            }
+          }
+        });
+      },
+
+      applyAudioSettings() {
+        if (!this.ready || !this.player) return;
+        try {
+          this.player.setVolume(Math.round((state.volume || 0) * 100));
+          if (state.muted || state.volume === 0) this.player.mute();
+          else this.player.unMute();
+          this.player.setPlaybackRate(SPEEDS[state.speedIndex] || 1);
+        } catch (_) {}
+      },
+
+      load(track, autoPlay = true) {
+        this.ensureLoaded();
+        if (!this.ready || !this.player) {
+          this.pending = { track, autoPlay };
+          return;
+        }
+        try {
+          if (track.youtubePlaylistId) {
+            if (autoPlay) this.player.loadPlaylist({ list: track.youtubePlaylistId, listType: 'playlist' });
+            else this.player.cuePlaylist({ list: track.youtubePlaylistId, listType: 'playlist' });
+          } else {
+            if (autoPlay) this.player.loadVideoById(track.youtubeId);
+            else this.player.cueVideoById(track.youtubeId);
+          }
+          this.applyAudioSettings();
+        } catch (_) {}
+      },
+
+      play() {
+        if (this.ready && this.player) {
+          try { this.player.playVideo(); this.applyAudioSettings(); } catch (_) {}
+        }
+      },
+
+      pause() {
+        if (this.ready && this.player) {
+          try { this.player.pauseVideo(); } catch (_) {}
+        }
+      },
+
+      stop() {
+        this.pending = null;
+        if (this.ready && this.player) {
+          try { this.player.stopVideo(); } catch (_) {}
+        }
+      },
+
+      seek(sec) {
+        if (this.ready && this.player) {
+          try { this.player.seekTo(sec, true); } catch (_) {}
+        }
+      },
+
+      getCurrentTime() {
+        if (!this.ready || !this.player) return 0;
+        try {
+          const v = this.player.getCurrentTime();
+          return isFinite(v) ? v : 0;
+        } catch (_) { return 0; }
+      },
+
+      getDuration() {
+        if (!this.ready || !this.player) return 0;
+        try {
+          const v = this.player.getDuration();
+          return isFinite(v) ? v : 0;
+        } catch (_) { return 0; }
+      }
+    };
+
     function stopAllEngines() {
       synthPlayer.stop();
       localAudio.pause();
       streamAudio.pause();
-      document.getElementById('yt-iframe').src = '';
+      ytEngine.stop();
     }
 
     async function playTrack(trackId, autoPlay = true) {
@@ -2466,20 +2621,9 @@
       state.currentTrackId = track.id;
       state.isPlaying = autoPlay;
 
-      const ytIframe = document.getElementById('yt-iframe');
       if (track.source === 'youtube') {
-        if (track.youtubePlaylistId) {
-          ytIframe.src = autoPlay
-            ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}&autoplay=1`
-            : `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}`;
-        } else {
-          ytIframe.src = autoPlay
-            ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
-            : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
-        }
-        document.getElementById('viz-mode-label').textContent = 'Audio';
-      } else {
-        ytIframe.src = '';
+        document.getElementById('viz-mode-label').textContent = 'YouTube Audio';
+        ytEngine.load(track, autoPlay);
       }
 
       if (track.source === 'demo') {
@@ -2534,16 +2678,16 @@
         return;
       }
       if (track.source === 'youtube') {
-        const ytIframe = document.getElementById('yt-iframe');
-        state.isPlaying = !state.isPlaying;
-        if (track.youtubePlaylistId) {
-          ytIframe.src = state.isPlaying
-            ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}&autoplay=1`
-            : `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}`;
+        if (!ytEngine.ready) {
+          playTrack(track.id, true);
+          return;
+        }
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          ytEngine.pause();
         } else {
-          ytIframe.src = state.isPlaying
-            ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
-            : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
+          state.isPlaying = true;
+          ytEngine.play();
         }
         renderAll();
         return;
@@ -2593,7 +2737,7 @@
 
     function prevTrack() {
       const track = getCurrentTrack();
-      if (track && getCurrentTimeSec() > 3 && track.source !== 'youtube') { seekTo(0); return; }
+      if (track && getCurrentTimeSec() > 3) { seekTo(0); return; }
       const queue = getActiveQueue();
       if (queue.length === 0) return;
       const idx = queue.findIndex(t => t.id === state.currentTrackId);
@@ -2635,6 +2779,7 @@
       if (t.source === 'demo') return synthPlayer.elapsed || 0;
       if (t.source === 'local') return localAudio.currentTime || 0;
       if (t.source === 'url') return streamAudio.currentTime || 0;
+      if (t.source === 'youtube') return ytEngine.getCurrentTime();
       return 0;
     }
 
@@ -2644,6 +2789,10 @@
       if (t.source === 'demo') return t.duration || 0;
       if (t.source === 'local') return isFinite(localAudio.duration) ? localAudio.duration : (t.duration || 0);
       if (t.source === 'url') return isFinite(streamAudio.duration) ? streamAudio.duration : (t.duration || 0);
+      if (t.source === 'youtube') {
+        const d = ytEngine.getDuration();
+        return d > 0 ? d : (t.duration || 0);
+      }
       return 0;
     }
 
@@ -2653,6 +2802,7 @@
       if (t.source === 'demo') synthPlayer.seek(sec);
       else if (t.source === 'local' && isFinite(localAudio.duration)) localAudio.currentTime = sec;
       else if (t.source === 'url' && isFinite(streamAudio.duration)) streamAudio.currentTime = sec;
+      else if (t.source === 'youtube') ytEngine.seek(sec);
       updateProgressUI();
     }
 
@@ -2672,6 +2822,7 @@
       state.muted = state.volume === 0;
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
+      ytEngine.applyAudioSettings();
       saveState();
       updateVolumeIcon();
     }
@@ -2680,6 +2831,7 @@
       state.muted = !state.muted;
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
+      ytEngine.applyAudioSettings();
       document.getElementById('volume-slider').value = state.muted ? 0 : state.volume;
       updateVolumeIcon();
     }
@@ -2690,6 +2842,7 @@
       document.getElementById('speed-btn').textContent = spd + 'x';
       localAudio.playbackRate = spd;
       streamAudio.playbackRate = spd;
+      ytEngine.applyAudioSettings();
       if (getCurrentTrack()?.source === 'demo' && state.isPlaying) synthPlayer.start(getCurrentTrack(), synthPlayer.elapsed);
       showToast(tr('toastSpeed') + spd + 'x');
     }
@@ -3739,6 +3892,7 @@
     applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
     setLanguage(state.lang);
+    ytEngine.ensureLoaded();
     setInterval(updateProgressUI, 250);
     drawVisualizer();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
