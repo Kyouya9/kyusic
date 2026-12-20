@@ -1154,39 +1154,15 @@
         </div>
 
         <div class="topbar-actions">
-          <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="btn-outline hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
-            <span id="gpu-toggle-label" class="mono">GPU: OFF</span>
-          </button>
-
-          <button id="spotify-top-btn" onclick="openModal('spotify-modal')" class="btn-outline" title="Connect Spotify">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
-            <span id="spotify-top-label" class="hide-sm">Spotify</span>
-          </button>
-
           <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing & Lyrics">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <span class="hide-sm" data-i18n="btnLyricsPanel">Lyrics</span>
           </button>
 
-          <button id="theme-studio-btn" onclick="openModal('theme-modal')" class="btn-outline" title="Customize Colors & Themes">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-            <span class="hide-sm" data-i18n="btnThemes">Themes</span>
+          <button id="settings-btn" onclick="openModal('settings-modal')" class="btn-outline" title="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="hide-sm" data-i18n="btnSettings">Settings</span>
           </button>
-
-          <button id="eq-btn" onclick="openModal('eq-modal')" class="btn-outline" title="Equalizer">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
-            <span class="hide-sm" data-i18n="btnEq">EQ</span>
-          </button>
-
-          <button id="sleep-btn" onclick="openModal('sleep-modal')" class="btn-outline" title="Sleep Timer">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span id="sleep-btn-label" class="hide-sm tabular-nums" data-i18n="btnSleep">Sleep</span>
-          </button>
-
-          <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
-            <option value="en">EN</option>
-            <option value="ar">العربية</option>
-          </select>
         </div>
       </header>
 
@@ -1729,6 +1705,76 @@
     </div>
   </div>
 
+  <!-- MODAL 8: Unified Settings -->
+  <div id="settings-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'settings-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="settingsTitle">Settings</h3>
+        <button class="icon-btn" onclick="closeModal('settings-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <!-- Themes & Custom Colors -->
+        <button id="theme-studio-btn" onclick="closeModal('settings-modal'); openModal('theme-modal');" class="assign-item">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span data-i18n="themeModalTitle">Themes &amp; Custom Colors</span>
+          </span>
+          <span style="color:var(--ng-muted);">›</span>
+        </button>
+
+        <!-- Equalizer -->
+        <button id="eq-btn" onclick="closeModal('settings-modal'); openModal('eq-modal');" class="assign-item">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+            <span data-i18n="eqModalTitle">5-Band Equalizer</span>
+          </span>
+          <span style="color:var(--ng-muted);">›</span>
+        </button>
+
+        <!-- Sleep Timer -->
+        <button id="sleep-btn" onclick="closeModal('settings-modal'); openModal('sleep-modal');" class="assign-item">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span data-i18n="sleepModalTitle">Sleep Timer</span>
+          </span>
+          <span id="sleep-btn-label" class="badge tabular-nums" data-i18n="btnSleep">Sleep</span>
+        </button>
+
+        <!-- Spotify -->
+        <button id="spotify-top-btn" onclick="closeModal('settings-modal'); openModal('spotify-modal');" class="assign-item">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
+            <span data-i18n="spModalTitle">Connect Spotify</span>
+          </span>
+          <span id="spotify-top-label" class="badge">Spotify</span>
+        </button>
+
+        <!-- Language -->
+        <div class="assign-item" style="cursor:default;">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span data-i18n="setLangLabel">Language</span>
+          </span>
+          <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+
+        <!-- GPU Hardware Acceleration (Kyusic.exe desktop only) -->
+        <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="assign-item hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
+          <span style="display:flex;align-items:center;gap:10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            <span data-i18n="setGpuLabel">GPU Hardware Acceleration</span>
+          </span>
+          <span id="gpu-toggle-label" class="badge mono">GPU: OFF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 0. INTERNATIONALIZATION (Default: English LTR, Switchable to Arabic RTL)
@@ -1915,7 +1961,11 @@
         toastSpDisconnected: 'Spotify disconnected',
         toastSpSyncing: 'Importing your Spotify library...',
         toastSpSynced: (t, p) => `Imported ${t} songs & ${p} playlists from Spotify!`,
-        toastSpAuthErr: 'Spotify sign-in failed — check your Client ID & Redirect URI'
+        toastSpAuthErr: 'Spotify sign-in failed — check your Client ID & Redirect URI',
+        btnSettings: 'Settings',
+        settingsTitle: 'Settings',
+        setLangLabel: 'Language',
+        setGpuLabel: 'GPU Hardware Acceleration'
       },
       ar: {
         dir: 'rtl',
@@ -2098,7 +2148,11 @@
         toastSpDisconnected: 'تم فصل حساب Spotify',
         toastSpSyncing: 'جاري استيراد مكتبتك من Spotify...',
         toastSpSynced: (t, p) => `تم استيراد ${t} أغنية و ${p} قائمة من Spotify!`,
-        toastSpAuthErr: 'تعذر تسجيل الدخول — تأكد من Client ID و Redirect URI'
+        toastSpAuthErr: 'تعذر تسجيل الدخول — تأكد من Client ID و Redirect URI',
+        btnSettings: 'الإعدادات',
+        settingsTitle: 'الإعدادات',
+        setLangLabel: 'اللغة',
+        setGpuLabel: 'تسريع كرت الشاشة (GPU)'
       }
     };
 
@@ -4285,7 +4339,7 @@
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
         closeTrackMenu();
-        ['theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        ['settings-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
 
