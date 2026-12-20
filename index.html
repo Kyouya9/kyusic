@@ -3692,7 +3692,7 @@
           </div>
         `;
         return `
-          <div onclick="playTrack('${t.id}', true)" class="track-row ${isCurrent ? 'is-current' : ''}">
+          <div onclick="playTrack('${t.id}', true)" oncontextmenu="openTrackMenu('${t.id}', event, true)" class="track-row ${isCurrent ? 'is-current' : ''}">
             <div class="track-idx tabular-nums">${isCurrent ? playingBars : (i + 1)}</div>
             <div class="track-thumb">${renderTrackCoverHTML(t)}</div>
             <div class="track-info">
@@ -4172,12 +4172,15 @@
       activeMenuTrackId = null;
     }
 
-    function openTrackMenu(trackId, ev) {
-      if (ev) ev.stopPropagation();
+    function openTrackMenu(trackId, ev, fromContextMenu = false) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
       const menu = document.getElementById('track-context-menu');
       if (!menu) return;
 
-      if (activeMenuTrackId === trackId && !menu.classList.contains('hidden')) {
+      if (!fromContextMenu && activeMenuTrackId === trackId && !menu.classList.contains('hidden')) {
         closeTrackMenu();
         return;
       }
@@ -4216,16 +4219,27 @@
       `;
 
       menu.classList.remove('hidden');
-      const btnRect = ev.currentTarget.getBoundingClientRect();
       const menuRect = menu.getBoundingClientRect();
       const pad = 10;
+      let left, top;
 
-      let left = document.documentElement.dir === 'rtl' ? btnRect.left : (btnRect.right - menuRect.width);
-      left = Math.max(pad, Math.min(left, window.innerWidth - menuRect.width - pad));
-
-      let top = btnRect.bottom + 6;
-      if (top + menuRect.height > window.innerHeight - pad) {
-        top = Math.max(pad, btnRect.top - menuRect.height - 6);
+      if (fromContextMenu && ev) {
+        left = ev.clientX;
+        top = ev.clientY;
+        if (left + menuRect.width > window.innerWidth - pad) {
+          left = Math.max(pad, ev.clientX - menuRect.width);
+        }
+        if (top + menuRect.height > window.innerHeight - pad) {
+          top = Math.max(pad, ev.clientY - menuRect.height);
+        }
+      } else {
+        const btnRect = ev.currentTarget.getBoundingClientRect();
+        left = document.documentElement.dir === 'rtl' ? btnRect.left : (btnRect.right - menuRect.width);
+        left = Math.max(pad, Math.min(left, window.innerWidth - menuRect.width - pad));
+        top = btnRect.bottom + 6;
+        if (top + menuRect.height > window.innerHeight - pad) {
+          top = Math.max(pad, btnRect.top - menuRect.height - 6);
+        }
       }
 
       menu.style.left = `${left}px`;
