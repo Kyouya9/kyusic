@@ -1262,7 +1262,10 @@
         <div class="viz-box">
           <div class="viz-header">
             <span data-i18n="vizTitle">Live Spectrum</span>
-            <span id="viz-mode-label" class="mono">Web Audio</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="viz-mode-label" class="mono">Web Audio</span>
+              <button id="viz-toggle-btn" onclick="toggleVisualizerEnabled()" class="mono" style="font-size:11px;color:var(--ng-primary);padding:1px 6px;border-radius:6px;border:1px solid var(--ng-border);">ON</button>
+            </div>
           </div>
           <canvas id="visualizer-canvas" height="44"></canvas>
         </div>
@@ -2685,14 +2688,18 @@
           autoplay: 1,
           controls: 0,
           rel: 0,
-          playsinline: 1
+          playsinline: 1,
+          iv_load_policy: 3,
+          cc_load_policy: 0,
+          disablekb: 1,
+          fs: 0
         };
         if (location.protocol.startsWith('http')) {
           playerVars.origin = location.origin;
         }
         this.player = new YT.Player('yt-player-slot', {
-          height: '200',
-          width: '200',
+          height: '64',
+          width: '64',
           playerVars,
           events: {
             onReady: () => {
@@ -2708,19 +2715,24 @@
               const cur = getCurrentTrack();
               if (!cur || cur.source !== 'youtube') return;
               if (ev.data === YT.PlayerState.PLAYING) {
+                const wasPlaying = state.isPlaying;
                 state.isPlaying = true;
                 this.applyAudioSettings();
+                try { this.player.setPlaybackQuality('small'); } catch (_) {}
                 const d = this.getDuration();
-                if (d > 0 && cur.duration !== d) {
-                  cur.duration = d;
+                const durChanged = d > 0 && cur.duration !== d;
+                if (durChanged) cur.duration = d;
+                if (!wasPlaying || durChanged) {
+                  renderHeroAndBar();
+                  renderTrackList();
+                  ensureVisualizerLoop();
                 }
-                renderHeroAndBar();
-                renderTrackList();
               } else if (ev.data === YT.PlayerState.PAUSED) {
                 if (state.isPlaying) {
                   state.isPlaying = false;
                   renderHeroAndBar();
                   renderTrackList();
+                  ensureVisualizerLoop();
                 }
               } else if (ev.data === YT.PlayerState.ENDED) {
                 onTrackEnded();
@@ -3375,41 +3387,58 @@
 
     let vizRafId = null;
     let lastVizTime = 0;
+    let vizEnabled = true;
+    let vizW = 0, vizH = 0;
 
-    function drawVisualizerFrame() {
+    function resizeVisualizerCanvas() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.floor(rect.width * dpr);
-      const h = Math.floor(rect.height * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      vizW = Math.floor(rect.width);
+      vizH = Math.floor(rect.height || 44);
+      if (canvas.width !== vizW || canvas.height !== vizH) {
+        canvas.width = vizW;
+        canvas.height = vizH;
+      }
+    }
 
+    function toggleVisualizerEnabled() {
+      vizEnabled = !vizEnabled;
+      const btn = document.getElementById('viz-toggle-btn');
+      if (btn) {
+        btn.textContent = vizEnabled ? 'ON' : 'OFF';
+        btn.style.color = vizEnabled ? 'var(--ng-primary)' : 'var(--ng-muted)';
+      }
+      canvas.classList.toggle('hidden', !vizEnabled);
+      ensureVisualizerLoop();
+    }
+
+    function drawVisualizerFrame() {
+      if (!vizEnabled) return;
+      if (vizW === 0) resizeVisualizerCanvas();
+      if (vizW === 0) return;
+
+      const w = vizW, h = vizH;
       ctx2d.clearRect(0, 0, w, h);
-      const count = 24;
+      const count = 20;
       const track = getCurrentTrack();
       const useRealFFT = analyser && state.isPlaying && (track?.source === 'demo' || track?.source === 'local');
       if (useRealFFT) analyser.getByteFrequencyData(freqData);
 
-      const gap = 4 * dpr;
-      const barW = Math.max(3 * dpr, (w - gap * (count - 1)) / count);
+      const gap = 4;
+      const barW = Math.max(3, Math.floor((w - gap * (count - 1)) / count));
       const nowSec = performance.now() / 1000;
 
+      ctx2d.fillStyle = state.isPlaying ? themeColors.primary : themeColors.muted;
       for (let i = 0; i < count; i++) {
         let target = 0.08;
         if (useRealFFT) target = Math.max(0.08, (freqData[i] || 0) / 255);
-        else if (state.isPlaying) target = 0.18 + 0.45 * Math.abs(Math.sin(nowSec * 2.6 + i * 0.45) * Math.cos(nowSec * 1.4 - i * 0.25));
-        smoothBars[i] = state.isPlaying ? (smoothBars[i] + (target - smoothBars[i]) * 0.28) : 0.08;
-        const barH = Math.max(4 * dpr, smoothBars[i] * (h - 8 * dpr));
+        else if (state.isPlaying) target = 0.18 + 0.45 * Math.abs(Math.sin(nowSec * 2.4 + i * 0.45) * Math.cos(nowSec * 1.3 - i * 0.25));
+        smoothBars[i] = state.isPlaying ? (smoothBars[i] + (target - smoothBars[i]) * 0.32) : 0.08;
+        const barH = Math.max(4, Math.floor(smoothBars[i] * (h - 6)));
         const x = i * (barW + gap);
-        const y = h - barH - 2 * dpr;
-
-        ctx2d.fillStyle = state.isPlaying ? themeColors.primary : themeColors.muted;
-        ctx2d.globalAlpha = state.isPlaying ? (0.45 + smoothBars[i] * 0.55) : 0.45;
-        ctx2d.beginPath();
-        const r = Math.min(barW / 2, 4 * dpr);
-        if (ctx2d.roundRect) ctx2d.roundRect(x, y, barW, barH, r);
-        else ctx2d.rect(x, y, barW, barH);
-        ctx2d.fill();
+        const y = h - barH - 2;
+        ctx2d.globalAlpha = state.isPlaying ? (0.45 + smoothBars[i] * 0.55) : 0.4;
+        ctx2d.fillRect(x, y, barW, barH);
       }
       ctx2d.globalAlpha = 1;
     }
@@ -3417,12 +3446,12 @@
     function drawVisualizer(ts = 0) {
       vizRafId = null;
       const panel = document.getElementById('now-playing-panel');
-      const visible = !document.hidden && panel && !panel.classList.contains('collapsed');
+      const visible = vizEnabled && !document.hidden && panel && !panel.classList.contains('collapsed');
       if (!state.isPlaying || !visible) {
         if (visible) drawVisualizerFrame();
         return;
       }
-      if (ts - lastVizTime >= 42) {
+      if (ts - lastVizTime >= 66) {
         lastVizTime = ts;
         drawVisualizerFrame();
       }
@@ -3431,11 +3460,12 @@
 
     function ensureVisualizerLoop() {
       const panel = document.getElementById('now-playing-panel');
-      const visible = !document.hidden && panel && !panel.classList.contains('collapsed');
+      const visible = vizEnabled && !document.hidden && panel && !panel.classList.contains('collapsed');
       if (!visible) {
         if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = null; }
         return;
       }
+      resizeVisualizerCanvas();
       if (!state.isPlaying) {
         if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = null; }
         drawVisualizerFrame();
@@ -3446,6 +3476,7 @@
       }
     }
 
+    window.addEventListener('resize', resizeVisualizerCanvas);
     document.addEventListener('visibilitychange', ensureVisualizerLoop);
 
     // =========================================================================
