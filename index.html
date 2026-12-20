@@ -904,8 +904,10 @@
 </head>
 <body>
 
-  <!-- Hidden file input & Audio elements -->
+  <!-- Hidden file inputs & Audio elements -->
   <input id="file-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
+  <input id="folder-picker" type="file" webkitdirectory directory multiple class="hidden" />
+  <input id="album-files-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
   <audio id="local-audio" preload="metadata"></audio>
   <audio id="stream-audio" preload="metadata"></audio>
 
@@ -936,10 +938,14 @@
         </button>
       </div>
 
-      <div class="sidebar-cta-wrap">
+      <div class="sidebar-cta-wrap" style="display:flex;flex-direction:column;gap:7px;">
         <button id="open-add-modal-btn" onclick="openModal('add-modal')" class="btn-primary btn-full">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           <span data-i18n="addMusicBtn">Add Music or Link</span>
+        </button>
+        <button id="open-album-modal-btn" onclick="openModal('album-modal')" class="btn-outline btn-full" style="padding:8px 12px;" title="Shortcut: Ctrl+Shift+A">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <span data-i18n="addAlbumBtn">+ Add Full Album</span>
         </button>
       </div>
 
@@ -1095,7 +1101,9 @@
             <span id="view-subtitle" class="section-sub tabular-nums"></span>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button id="fav-playlist-btn" onclick="toggleCurrentPlaylistFavorite()" class="btn-outline hidden" data-i18n="btnFavAlbum">★ Favorite Album</button>
             <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
+            <button onclick="openModal('album-modal')" class="btn-outline" data-i18n="addAlbumShort">+ Album</button>
             <button onclick="document.getElementById('file-picker').click()" class="btn-outline" data-i18n="btnUploadMp3">Upload MP3</button>
             <button onclick="playAllVisible()" class="btn-soft">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -1374,6 +1382,91 @@
     </div>
   </div>
 
+  <!-- MODAL 6: Add Full Album / Favorite Album -->
+  <div id="album-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'album-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="albumModalTitle">Add Full Album</h3>
+        <button class="icon-btn" onclick="closeModal('album-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="tabs-bar">
+        <button data-albumtab="folder" onclick="switchAlbumTab('folder')" class="add-tab active" data-i18n="albumTabFolder">Device Folder / Files</button>
+        <button data-albumtab="youtube" onclick="switchAlbumTab('youtube')" class="add-tab" data-i18n="albumTabYt">YouTube Album / Links</button>
+        <button data-albumtab="existing" onclick="switchAlbumTab('existing')" class="add-tab" data-i18n="albumTabExisting">From Library</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Device Folder / Multiple Audio Files -->
+        <form id="album-panel-folder" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitFolderAlbum(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" onclick="document.getElementById('folder-picker').click()" class="btn-outline" style="padding:12px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+              <span data-i18n="pickFolderBtn">Pick Folder</span>
+            </button>
+            <button type="button" onclick="document.getElementById('album-files-picker').click()" class="btn-outline" style="padding:12px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="pickMultiFilesBtn">Pick Songs</span>
+            </button>
+          </div>
+          <p id="album-staged-summary" class="hint-text" style="text-align:center;padding:8px;border-radius:10px;background:var(--ng-bg);border:1px solid var(--ng-border);">No files selected yet</p>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="album-folder-name" data-i18n="albumNameLabel">Album Name</label>
+              <input id="album-folder-name" type="text" required maxlength="50" placeholder="e.g. Favorite Album" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="album-folder-artist" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="album-folder-artist" type="text" maxlength="50" placeholder="Artist name" class="text-input" />
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+            <input id="album-folder-fav" type="checkbox" checked style="accent-color:var(--ng-primary);width:15px;height:15px;" />
+            <span data-i18n="pinFavAlbumLabel">Pin as Favorite Album ★</span>
+          </label>
+          <button type="submit" class="btn-primary btn-full" data-i18n="createAlbumBtn">Create &amp; Import Album</button>
+        </form>
+
+        <!-- Tab 2: YouTube Album / Playlist or Multiple Links -->
+        <form id="album-panel-youtube" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitYoutubeAlbum(event)">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="album-yt-name" data-i18n="albumNameLabel">Album Name</label>
+              <input id="album-yt-name" type="text" required maxlength="50" placeholder="e.g. Best of 2026" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="album-yt-artist" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="album-yt-artist" type="text" maxlength="50" placeholder="Artist name" class="text-input" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="album-yt-links" data-i18n="albumYtLinksLabel">YouTube Playlist/Album URL — or multiple song URLs (one per line)</label>
+            <textarea id="album-yt-links" rows="4" required placeholder="https://www.youtube.com/playlist?list=...&#10;or paste multiple YouTube song URLs, one per line" class="text-input" dir="ltr" style="resize:vertical;font-family:inherit;"></textarea>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+            <input id="album-yt-fav" type="checkbox" checked style="accent-color:var(--ng-primary);width:15px;height:15px;" />
+            <span data-i18n="pinFavAlbumLabel">Pin as Favorite Album ★</span>
+          </label>
+          <button type="submit" class="btn-primary btn-full" data-i18n="createAlbumBtn">Create &amp; Import Album</button>
+        </form>
+
+        <!-- Tab 3: Group Existing Library Songs into an Album -->
+        <form id="album-panel-existing" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitExistingAlbum(event)">
+          <div class="form-field">
+            <label for="album-existing-name" data-i18n="albumNameLabel">Album Name</label>
+            <input id="album-existing-name" type="text" required maxlength="50" placeholder="e.g. My Collected Songs" class="text-input" />
+          </div>
+          <div id="album-existing-list" class="assign-list" style="max-height:200px;border:1px solid var(--ng-border);border-radius:12px;padding:8px;background:var(--ng-bg);"></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
+            <input id="album-existing-fav" type="checkbox" checked style="accent-color:var(--ng-primary);width:15px;height:15px;" />
+            <span data-i18n="pinFavAlbumLabel">Pin as Favorite Album ★</span>
+          </label>
+          <button type="submit" class="btn-primary btn-full" data-i18n="createAlbumBtn">Create &amp; Import Album</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 0. INTERNATIONALIZATION (Default: English LTR, Switchable to Arabic RTL)
@@ -1495,7 +1588,28 @@
         toastPlRemoved: (n) => `Removed from "${n}"`,
         toastMissingLocal: 'Saved file not found — please re-upload it',
         toastPressPlay: 'Click Play to start audio',
-        toastStreamErr: 'Unable to load this audio stream'
+        toastStreamErr: 'Unable to load this audio stream',
+        addAlbumBtn: '+ Add Full Album',
+        addAlbumShort: '+ Album',
+        btnFavAlbum: '★ Favorite Album',
+        btnUnfavAlbum: '★ Favorited',
+        albumModalTitle: 'Add Full Album',
+        albumTabFolder: 'Device Folder / Files',
+        albumTabYt: 'YouTube Album / Links',
+        albumTabExisting: 'From Library',
+        pickFolderBtn: 'Pick Folder',
+        pickMultiFilesBtn: 'Pick Songs',
+        albumNameLabel: 'Album Name',
+        pinFavAlbumLabel: 'Pin as Favorite Album ★',
+        createAlbumBtn: 'Create & Import Album',
+        albumYtLinksLabel: 'YouTube Playlist/Album URL — or multiple song URLs (one per line)',
+        albumNoFilesYet: 'No files selected yet',
+        albumFilesReady: (n) => `${n} audio ${n === 1 ? 'file' : 'files'} ready to import`,
+        toastPickAlbumFiles: 'Please pick a folder or audio files first',
+        toastAlbumCreated: (name, n) => `Album "${name}" added (${n} ${n === 1 ? 'item' : 'tracks'})`,
+        toastSelectSongsFirst: 'Select at least one song from your library',
+        toastAlbumFavOn: 'Pinned to Favorite Albums ★',
+        toastAlbumFavOff: 'Removed from Favorite Albums'
       },
       ar: {
         dir: 'rtl',
@@ -1613,7 +1727,28 @@
         toastPlRemoved: (n) => `تمت الإزالة من «${n}»`,
         toastMissingLocal: 'تعذر العثور على الملف المحفوظ، أعد رفعه',
         toastPressPlay: 'اضغط تشغيل لبدء الصوت',
-        toastStreamErr: 'تعذر تحميل الرابط الصوتي'
+        toastStreamErr: 'تعذر تحميل الرابط الصوتي',
+        addAlbumBtn: '+ إضافة ألبوم كامل',
+        addAlbumShort: '+ ألبوم',
+        btnFavAlbum: '★ ألبوم مفضل',
+        btnUnfavAlbum: '★ في المفضلة',
+        albumModalTitle: 'إضافة ألبوم كامل',
+        albumTabFolder: 'مجلد أو ملفات الجهاز',
+        albumTabYt: 'رابط ألبوم / يوتيوب',
+        albumTabExisting: 'تجميع من مكتبتي',
+        pickFolderBtn: 'اختر مجلد ألبوم',
+        pickMultiFilesBtn: 'اختر عدة أغاني',
+        albumNameLabel: 'اسم الألبوم',
+        pinFavAlbumLabel: 'تثبيت كألبوم مفضل ★',
+        createAlbumBtn: 'إنشاء وإضافة الألبوم',
+        albumYtLinksLabel: 'رابط ألبوم / قائمة يوتيوب — أو عدة روابط أغاني (كل رابط بسطر)',
+        albumNoFilesYet: 'لم يتم اختيار ملفات بعد',
+        albumFilesReady: (n) => `تم تجهيز ${n} ${n === 1 ? 'ملف صوتي' : 'ملفات صوتية'} للاستيراد`,
+        toastPickAlbumFiles: 'اختر مجلداً أو ملفات صوتية أولاً',
+        toastAlbumCreated: (name, n) => `تمت إضافة ألبوم «${name}» (${n})`,
+        toastSelectSongsFirst: 'اختر أغنية واحدة على الأقل من مكتبتك',
+        toastAlbumFavOn: 'تم تثبيت الألبوم في المفضلة ★',
+        toastAlbumFavOff: 'تمت إزالة الألبوم من المفضلة'
       }
     };
 
@@ -2196,10 +2331,17 @@
 
       if (track.source === 'youtube') {
         ytStage.classList.remove('hidden');
-        ytLink.href = `https://www.youtube.com/watch?v=${track.youtubeId}`;
-        ytIframe.src = autoPlay
-          ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
-          : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
+        if (track.youtubePlaylistId) {
+          ytLink.href = `https://www.youtube.com/playlist?list=${track.youtubePlaylistId}`;
+          ytIframe.src = autoPlay
+            ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}&autoplay=1`
+            : `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}`;
+        } else {
+          ytLink.href = `https://www.youtube.com/watch?v=${track.youtubeId}`;
+          ytIframe.src = autoPlay
+            ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
+            : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
+        }
         document.getElementById('viz-mode-label').textContent = 'YouTube';
       } else {
         ytStage.classList.add('hidden');
@@ -2259,9 +2401,15 @@
       if (track.source === 'youtube') {
         const ytIframe = document.getElementById('yt-iframe');
         state.isPlaying = !state.isPlaying;
-        ytIframe.src = state.isPlaying
-          ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
-          : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
+        if (track.youtubePlaylistId) {
+          ytIframe.src = state.isPlaying
+            ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}&autoplay=1`
+            : `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}`;
+        } else {
+          ytIframe.src = state.isPlaying
+            ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
+            : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
+        }
         renderAll();
         return;
       }
@@ -2832,15 +2980,23 @@
       if (state.playlists.length === 0) {
         plNav.innerHTML = `<p style="padding:6px 12px;margin:0;font-size:12px;color:var(--ng-muted);">${tr('noPlaylistsYet')}</p>`;
       } else {
-        plNav.innerHTML = state.playlists.map(pl => `
-          <button onclick="setView('${pl.id}')" class="nav-item ${state.currentView === pl.id ? 'active' : ''}">
-            <span class="nav-item-label">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span class="truncate">${escapeHtml(pl.name)}</span>
-            </span>
-            <span class="nav-count tabular-nums">${pl.trackIds.length}</span>
-          </button>
-        `).join('');
+        const sorted = [...state.playlists].sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
+        plNav.innerHTML = sorted.map(pl => {
+          const icon = pl.isAlbum
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+          const star = pl.favorite ? `<span style="color:var(--ng-primary);font-size:12px;flex-shrink:0;">★</span>` : '';
+          return `
+            <button onclick="setView('${pl.id}')" class="nav-item ${state.currentView === pl.id ? 'active' : ''}">
+              <span class="nav-item-label">
+                ${icon}
+                <span class="truncate">${escapeHtml(pl.name)}</span>
+                ${star}
+              </span>
+              <span class="nav-count tabular-nums">${pl.trackIds.length}</span>
+            </button>
+          `;
+        }).join('');
       }
     }
 
@@ -2900,6 +3056,7 @@
       const container = document.getElementById('track-list');
       const empty = document.getElementById('empty-state');
       const delPlBtn = document.getElementById('delete-playlist-btn');
+      const favPlBtn = document.getElementById('fav-playlist-btn');
 
       const titles = {
         all: tr('navAll'),
@@ -2912,9 +3069,13 @@
         const pl = state.playlists.find(p => p.id === state.currentView);
         document.getElementById('view-title').textContent = pl ? pl.name : tr('playlistsHeading');
         delPlBtn.classList.remove('hidden');
+        favPlBtn.classList.remove('hidden');
+        favPlBtn.classList.toggle('is-active', !!(pl && pl.favorite));
+        favPlBtn.textContent = (pl && pl.favorite) ? tr('btnUnfavAlbum') : tr('btnFavAlbum');
       } else {
         document.getElementById('view-title').textContent = titles[state.currentView] || tr('navAll');
         delPlBtn.classList.add('hidden');
+        favPlBtn.classList.add('hidden');
       }
       document.getElementById('view-subtitle').textContent = `(${list.length})`;
 
@@ -3011,10 +3172,225 @@
       document.querySelectorAll('.add-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.addtab === tab));
     }
 
+    // =========================================================================
+    // 11B. FULL ALBUM & FAVORITE ALBUM SHORTCUT LOGIC
+    // =========================================================================
+    let stagedAlbumFiles = [];
+
+    function switchAlbumTab(tab) {
+      ['folder', 'youtube', 'existing'].forEach(k => {
+        document.getElementById(`album-panel-${k}`).classList.toggle('hidden', k !== tab);
+      });
+      document.querySelectorAll('[data-albumtab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.albumtab === tab);
+      });
+      if (tab === 'existing') renderAlbumExistingPicker();
+    }
+
+    function updateAlbumStagedSummary() {
+      const el = document.getElementById('album-staged-summary');
+      if (!el) return;
+      el.textContent = stagedAlbumFiles.length > 0
+        ? tr('albumFilesReady')(stagedAlbumFiles.length)
+        : tr('albumNoFilesYet');
+    }
+
+    function stageAlbumAudioFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f =>
+        f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name)
+      );
+      if (files.length === 0) {
+        showToast(tr('toastInvalidAudio'));
+        return;
+      }
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      stagedAlbumFiles = files;
+      updateAlbumStagedSummary();
+
+      const nameInput = document.getElementById('album-folder-name');
+      if (nameInput && !nameInput.value.trim()) {
+        const rel = files[0].webkitRelativePath || '';
+        if (rel.includes('/')) {
+          nameInput.value = rel.split('/')[0];
+        }
+      }
+    }
+
+    document.getElementById('folder-picker').addEventListener('change', (e) => {
+      stageAlbumAudioFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('album-files-picker').addEventListener('change', (e) => {
+      stageAlbumAudioFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    async function submitFolderAlbum(e) {
+      e.preventDefault();
+      if (stagedAlbumFiles.length === 0) {
+        showToast(tr('toastPickAlbumFiles'));
+        return;
+      }
+      const albumName = document.getElementById('album-folder-name').value.trim();
+      const artistOverride = document.getElementById('album-folder-artist').value.trim();
+      const isFav = document.getElementById('album-folder-fav').checked;
+      if (!albumName) return;
+
+      const artSeed = Math.floor(Math.random() * 100) + 15;
+      const newIds = [];
+      for (const file of stagedAlbumFiles) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        let artist = artistOverride || albumName;
+        let title = cleanName;
+        if (!artistOverride && cleanName.includes(' - ')) {
+          const parts = cleanName.split(' - ');
+          artist = parts[0].trim();
+          title = parts.slice(1).join(' - ').trim();
+        }
+        const duration = await readAudioDuration(file);
+        const id = 'loc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+        await saveBlob(id, file);
+        state.tracks.unshift({ id, title, artist, source: 'local', duration, artSeed });
+        newIds.push(id);
+      }
+
+      const pl = { id: 'pl-' + Date.now(), name: albumName, artist: artistOverride, isAlbum: true, favorite: isFav, trackIds: newIds };
+      state.playlists.unshift(pl);
+      stagedAlbumFiles = [];
+      e.target.reset();
+      document.getElementById('album-folder-fav').checked = true;
+      updateAlbumStagedSummary();
+      saveState();
+      closeModal('album-modal');
+      setView(pl.id);
+      showToast(tr('toastAlbumCreated')(albumName, newIds.length));
+      if (newIds.length > 0) playTrack(newIds[0], true);
+    }
+
+    function extractYoutubePlaylistId(urlStr) {
+      try {
+        const u = new URL(urlStr.trim());
+        const list = u.searchParams.get('list');
+        if (list) return list;
+      } catch (_) {}
+      const m = urlStr.match(/[?&]list=([A-Za-z0-9_-]+)/);
+      return m ? m[1] : null;
+    }
+
+    function submitYoutubeAlbum(e) {
+      e.preventDefault();
+      const albumName = document.getElementById('album-yt-name').value.trim();
+      const artist = document.getElementById('album-yt-artist').value.trim() || 'YouTube';
+      const raw = document.getElementById('album-yt-links').value.trim();
+      const isFav = document.getElementById('album-yt-fav').checked;
+      if (!albumName || !raw) return;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const artSeed = Math.floor(Math.random() * 100) + 25;
+      const newIds = [];
+
+      if (lines.length === 1 && extractYoutubePlaylistId(lines[0])) {
+        const listId = extractYoutubePlaylistId(lines[0]);
+        const id = 'ytpl-' + Date.now();
+        state.tracks.unshift({
+          id,
+          title: albumName,
+          artist,
+          source: 'youtube',
+          youtubePlaylistId: listId,
+          duration: 0,
+          artSeed
+        });
+        newIds.push(id);
+      } else {
+        lines.forEach((line, idx) => {
+          const ytId = extractYoutubeId(line);
+          const listId = !ytId ? extractYoutubePlaylistId(line) : null;
+          if (!ytId && !listId) return;
+          const id = 'yt-' + Date.now() + '-' + idx;
+          state.tracks.unshift({
+            id,
+            title: lines.length === 1 ? albumName : `${albumName} — #${idx + 1}`,
+            artist,
+            source: 'youtube',
+            youtubeId: ytId || undefined,
+            youtubePlaylistId: listId || undefined,
+            duration: 0,
+            artSeed
+          });
+          newIds.push(id);
+        });
+      }
+
+      if (newIds.length === 0) {
+        showToast(tr('toastInvalidYt'));
+        return;
+      }
+
+      const pl = { id: 'pl-' + Date.now(), name: albumName, artist, isAlbum: true, favorite: isFav, trackIds: newIds };
+      state.playlists.unshift(pl);
+      e.target.reset();
+      document.getElementById('album-yt-fav').checked = true;
+      saveState();
+      closeModal('album-modal');
+      setView(pl.id);
+      showToast(tr('toastAlbumCreated')(albumName, newIds.length));
+      playTrack(newIds[0], true);
+    }
+
+    function renderAlbumExistingPicker() {
+      const box = document.getElementById('album-existing-list');
+      if (!box) return;
+      if (state.tracks.length === 0) {
+        box.innerHTML = `<p class="hint-text" style="text-align:center;padding:12px;">${tr('emptySection')}</p>`;
+        return;
+      }
+      box.innerHTML = state.tracks.map(t => `
+        <label style="display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:9px;cursor:pointer;background:var(--ng-card);border:1px solid var(--ng-border);">
+          <input type="checkbox" class="album-existing-cb" value="${t.id}" style="accent-color:var(--ng-primary);width:15px;height:15px;flex-shrink:0;" />
+          <span style="min-width:0;flex:1;">
+            <span class="truncate" style="display:block;font-size:13px;font-weight:600;">${escapeHtml(t.title)}</span>
+            <span class="truncate" style="display:block;font-size:11.5px;color:var(--ng-muted);">${escapeHtml(t.artist)}</span>
+          </span>
+        </label>
+      `).join('');
+    }
+
+    function submitExistingAlbum(e) {
+      e.preventDefault();
+      const albumName = document.getElementById('album-existing-name').value.trim();
+      const isFav = document.getElementById('album-existing-fav').checked;
+      const checked = Array.from(document.querySelectorAll('.album-existing-cb:checked')).map(el => el.value);
+      if (!albumName) return;
+      if (checked.length === 0) {
+        showToast(tr('toastSelectSongsFirst'));
+        return;
+      }
+      const pl = { id: 'pl-' + Date.now(), name: albumName, isAlbum: true, favorite: isFav, trackIds: checked };
+      state.playlists.unshift(pl);
+      e.target.reset();
+      document.getElementById('album-existing-fav').checked = true;
+      saveState();
+      closeModal('album-modal');
+      setView(pl.id);
+      showToast(tr('toastAlbumCreated')(albumName, checked.length));
+    }
+
+    function toggleCurrentPlaylistFavorite() {
+      if (!state.currentView.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === state.currentView);
+      if (!pl) return;
+      pl.favorite = !pl.favorite;
+      saveState();
+      renderAll();
+      showToast(pl.favorite ? tr('toastAlbumFavOn') : tr('toastAlbumFavOff'));
+    }
+
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       if (id === 'add-modal') switchAddTab('local');
       if (id === 'theme-modal') { renderThemePresets(); syncThemeModalInputs(); }
+      if (id === 'album-modal') { switchAlbumTab('folder'); updateAlbumStagedSummary(); }
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -3029,6 +3405,11 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openModal('album-modal');
+        return;
+      }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
@@ -3036,7 +3417,7 @@
       else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
-        ['theme-modal', 'add-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        ['theme-modal', 'add-modal', 'album-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
 
