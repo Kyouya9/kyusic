@@ -1,0 +1,38 @@
+{
+  "name": "kyusic",
+  "version": "1.0.0",
+  "description": "Kyusic — مشغّل موسيقى وأغاني شامل لسطح المكتب",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.kyouya9.kyusic",
+    "productName": "Kyusic",
+    "files": [
+      "main.js",
+      "index.html",
+      "icon.png",
+      "icon.ico",
+      "manifest.json",
+      "sw.js"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Kyusic.exe"
+    }
+  }
+}

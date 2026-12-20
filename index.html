@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kyusic — مشغّل الموسيقى الخاص بك</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#14b8a6" />
   <meta name="description" content="تطبيق مشغّل أغاني شامل يعمل أوفلاين على جهازك، يدعم ملفات الصوت، روابط يوتيوب، وروابط الصوت المباشرة مع معادل صوت ومؤقت نوم." />
   <style>
     [data-theme="dark"] {
@@ -2540,6 +2543,9 @@
     renderAll();
     setInterval(updateProgressUI, 250);
     drawVisualizer();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
