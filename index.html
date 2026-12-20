@@ -3373,11 +3373,13 @@
       themeColors.muted = styles.getPropertyValue('--ng-border').trim() || '#64748b';
     }
 
-    function drawVisualizer() {
-      requestAnimationFrame(drawVisualizer);
+    let vizRafId = null;
+    let lastVizTime = 0;
+
+    function drawVisualizerFrame() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width === 0) return;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.floor(rect.width * dpr);
       const h = Math.floor(rect.height * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -3396,13 +3398,13 @@
         let target = 0.08;
         if (useRealFFT) target = Math.max(0.08, (freqData[i] || 0) / 255);
         else if (state.isPlaying) target = 0.18 + 0.45 * Math.abs(Math.sin(nowSec * 2.6 + i * 0.45) * Math.cos(nowSec * 1.4 - i * 0.25));
-        smoothBars[i] += (target - smoothBars[i]) * 0.22;
+        smoothBars[i] = state.isPlaying ? (smoothBars[i] + (target - smoothBars[i]) * 0.28) : 0.08;
         const barH = Math.max(4 * dpr, smoothBars[i] * (h - 8 * dpr));
         const x = i * (barW + gap);
         const y = h - barH - 2 * dpr;
 
         ctx2d.fillStyle = state.isPlaying ? themeColors.primary : themeColors.muted;
-        ctx2d.globalAlpha = state.isPlaying ? (0.45 + smoothBars[i] * 0.55) : 0.5;
+        ctx2d.globalAlpha = state.isPlaying ? (0.45 + smoothBars[i] * 0.55) : 0.45;
         ctx2d.beginPath();
         const r = Math.min(barW / 2, 4 * dpr);
         if (ctx2d.roundRect) ctx2d.roundRect(x, y, barW, barH, r);
@@ -3411,6 +3413,40 @@
       }
       ctx2d.globalAlpha = 1;
     }
+
+    function drawVisualizer(ts = 0) {
+      vizRafId = null;
+      const panel = document.getElementById('now-playing-panel');
+      const visible = !document.hidden && panel && !panel.classList.contains('collapsed');
+      if (!state.isPlaying || !visible) {
+        if (visible) drawVisualizerFrame();
+        return;
+      }
+      if (ts - lastVizTime >= 42) {
+        lastVizTime = ts;
+        drawVisualizerFrame();
+      }
+      vizRafId = requestAnimationFrame(drawVisualizer);
+    }
+
+    function ensureVisualizerLoop() {
+      const panel = document.getElementById('now-playing-panel');
+      const visible = !document.hidden && panel && !panel.classList.contains('collapsed');
+      if (!visible) {
+        if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = null; }
+        return;
+      }
+      if (!state.isPlaying) {
+        if (vizRafId) { cancelAnimationFrame(vizRafId); vizRafId = null; }
+        drawVisualizerFrame();
+        return;
+      }
+      if (!vizRafId) {
+        vizRafId = requestAnimationFrame(drawVisualizer);
+      }
+    }
+
+    document.addEventListener('visibilitychange', ensureVisualizerLoop);
 
     // =========================================================================
     // 10. UI RENDERING
@@ -3666,6 +3702,7 @@
       renderControls();
       renderTrackList();
       updateProgressUI();
+      ensureVisualizerLoop();
     }
 
     // =========================================================================
@@ -3686,6 +3723,7 @@
       const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('collapsed');
       panel.classList.toggle('collapsed', !shouldOpen);
       if (btn) btn.classList.toggle('is-active', shouldOpen);
+      ensureVisualizerLoop();
     }
 
     // Custom Cover Photo Upload (resized to 320x320 JPEG)
@@ -4463,16 +4501,17 @@
       showToast(tr('toastSpDisconnected'));
     }
 
-    // Boot
+    // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
     applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
     setLanguage(state.lang);
-    ytEngine.ensureLoaded();
     updateSpotifyModalUI();
     handleSpotifyCallback();
-    setInterval(updateProgressUI, 250);
-    drawVisualizer();
+    ensureVisualizerLoop();
+    setInterval(() => {
+      if (state.isPlaying && !document.hidden) updateProgressUI();
+    }, 500);
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
