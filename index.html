@@ -1,43 +1,28 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kyusic — مشغّل الموسيقى الخاص بك</title>
+  <title>Kyusic — Music Player</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#14b8a6" />
-  <meta name="description" content="تطبيق مشغّل أغاني شامل يعمل أوفلاين على جهازك، يدعم ملفات الصوت، روابط يوتيوب، وروابط الصوت المباشرة مع معادل صوت ومؤقت نوم." />
+  <meta name="theme-color" content="#1db954" />
+  <meta name="description" content="Kyusic — Modern customizable music player for local audio files, YouTube, and direct streams." />
   <style>
-    [data-theme="dark"] {
-      --ng-bg: #0f1115;
-      --ng-sidebar: #14171d;
-      --ng-card: #181c24;
-      --ng-surface: #222733;
-      --ng-border: #2a303e;
+    :root {
+      --ng-bg: #0c0e12;
+      --ng-sidebar: #11141a;
+      --ng-card: #161a22;
+      --ng-surface: #202632;
+      --ng-border: #28303e;
       --ng-fg: #f3f5f8;
-      --ng-muted: #9aa3b2;
-      --ng-primary: #14b8a6;
-      --ng-primary-hover: #0d9488;
-      --ng-primary-fg: #062825;
+      --ng-muted: #94a0b4;
+      --ng-primary: #1db954;
+      --ng-primary-hover: #1aa34a;
+      --ng-primary-fg: #05200f;
       --ng-danger: #f43f5e;
       --ng-success: #22c55e;
-      --ng-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-    }
-    [data-theme="light"] {
-      --ng-bg: #f6f7f9;
-      --ng-sidebar: #ffffff;
-      --ng-card: #ffffff;
-      --ng-surface: #eef1f5;
-      --ng-border: #dfe4ec;
-      --ng-fg: #111827;
-      --ng-muted: #64748b;
-      --ng-primary: #0f766e;
-      --ng-primary-hover: #115e59;
-      --ng-primary-fg: #ffffff;
-      --ng-danger: #e11d48;
-      --ng-success: #16a34a;
-      --ng-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --ng-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -45,7 +30,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Inter, Roboto, Tahoma, Arial, sans-serif;
       font-size: 14px;
       background: var(--ng-bg);
       color: var(--ng-fg);
@@ -60,7 +45,7 @@
       overflow: hidden;
     }
 
-    button, input {
+    button, input, select {
       font: inherit;
       color: inherit;
     }
@@ -89,7 +74,7 @@
       outline-offset: -6px;
     }
 
-    /* Sidebar */
+    /* Sidebar (Left in LTR, Right in RTL) */
     #sidebar-backdrop {
       position: fixed;
       inset: 0;
@@ -100,7 +85,7 @@
       width: 256px;
       flex-shrink: 0;
       background: var(--ng-sidebar);
-      border-left: 1px solid var(--ng-border);
+      border-inline-end: 1px solid var(--ng-border);
       display: flex;
       flex-direction: column;
       z-index: 40;
@@ -115,7 +100,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand-info { display: flex; align-items: center; gap: 10px; }
+    .brand-info { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
       width: 38px;
       height: 38px;
@@ -127,7 +112,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .brand-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .brand-title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--ng-muted); }
 
     .sidebar-cta-wrap { padding: 12px; }
@@ -135,15 +120,15 @@
       background: var(--ng-primary);
       color: var(--ng-primary-fg);
       font-weight: 700;
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 10px 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: filter 0.15s ease, transform 0.1s ease;
     }
-    .btn-primary:hover { background: var(--ng-primary-hover); }
+    .btn-primary:hover { filter: brightness(1.07); }
     .btn-primary:active { transform: scale(0.985); }
     .btn-full { width: 100%; }
 
@@ -209,7 +194,14 @@
       justify-content: space-between;
       padding: 0 10px 6px;
     }
-    .nav-heading { margin: 0; font-size: 12px; font-weight: 700; color: var(--ng-muted); }
+    .nav-heading {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ng-muted);
+    }
     .nav-link-action { font-size: 12px; font-weight: 600; color: var(--ng-primary); }
     .nav-link-action:hover { text-decoration: underline; }
 
@@ -219,7 +211,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       font-size: 13.5px;
       font-weight: 500;
@@ -250,23 +242,32 @@
 
     .topbar {
       flex-shrink: 0;
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--ng-border);
       background: var(--ng-bg);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
     }
 
     .search-wrap {
       position: relative;
       flex: 1;
-      max-width: 420px;
+      max-width: 400px;
       min-width: 0;
     }
     .search-wrap svg {
       position: absolute;
-      right: 11px;
+      inset-inline-start: 11px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--ng-muted);
@@ -275,7 +276,7 @@
     .text-input {
       width: 100%;
       padding: 8px 12px;
-      border-radius: 11px;
+      border-radius: 10px;
       background: var(--ng-card);
       border: 1px solid var(--ng-border);
       color: var(--ng-fg);
@@ -285,7 +286,7 @@
     }
     .text-input:focus { border-color: var(--ng-primary); }
     .text-input::placeholder { color: var(--ng-muted); }
-    .search-input { padding-right: 36px; }
+    .search-input { padding-inline-start: 35px; }
 
     .topbar-actions {
       display: flex;
@@ -293,6 +294,19 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
+    .lang-select {
+      background: var(--ng-card);
+      border: 1px solid var(--ng-border);
+      color: var(--ng-fg);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-select:hover, .lang-select:focus { border-color: var(--ng-primary); }
 
     .mobile-only { display: none; }
 
@@ -355,7 +369,7 @@
       color: var(--ng-fg);
     }
     .status-text { font-size: 12px; color: var(--ng-muted); }
-    .hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
+    .hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
     .hero-artist { margin: 0; font-size: 13.5px; color: var(--ng-muted); }
     .hero-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; flex-wrap: wrap; }
 
@@ -550,10 +564,11 @@
       gap: 10px;
       font-size: 12px;
       color: var(--ng-muted);
+      direction: ltr;
     }
     .time-lbl { width: 40px; }
-    .time-lbl.left { text-align: left; }
-    .time-lbl.right { text-align: right; }
+    .time-lbl.left { text-align: right; }
+    .time-lbl.right { text-align: left; }
 
     input[type="range"].nagham-range {
       -webkit-appearance: none;
@@ -617,7 +632,12 @@
     .mini-title { margin: 0; font-size: 13.5px; font-weight: 700; }
     .mini-artist { margin: 1px 0 0; font-size: 12px; color: var(--ng-muted); }
 
-    .transport { display: flex; align-items: center; gap: 6px; }
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+    }
     .play-circle {
       width: 42px;
       height: 42px;
@@ -628,9 +648,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: filter 0.15s ease, transform 0.1s ease;
     }
-    .play-circle:hover { background: var(--ng-primary-hover); }
+    .play-circle:hover { filter: brightness(1.07); }
     .play-circle:active { transform: scale(0.95); }
 
     .repeat-wrap { position: relative; }
@@ -657,6 +677,7 @@
       gap: 8px;
       flex: 1;
       max-width: 34%;
+      direction: ltr;
     }
     .vol-slider { max-width: 96px; }
 
@@ -673,12 +694,15 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--ng-card);
       border: 1px solid var(--ng-border);
       border-radius: 18px;
       box-shadow: var(--ng-shadow);
       overflow: hidden;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
     }
     .modal-box.sm { max-width: 380px; }
     .modal-head {
@@ -687,15 +711,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
     .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
-    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
 
     .tabs-bar {
       display: flex;
       border-bottom: 1px solid var(--ng-border);
       padding: 0 12px;
       gap: 4px;
+      flex-shrink: 0;
     }
     .add-tab {
       padding: 11px 12px;
@@ -726,6 +758,71 @@
     .form-field label { font-size: 12px; font-weight: 600; color: var(--ng-fg); }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hint-text { margin: 0; font-size: 12px; color: var(--ng-muted); line-height: 1.5; }
+
+    /* Theme Customizer */
+    .theme-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .theme-preset-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--ng-border);
+      background: var(--ng-bg);
+      text-align: start;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .theme-preset-card:hover { background: var(--ng-surface); }
+    .theme-preset-card.selected { border-color: var(--ng-primary); }
+    .theme-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+    }
+    .theme-swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .color-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .color-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--ng-bg);
+      border: 1px solid var(--ng-border);
+    }
+    .color-field-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .color-field-label { font-size: 12px; font-weight: 700; }
+    .color-field-hex { font-size: 11px; color: var(--ng-muted); }
+    .color-input {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--ng-border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-input::-webkit-color-swatch-wrapper { padding: 2px; }
+    .color-input::-webkit-color-swatch { border: none; border-radius: 5px; }
 
     /* Equalizer */
     .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -788,15 +885,18 @@
         position: fixed;
         top: 0;
         bottom: 0;
-        right: 0;
+        inset-inline-start: 0;
+        transform: translateX(-100%);
+      }
+      html[dir="rtl"] #sidebar {
         transform: translateX(100%);
       }
-      #sidebar.open { transform: translateX(0); }
+      #sidebar.open, html[dir="rtl"] #sidebar.open { transform: translateX(0); }
       .mobile-only { display: inline-flex; }
       .hide-sm { display: none !important; }
       .viz-box { width: 100%; }
       .content-scroll { padding: 14px; }
-      .form-grid-2 { grid-template-columns: 1fr; }
+      .form-grid-2, .theme-presets-grid, .color-picker-grid { grid-template-columns: 1fr; }
       .vol-controls { display: none; }
       .mini-track { max-width: 48%; }
     }
@@ -815,7 +915,7 @@
   <!-- Main Workspace -->
   <div id="app-shell">
 
-    <!-- Sidebar -->
+    <!-- Left Sidebar (Library & Playlists) -->
     <aside id="sidebar">
       <div class="brand-bar">
         <div class="brand-info">
@@ -828,10 +928,10 @@
           </div>
           <div>
             <h1 class="brand-title">Kyusic</h1>
-            <p class="brand-sub">مشغّل أغانيك الشامل</p>
+            <p class="brand-sub" data-i18n="brandSub">Your personal music hub</p>
           </div>
         </div>
-        <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(false)" aria-label="إغلاق القائمة">
+        <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(false)" aria-label="Close sidebar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -839,45 +939,45 @@
       <div class="sidebar-cta-wrap">
         <button id="open-add-modal-btn" onclick="openModal('add-modal')" class="btn-primary btn-full">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          <span>إضافة أغنية أو ملف</span>
+          <span data-i18n="addMusicBtn">Add Music or Link</span>
         </button>
       </div>
 
       <nav class="sidebar-nav">
         <div class="nav-group">
-          <div class="nav-heading-row"><p class="nav-heading">المكتبة</p></div>
+          <div class="nav-heading-row"><p class="nav-heading" data-i18n="libraryHeading">Library</p></div>
           <button data-view="all" onclick="setView('all')" class="nav-item">
             <span class="nav-item-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-              <span>كل الأغاني</span>
+              <span data-i18n="navAll">All Songs</span>
             </span>
             <span id="count-all" class="nav-count tabular-nums">0</span>
           </button>
           <button data-view="favorites" onclick="setView('favorites')" class="nav-item">
             <span class="nav-item-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-              <span>المفضلة</span>
+              <span data-i18n="navFavorites">Favorites</span>
             </span>
             <span id="count-favorites" class="nav-count tabular-nums">0</span>
           </button>
           <button data-view="local" onclick="setView('local')" class="nav-item">
             <span class="nav-item-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>ملفات الجهاز</span>
+              <span data-i18n="navLocal">Local Files</span>
             </span>
             <span id="count-local" class="nav-count tabular-nums">0</span>
           </button>
           <button data-view="youtube" onclick="setView('youtube')" class="nav-item">
             <span class="nav-item-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
-              <span>يوتيوب</span>
+              <span data-i18n="navYoutube">YouTube</span>
             </span>
             <span id="count-youtube" class="nav-count tabular-nums">0</span>
           </button>
           <button data-view="url" onclick="setView('url')" class="nav-item">
             <span class="nav-item-label">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>روابط صوتية</span>
+              <span data-i18n="navUrl">Audio URLs</span>
             </span>
             <span id="count-url" class="nav-count tabular-nums">0</span>
           </button>
@@ -885,15 +985,15 @@
 
         <div class="nav-group">
           <div class="nav-heading-row">
-            <p class="nav-heading">قوائم التشغيل</p>
-            <button onclick="openModal('playlist-modal')" class="nav-link-action">+ جديد</button>
+            <p class="nav-heading" data-i18n="playlistsHeading">Playlists</p>
+            <button onclick="openModal('playlist-modal')" class="nav-link-action" data-i18n="newPlaylistShort">+ New</button>
           </div>
           <div id="playlists-nav" class="nav-group"></div>
         </div>
       </nav>
 
-      <div class="sidebar-footer">
-        يعمل بالكامل على جهازك أوفلاين. اسحب ملفات <span class="mono">MP3 / WAV / M4A</span> وأفلتها هنا لإضافتها فوراً.
+      <div class="sidebar-footer" data-i18n="sidebarTip">
+        Drag &amp; drop MP3, WAV, M4A, or FLAC files anywhere to add them instantly.
       </div>
     </aside>
 
@@ -901,34 +1001,37 @@
     <main class="main-col">
       <!-- Top Bar -->
       <header class="topbar">
-        <button class="btn-outline mobile-only" onclick="toggleMobileSidebar(true)" aria-label="فتح القائمة" style="padding:8px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-        </button>
+        <div class="topbar-left">
+          <button class="btn-outline mobile-only" onclick="toggleMobileSidebar(true)" aria-label="Open menu" style="padding:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
 
-        <div class="search-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="search-input" type="search" placeholder="ابحث باسم الأغنية أو الفنان..." class="text-input search-input" oninput="handleSearch(this.value)" />
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="search" placeholder="Search songs or artists..." class="text-input search-input" oninput="handleSearch(this.value)" />
+          </div>
         </div>
 
         <div class="topbar-actions">
-          <button id="download-app-btn" onclick="downloadStandaloneApp()" class="btn-outline" title="تحميل نسخة كاملة من التطبيق على جهازك">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span class="hide-sm">تحميل للجهاز</span>
+          <button id="theme-studio-btn" onclick="openModal('theme-modal')" class="btn-outline" title="Customize Colors & Themes">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="hide-sm" data-i18n="btnThemes">Themes</span>
           </button>
 
-          <button id="eq-btn" onclick="openModal('eq-modal')" class="btn-outline" title="معادل الصوت">
+          <button id="eq-btn" onclick="openModal('eq-modal')" class="btn-outline" title="Equalizer">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
-            <span class="hide-sm">المعادل</span>
+            <span class="hide-sm" data-i18n="btnEq">EQ</span>
           </button>
 
-          <button id="sleep-btn" onclick="openModal('sleep-modal')" class="btn-outline" title="مؤقت النوم">
+          <button id="sleep-btn" onclick="openModal('sleep-modal')" class="btn-outline" title="Sleep Timer">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span id="sleep-btn-label" class="hide-sm tabular-nums">مؤقت النوم</span>
+            <span id="sleep-btn-label" class="hide-sm tabular-nums" data-i18n="btnSleep">Sleep</span>
           </button>
 
-          <button id="theme-btn" onclick="toggleTheme()" class="btn-outline" title="تبديل المظهر (داكن / فاتح)" aria-label="تبديل المظهر" style="padding:7px 9px;">
-            <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
+          <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="ar">العربية</option>
+          </select>
         </div>
       </header>
 
@@ -941,28 +1044,28 @@
               <div id="hero-artwork" class="hero-art"></div>
               <div class="hero-meta">
                 <div class="badge-row">
-                  <span id="hero-source-badge" class="badge">مقطوعة تجريبية</span>
-                  <span id="hero-status-text" class="status-text">جاهز للتشغيل</span>
+                  <span id="hero-source-badge" class="badge">Demo</span>
+                  <span id="hero-status-text" class="status-text">Ready</span>
                 </div>
-                <h2 id="hero-title" class="hero-title truncate">اختر أغنية للتشغيل</h2>
-                <p id="hero-artist" class="hero-artist truncate">اضغط تشغيل للاستماع فوراً أو أضف أغانيك</p>
+                <h2 id="hero-title" class="hero-title truncate">Select a track</h2>
+                <p id="hero-artist" class="hero-artist truncate">Press play or add your own music</p>
                 <div class="hero-actions">
                   <button id="hero-play-btn" onclick="togglePlay()" class="btn-primary" style="padding:7px 14px;font-size:12.5px;">
                     <svg id="hero-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                    <span id="hero-play-label">تشغيل</span>
+                    <span id="hero-play-label">Play</span>
                   </button>
                   <button id="hero-fav-btn" onclick="toggleCurrentFavorite()" class="btn-outline">
                     <svg id="hero-fav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                    <span>المفضلة</span>
+                    <span data-i18n="btnFavorite">Favorite</span>
                   </button>
-                  <button onclick="openAssignPlaylistForCurrent()" class="btn-outline">+ لقائمة تشغيل</button>
+                  <button onclick="openAssignPlaylistForCurrent()" class="btn-outline" data-i18n="btnAddToPlaylist">+ Playlist</button>
                 </div>
               </div>
             </div>
 
             <div class="viz-box">
               <div class="viz-header">
-                <span>الطيف الصوتي الحي</span>
+                <span data-i18n="vizTitle">Live Spectrum</span>
                 <span id="viz-mode-label" class="mono">Web Audio</span>
               </div>
               <canvas id="visualizer-canvas" height="68"></canvas>
@@ -972,31 +1075,31 @@
           <!-- YouTube Embed Stage -->
           <div id="youtube-stage" class="hidden">
             <div class="yt-bar">
-              <span>مشغّل يوتيوب المدمج (وضع الأغاني)</span>
+              <span data-i18n="ytStageTitle">Embedded YouTube Music Player</span>
               <div style="display:flex;gap:8px;align-items:center;">
-                <button onclick="toggleYtCompact()" id="yt-compact-btn" class="btn-outline">تصغير الفيديو</button>
-                <a id="yt-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-soft">فتح في يوتيوب ↗</a>
+                <button onclick="toggleYtCompact()" id="yt-compact-btn" class="btn-outline">Compact Video</button>
+                <a id="yt-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-soft" data-i18n="ytOpenExt">Open on YouTube ↗</a>
               </div>
             </div>
             <div id="yt-iframe-wrap" class="yt-iframe-wrap">
               <iframe id="yt-iframe" src="" title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
-            <p class="hint-text">عند فتح هذا الملف مباشرة من متصفح جهازك يعمل مشغّل يوتيوب بسلاسة؛ وفي حال منع التضمين يمكنك فتحه مباشرة بزر «فتح في يوتيوب ↗».</p>
+            <p class="hint-text" data-i18n="ytHint">If a video blocks embedded playback, click "Open on YouTube ↗" or add local audio files for full EQ control.</p>
           </div>
         </section>
 
         <!-- Section Header -->
         <div class="section-head">
           <div class="section-title-wrap">
-            <h3 id="view-title" class="section-title">كل الأغاني</h3>
+            <h3 id="view-title" class="section-title">All Songs</h3>
             <span id="view-subtitle" class="section-sub tabular-nums"></span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);">حذف القائمة</button>
-            <button onclick="document.getElementById('file-picker').click()" class="btn-outline">رفع ملفات MP3</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
+            <button onclick="document.getElementById('file-picker').click()" class="btn-outline" data-i18n="btnUploadMp3">Upload MP3</button>
             <button onclick="playAllVisible()" class="btn-soft">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              <span>تشغيل الكل</span>
+              <span data-i18n="btnPlayAll">Play All</span>
             </button>
           </div>
         </div>
@@ -1009,9 +1112,9 @@
           <div class="empty-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           </div>
-          <p id="empty-state-msg" style="margin:0;font-weight:700;">لا توجد أغاني في هذا القسم بعد</p>
-          <p class="hint-text">أضف ملفات MP3 من جهازك، أو الصق رابط يوتيوب أو رابط صوت مباشر</p>
-          <button onclick="openModal('add-modal')" class="btn-primary" style="font-size:12.5px;padding:8px 16px;">+ إضافة أغنية الآن</button>
+          <p id="empty-state-msg" style="margin:0;font-weight:700;">No tracks here yet</p>
+          <p class="hint-text" data-i18n="emptyHint">Upload local audio files, paste a YouTube link, or add a direct audio URL.</p>
+          <button onclick="openModal('add-modal')" class="btn-primary" style="font-size:12.5px;padding:8px 16px;" data-i18n="emptyCta">+ Add Track Now</button>
         </div>
       </div>
     </main>
@@ -1022,7 +1125,7 @@
     <div class="player-inner">
       <div class="progress-row tabular-nums">
         <span id="time-current" class="time-lbl left">0:00</span>
-        <input id="seek-slider" type="range" min="0" max="100" value="0" step="0.1" class="nagham-range" oninput="onSeekInput(this.value)" onchange="onSeekCommit(this.value)" aria-label="التقديم والترجيع" />
+        <input id="seek-slider" type="range" min="0" max="100" value="0" step="0.1" class="nagham-range" oninput="onSeekInput(this.value)" onchange="onSeekCommit(this.value)" aria-label="Seek" />
         <span id="time-total" class="time-lbl right">0:00</span>
       </div>
 
@@ -1036,30 +1139,30 @@
         </div>
 
         <div class="transport">
-          <button id="shuffle-btn" onclick="toggleShuffle()" class="icon-btn" title="تشغيل عشوائي" aria-label="تشغيل عشوائي">
+          <button id="shuffle-btn" onclick="toggleShuffle()" class="icon-btn" title="Shuffle" aria-label="Shuffle">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
           </button>
-          <button onclick="prevTrack()" class="icon-btn" style="color:var(--ng-fg);" title="السابق" aria-label="الأغنية السابقة">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.5" height="16" rx="1"/></svg>
-          </button>
-          <button id="play-pause-btn" onclick="togglePlay()" class="play-circle" title="تشغيل / إيقاف" aria-label="تشغيل أو إيقاف">
-            <svg id="bar-play-icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </button>
-          <button onclick="nextTrack(true)" class="icon-btn" style="color:var(--ng-fg);" title="التالي" aria-label="الأغنية التالية">
+          <button onclick="prevTrack()" class="icon-btn" style="color:var(--ng-fg);" title="Previous" aria-label="Previous track">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="4.5" y="4" width="2.5" height="16" rx="1"/></svg>
           </button>
-          <button id="repeat-btn" onclick="cycleRepeat()" class="icon-btn repeat-wrap" title="تكرار" aria-label="وضع التكرار">
+          <button id="play-pause-btn" onclick="togglePlay()" class="play-circle" title="Play / Pause" aria-label="Play or pause">
+            <svg id="bar-play-icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <button onclick="nextTrack(true)" class="icon-btn" style="color:var(--ng-fg);" title="Next" aria-label="Next track">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.5" height="16" rx="1"/></svg>
+          </button>
+          <button id="repeat-btn" onclick="cycleRepeat()" class="icon-btn repeat-wrap" title="Repeat" aria-label="Repeat">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             <span id="repeat-one-badge" class="repeat-badge hidden">1</span>
           </button>
         </div>
 
         <div class="vol-controls">
-          <button id="speed-btn" onclick="cycleSpeed()" class="btn-outline mono tabular-nums" style="padding:4px 8px;" title="سرعة التشغيل">1x</button>
-          <button id="mute-btn" onclick="toggleMute()" class="icon-btn" title="كتم الصوت" aria-label="كتم الصوت">
+          <button id="speed-btn" onclick="cycleSpeed()" class="btn-outline mono tabular-nums" style="padding:4px 8px;" title="Playback Speed">1x</button>
+          <button id="mute-btn" onclick="toggleMute()" class="icon-btn" title="Mute" aria-label="Mute">
             <svg id="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </button>
-          <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" class="nagham-range vol-slider" oninput="setVolume(this.value)" aria-label="مستوى الصوت" />
+          <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" class="nagham-range vol-slider" oninput="setVolume(this.value)" aria-label="Volume" />
         </div>
       </div>
     </div>
@@ -1068,19 +1171,76 @@
   <!-- Toast -->
   <div id="toast"></div>
 
+  <!-- MODAL 0: Custom Themes & Colors -->
+  <div id="theme-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'theme-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="themeModalTitle">Themes &amp; Custom Colors</h3>
+        <button class="icon-btn" onclick="closeModal('theme-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <p class="nav-heading" style="margin-bottom:8px;" data-i18n="themePresetsLabel">Ready Presets</p>
+          <div id="theme-presets-grid" class="theme-presets-grid"></div>
+        </div>
+
+        <div>
+          <p class="nav-heading" style="margin-bottom:8px;" data-i18n="themeCustomLabel">Custom Color Controls</p>
+          <div class="color-picker-grid">
+            <label class="color-field">
+              <span class="color-field-meta">
+                <span class="color-field-label" data-i18n="colorPrimary">Accent Color</span>
+                <span id="hex-primary" class="color-field-hex mono">#1db954</span>
+              </span>
+              <input id="pick-primary" type="color" class="color-input" oninput="onCustomColorChange('primary', this.value)" />
+            </label>
+            <label class="color-field">
+              <span class="color-field-meta">
+                <span class="color-field-label" data-i18n="colorBg">Background</span>
+                <span id="hex-bg" class="color-field-hex mono">#0c0e12</span>
+              </span>
+              <input id="pick-bg" type="color" class="color-input" oninput="onCustomColorChange('bg', this.value)" />
+            </label>
+            <label class="color-field">
+              <span class="color-field-meta">
+                <span class="color-field-label" data-i18n="colorCard">Panels &amp; Cards</span>
+                <span id="hex-card" class="color-field-hex mono">#161a22</span>
+              </span>
+              <input id="pick-card" type="color" class="color-input" oninput="onCustomColorChange('card', this.value)" />
+            </label>
+            <label class="color-field">
+              <span class="color-field-meta">
+                <span class="color-field-label" data-i18n="colorFg">Text Color</span>
+                <span id="hex-fg" class="color-field-hex mono">#f3f5f8</span>
+              </span>
+              <input id="pick-fg" type="color" class="color-input" oninput="onCustomColorChange('fg', this.value)" />
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px;">
+          <button onclick="applyThemePreset('emerald')" class="btn-outline" data-i18n="themeReset">Reset Default</button>
+          <button onclick="closeModal('theme-modal')" class="btn-primary" style="padding:8px 18px;font-size:12.5px;" data-i18n="btnDone">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 1: Add Song -->
   <div id="add-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'add-modal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>إضافة أغاني إلى مكتبتك</h3>
-        <button class="icon-btn" onclick="closeModal('add-modal')" aria-label="إغلاق">
+        <h3 data-i18n="addModalTitle">Add Music to Your Library</h3>
+        <button class="icon-btn" onclick="closeModal('add-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="tabs-bar">
-        <button data-addtab="local" onclick="switchAddTab('local')" class="add-tab active">من جهازك (MP3/WAV)</button>
-        <button data-addtab="youtube" onclick="switchAddTab('youtube')" class="add-tab">رابط يوتيوب</button>
-        <button data-addtab="url" onclick="switchAddTab('url')" class="add-tab">رابط صوت مباشر</button>
+        <button data-addtab="local" onclick="switchAddTab('local')" class="add-tab active" data-i18n="tabLocal">Local Files</button>
+        <button data-addtab="youtube" onclick="switchAddTab('youtube')" class="add-tab" data-i18n="tabYoutube">YouTube Link</button>
+        <button data-addtab="url" onclick="switchAddTab('url')" class="add-tab" data-i18n="tabUrl">Direct Audio URL</button>
       </div>
       <div class="modal-body">
         <div id="add-panel-local" style="display:flex;flex-direction:column;gap:12px;">
@@ -1088,46 +1248,46 @@
             <div class="empty-icon" style="color:var(--ng-primary);">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
-            <p style="margin:0;font-weight:700;">اضغط لاختيار ملفات صوت أو اسحبها هنا</p>
-            <p class="hint-text">يدعم MP3, WAV, M4A, OGG, FLAC, AAC — يمكنك اختيار عدة أغاني دفعة واحدة</p>
+            <p style="margin:0;font-weight:700;" data-i18n="dropTitle">Click to pick audio files or drag them here</p>
+            <p class="hint-text" data-i18n="dropSub">Supports MP3, WAV, M4A, OGG, FLAC, AAC — select multiple files at once.</p>
           </div>
-          <p class="hint-text">تُحفظ الملفات محلياً داخل المتصفح (IndexedDB) لتبقى جاهزة في مكتبتك وتعمل بالكامل مع المعادل والطيف الصوتي.</p>
+          <p class="hint-text" data-i18n="dropNote">Files are saved locally inside the app (IndexedDB) and work offline with full Equalizer &amp; Visualizer support.</p>
         </div>
 
         <form id="add-panel-youtube" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitYoutubeTrack(event)">
           <div class="form-field">
-            <label for="yt-url-input">رابط الأغنية من YouTube أو YouTube Music</label>
+            <label for="yt-url-input" data-i18n="ytUrlLabel">YouTube or YouTube Music URL</label>
             <input id="yt-url-input" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="text-input" dir="ltr" />
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="yt-title-input">اسم الأغنية</label>
-              <input id="yt-title-input" type="text" required placeholder="مثال: يا مسافر وحدك" class="text-input" />
+              <label for="yt-title-input" data-i18n="songTitleLabel">Song Title</label>
+              <input id="yt-title-input" type="text" required placeholder="e.g. Blinding Lights" class="text-input" />
             </div>
             <div class="form-field">
-              <label for="yt-artist-input">اسم الفنان (اختياري)</label>
-              <input id="yt-artist-input" type="text" placeholder="مثال: محمد عبده" class="text-input" />
+              <label for="yt-artist-input" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="yt-artist-input" type="text" placeholder="e.g. The Weeknd" class="text-input" />
             </div>
           </div>
-          <button type="submit" class="btn-primary btn-full">إضافة أغنية يوتيوب</button>
+          <button type="submit" class="btn-primary btn-full" data-i18n="ytSubmit">Add YouTube Song</button>
         </form>
 
         <form id="add-panel-url" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitUrlTrack(event)">
           <div class="form-field">
-            <label for="direct-url-input">رابط ملف صوت مباشر أو بث إذاعي (MP3 / OGG / WAV)</label>
+            <label for="direct-url-input" data-i18n="directUrlLabel">Direct Audio or Radio Stream URL (MP3 / OGG / WAV)</label>
             <input id="direct-url-input" type="url" required placeholder="https://example.com/song.mp3" class="text-input" dir="ltr" />
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="direct-title-input">اسم الأغنية / البث</label>
-              <input id="direct-title-input" type="text" required placeholder="اسم الأغنية" class="text-input" />
+              <label for="direct-title-input" data-i18n="directTitleLabel">Track / Stream Title</label>
+              <input id="direct-title-input" type="text" required placeholder="Track title" class="text-input" />
             </div>
             <div class="form-field">
-              <label for="direct-artist-input">الفنان أو المصدر (اختياري)</label>
-              <input id="direct-artist-input" type="text" placeholder="اسم الفنان" class="text-input" />
+              <label for="direct-artist-input" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="direct-artist-input" type="text" placeholder="Artist name" class="text-input" />
             </div>
           </div>
-          <button type="submit" class="btn-primary btn-full">إضافة الرابط الصوتي</button>
+          <button type="submit" class="btn-primary btn-full" data-i18n="directSubmit">Add Audio URL</button>
         </form>
       </div>
     </div>
@@ -1137,21 +1297,21 @@
   <div id="eq-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'eq-modal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>معادل الصوت (Equalizer)</h3>
-        <button class="icon-btn" onclick="closeModal('eq-modal')" aria-label="إغلاق">
+        <h3 data-i18n="eqModalTitle">5-Band Equalizer</h3>
+        <button class="icon-btn" onclick="closeModal('eq-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="preset-row">
-          <button onclick="applyEqPreset('flat')" class="btn-outline">عادي</button>
-          <button onclick="applyEqPreset('bass')" class="btn-outline">باس قوي</button>
-          <button onclick="applyEqPreset('vocal')" class="btn-outline">وضوح الصوت</button>
-          <button onclick="applyEqPreset('soft')" class="btn-outline">هادئ</button>
-          <button onclick="applyEqPreset('electronic')" class="btn-outline">إلكتروني</button>
+          <button onclick="applyEqPreset('flat')" class="btn-outline" data-i18n="eqFlat">Flat</button>
+          <button onclick="applyEqPreset('bass')" class="btn-outline" data-i18n="eqBass">Bass Boost</button>
+          <button onclick="applyEqPreset('vocal')" class="btn-outline" data-i18n="eqVocal">Vocal</button>
+          <button onclick="applyEqPreset('soft')" class="btn-outline" data-i18n="eqSoft">Soft</button>
+          <button onclick="applyEqPreset('electronic')" class="btn-outline" data-i18n="eqElec">Electronic</button>
         </div>
         <div id="eq-sliders" class="eq-grid" dir="ltr"></div>
-        <p class="hint-text">يعمل المعادل فورياً مع ملفات جهازك والمقطوعات المدمجة.</p>
+        <p class="hint-text" data-i18n="eqHint">Applies in real time to local audio files and built-in tracks.</p>
       </div>
     </div>
   </div>
@@ -1160,21 +1320,21 @@
   <div id="sleep-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'sleep-modal')">
     <div class="modal-box sm">
       <div class="modal-head">
-        <h3>مؤقت النوم</h3>
-        <button class="icon-btn" onclick="closeModal('sleep-modal')" aria-label="إغلاق">
+        <h3 data-i18n="sleepModalTitle">Sleep Timer</h3>
+        <button class="icon-btn" onclick="closeModal('sleep-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <p id="sleep-status-desc" class="hint-text">أوقف التشغيل تلقائياً بعد المدة التي تختارها:</p>
+        <p id="sleep-status-desc" class="hint-text" data-i18n="sleepDesc">Automatically pause playback after:</p>
         <div class="sleep-grid">
-          <button onclick="setSleepTimer(5)" class="btn-outline" style="padding:10px;">5 دقائق</button>
-          <button onclick="setSleepTimer(15)" class="btn-outline" style="padding:10px;">15 دقيقة</button>
-          <button onclick="setSleepTimer(30)" class="btn-outline" style="padding:10px;">30 دقيقة</button>
-          <button onclick="setSleepTimer(60)" class="btn-outline" style="padding:10px;">ساعة واحدة</button>
+          <button onclick="setSleepTimer(5)" class="btn-outline" style="padding:10px;" data-i18n="sleep5">5 min</button>
+          <button onclick="setSleepTimer(15)" class="btn-outline" style="padding:10px;" data-i18n="sleep15">15 min</button>
+          <button onclick="setSleepTimer(30)" class="btn-outline" style="padding:10px;" data-i18n="sleep30">30 min</button>
+          <button onclick="setSleepTimer(60)" class="btn-outline" style="padding:10px;" data-i18n="sleep60">1 hour</button>
         </div>
-        <button onclick="setSleepTimer('end')" class="btn-outline btn-full" style="padding:10px;">عند نهاية الأغنية الحالية</button>
-        <button onclick="setSleepTimer(0)" class="btn-full" style="padding:8px;color:var(--ng-danger);font-size:12.5px;font-weight:700;">إلغاء المؤقت</button>
+        <button onclick="setSleepTimer('end')" class="btn-outline btn-full" style="padding:10px;" data-i18n="sleepEnd">End of current track</button>
+        <button onclick="setSleepTimer(0)" class="btn-full" style="padding:8px;color:var(--ng-danger);font-size:12.5px;font-weight:700;" data-i18n="sleepCancel">Cancel Timer</button>
       </div>
     </div>
   </div>
@@ -1183,17 +1343,17 @@
   <div id="playlist-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'playlist-modal')">
     <div class="modal-box sm">
       <div class="modal-head">
-        <h3>قائمة تشغيل جديدة</h3>
-        <button class="icon-btn" onclick="closeModal('playlist-modal')" aria-label="إغلاق">
+        <h3 data-i18n="plModalTitle">New Playlist</h3>
+        <button class="icon-btn" onclick="closeModal('playlist-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form class="modal-body" onsubmit="createPlaylist(event)">
         <div class="form-field">
-          <label for="playlist-name-input">اسم القائمة</label>
-          <input id="playlist-name-input" type="text" required maxlength="40" placeholder="مثال: أغاني السفر، جلسة طرب..." class="text-input" />
+          <label for="playlist-name-input" data-i18n="plNameLabel">Playlist Name</label>
+          <input id="playlist-name-input" type="text" required maxlength="40" placeholder="e.g. Late Night Drive, Chill..." class="text-input" />
         </div>
-        <button type="submit" class="btn-primary btn-full">إنشاء القائمة</button>
+        <button type="submit" class="btn-primary btn-full" data-i18n="plCreateBtn">Create Playlist</button>
       </form>
     </div>
   </div>
@@ -1202,26 +1362,377 @@
   <div id="assign-playlist-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'assign-playlist-modal')">
     <div class="modal-box sm">
       <div class="modal-head">
-        <h3>إضافة إلى قائمة تشغيل</h3>
-        <button class="icon-btn" onclick="closeModal('assign-playlist-modal')" aria-label="إغلاق">
+        <h3 data-i18n="assignModalTitle">Add to Playlist</h3>
+        <button class="icon-btn" onclick="closeModal('assign-playlist-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div id="assign-playlist-list" class="assign-list"></div>
-        <button onclick="closeModal('assign-playlist-modal'); openModal('playlist-modal');" class="btn-outline btn-full">+ إنشاء قائمة جديدة</button>
+        <button onclick="closeModal('assign-playlist-modal'); openModal('playlist-modal');" class="btn-outline btn-full" data-i18n="assignNewBtn">+ Create New Playlist</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. BUILT-IN PROCEDURAL MUSIC TRACKS
+    // 0. INTERNATIONALIZATION (Default: English LTR, Switchable to Arabic RTL)
+    // =========================================================================
+    const I18N = {
+      en: {
+        dir: 'ltr',
+        brandSub: 'Your personal music hub',
+        addMusicBtn: 'Add Music or Link',
+        libraryHeading: 'Library',
+        navAll: 'All Songs',
+        navFavorites: 'Favorites',
+        navLocal: 'Local Files',
+        navYoutube: 'YouTube',
+        navUrl: 'Audio URLs',
+        playlistsHeading: 'Playlists',
+        newPlaylistShort: '+ New',
+        noPlaylistsYet: 'No playlists yet',
+        sidebarTip: 'Drag & drop MP3, WAV, M4A, or FLAC files anywhere to add them instantly.',
+        searchPlaceholder: 'Search songs or artists...',
+        btnThemes: 'Themes',
+        btnEq: 'EQ',
+        btnSleep: 'Sleep',
+        btnFavorite: 'Favorite',
+        btnAddToPlaylist: '+ Playlist',
+        vizTitle: 'Live Spectrum',
+        ytStageTitle: 'Embedded YouTube Music Player',
+        ytCompact: 'Compact Video',
+        ytExpand: 'Expand Video',
+        ytOpenExt: 'Open on YouTube ↗',
+        ytHint: 'If a video blocks embedded playback, click "Open on YouTube ↗" or add local audio files for full EQ control.',
+        btnDeletePlaylist: 'Delete Playlist',
+        btnUploadMp3: 'Upload MP3',
+        btnPlayAll: 'Play All',
+        emptyHint: 'Upload local audio files, paste a YouTube link, or add a direct audio URL.',
+        emptyCta: '+ Add Track Now',
+        emptyNoResults: 'No matching tracks found',
+        emptySection: 'No tracks in this section yet',
+        play: 'Play',
+        pause: 'Pause',
+        playingNow: 'Playing now',
+        paused: 'Paused',
+        selectTrack: 'Select a track',
+        selectTrackSub: 'Press play or add your own music',
+        srcLocal: 'Local',
+        srcYoutube: 'YouTube',
+        srcUrl: 'Stream',
+        srcDemo: 'Demo',
+        streamShort: 'Live',
+        themeModalTitle: 'Themes & Custom Colors',
+        themePresetsLabel: 'Ready Presets',
+        themeCustomLabel: 'Custom Color Controls',
+        colorPrimary: 'Accent Color',
+        colorBg: 'Background',
+        colorCard: 'Panels & Cards',
+        colorFg: 'Text Color',
+        themeReset: 'Reset Default',
+        btnDone: 'Done',
+        addModalTitle: 'Add Music to Your Library',
+        tabLocal: 'Local Files',
+        tabYoutube: 'YouTube Link',
+        tabUrl: 'Direct Audio URL',
+        dropTitle: 'Click to pick audio files or drag them here',
+        dropSub: 'Supports MP3, WAV, M4A, OGG, FLAC, AAC — select multiple files at once.',
+        dropNote: 'Files are saved locally inside the app (IndexedDB) and work offline with full Equalizer & Visualizer support.',
+        ytUrlLabel: 'YouTube or YouTube Music URL',
+        songTitleLabel: 'Song Title',
+        artistLabel: 'Artist (optional)',
+        ytSubmit: 'Add YouTube Song',
+        directUrlLabel: 'Direct Audio or Radio Stream URL (MP3 / OGG / WAV)',
+        directTitleLabel: 'Track / Stream Title',
+        directSubmit: 'Add Audio URL',
+        eqModalTitle: '5-Band Equalizer',
+        eqFlat: 'Flat',
+        eqBass: 'Bass Boost',
+        eqVocal: 'Vocal',
+        eqSoft: 'Soft',
+        eqElec: 'Electronic',
+        eqHint: 'Applies in real time to local audio files and built-in tracks.',
+        sleepModalTitle: 'Sleep Timer',
+        sleepDesc: 'Automatically pause playback after:',
+        sleepEndDesc: 'Playback will stop automatically when the current track finishes.',
+        sleepRemPrefix: 'Stopping playback in: ',
+        sleepEndShort: 'Track end',
+        sleep5: '5 min',
+        sleep15: '15 min',
+        sleep30: '30 min',
+        sleep60: '1 hour',
+        sleepEnd: 'End of current track',
+        sleepCancel: 'Cancel Timer',
+        plModalTitle: 'New Playlist',
+        plNameLabel: 'Playlist Name',
+        plPlaceholder: 'e.g. Late Night Drive, Chill...',
+        plCreateBtn: 'Create Playlist',
+        assignModalTitle: 'Add to Playlist',
+        assignNewBtn: '+ Create New Playlist',
+        addedBadge: '✓ Added',
+        addBadge: '+ Add',
+        toastShuffleOn: 'Shuffle enabled',
+        toastShuffleOff: 'Shuffle disabled',
+        toastRepOff: 'Repeat off',
+        toastRepAll: 'Repeat playlist',
+        toastRepOne: 'Repeat current track',
+        toastSpeed: 'Playback speed: ',
+        toastEqApplied: 'Equalizer preset applied',
+        toastThemeApplied: 'Theme applied',
+        toastSleepEnd: 'Will stop after current track',
+        toastSleepSet: (m) => `Sleep timer set for ${m} min`,
+        toastSleepDone: 'Sleep timer ended — playback paused',
+        toastAddedFiles: (n) => `Added ${n} ${n === 1 ? 'track' : 'tracks'} from device`,
+        toastInvalidAudio: 'Please select audio files (MP3, WAV, M4A, OGG, FLAC)',
+        toastInvalidYt: 'Invalid YouTube URL',
+        toastYtAdded: 'YouTube song added',
+        toastUrlAdded: 'Audio stream added',
+        toastDeleted: 'Track deleted',
+        toastPlCreated: (n) => `Created playlist "${n}"`,
+        toastPlDeleted: (n) => `Deleted playlist "${n}"`,
+        toastPlAdded: (n) => `Added to "${n}"`,
+        toastPlRemoved: (n) => `Removed from "${n}"`,
+        toastMissingLocal: 'Saved file not found — please re-upload it',
+        toastPressPlay: 'Click Play to start audio',
+        toastStreamErr: 'Unable to load this audio stream'
+      },
+      ar: {
+        dir: 'rtl',
+        brandSub: 'مشغّل أغانيك الشامل',
+        addMusicBtn: 'إضافة أغنية أو رابط',
+        libraryHeading: 'المكتبة',
+        navAll: 'كل الأغاني',
+        navFavorites: 'المفضلة',
+        navLocal: 'ملفات الجهاز',
+        navYoutube: 'يوتيوب',
+        navUrl: 'روابط صوتية',
+        playlistsHeading: 'قوائم التشغيل',
+        newPlaylistShort: '+ جديد',
+        noPlaylistsYet: 'لا توجد قوائم بعد',
+        sidebarTip: 'اسحب ملفات MP3 أو WAV أو M4A وأفلتها في أي مكان لإضافتها فوراً.',
+        searchPlaceholder: 'ابحث باسم الأغنية أو الفنان...',
+        btnThemes: 'الثيمات',
+        btnEq: 'المعادل',
+        btnSleep: 'النوم',
+        btnFavorite: 'المفضلة',
+        btnAddToPlaylist: '+ لقائمة تشغيل',
+        vizTitle: 'الطيف الصوتي الحي',
+        ytStageTitle: 'مشغّل يوتيوب المدمج (وضع الأغاني)',
+        ytCompact: 'تصغير الفيديو',
+        ytExpand: 'توسيع الفيديو',
+        ytOpenExt: 'فتح في يوتيوب ↗',
+        ytHint: 'إذا منع الفيديو التشغيل المدمج، اضغط «فتح في يوتيوب ↗» أو استخدم ملفات جهازك للتحكم بالمعادل.',
+        btnDeletePlaylist: 'حذف القائمة',
+        btnUploadMp3: 'رفع ملفات MP3',
+        btnPlayAll: 'تشغيل الكل',
+        emptyHint: 'ارفع ملفات صوتية من جهازك، أو الصق رابط يوتيوب أو رابط بث مباشر.',
+        emptyCta: '+ إضافة أغنية الآن',
+        emptyNoResults: 'لم يتم العثور على نتائج مطابقة',
+        emptySection: 'لا توجد أغاني في هذا القسم بعد',
+        play: 'تشغيل',
+        pause: 'إيقاف مؤقت',
+        playingNow: 'قيد التشغيل الآن',
+        paused: 'متوقف مؤقتاً',
+        selectTrack: 'اختر أغنية للتشغيل',
+        selectTrackSub: 'اضغط تشغيل أو أضف أغانيك',
+        srcLocal: 'ملف جهاز',
+        srcYoutube: 'يوتيوب',
+        srcUrl: 'رابط صوتي',
+        srcDemo: 'تجريبية',
+        streamShort: 'بث',
+        themeModalTitle: 'الثيمات والألوان المخصصة',
+        themePresetsLabel: 'ثيمات جاهزة',
+        themeCustomLabel: 'تحكم كامل بالألوان',
+        colorPrimary: 'اللون الأساسي',
+        colorBg: 'الخلفية',
+        colorCard: 'القوائم والبطاقات',
+        colorFg: 'لون النص',
+        themeReset: 'استعادة الافتراضي',
+        btnDone: 'تم',
+        addModalTitle: 'إضافة أغاني إلى مكتبتك',
+        tabLocal: 'ملفات الجهاز',
+        tabYoutube: 'رابط يوتيوب',
+        tabUrl: 'رابط صوت مباشر',
+        dropTitle: 'اضغط لاختيار ملفات صوت أو اسحبها هنا',
+        dropSub: 'يدعم MP3, WAV, M4A, OGG, FLAC, AAC — يمكنك اختيار عدة ملفات دفعة واحدة.',
+        dropNote: 'تُحفظ الملفات محلياً داخل التطبيق وتعمل أوفلاين بالكامل مع المعادل والطيف الصوتي.',
+        ytUrlLabel: 'رابط YouTube أو YouTube Music',
+        songTitleLabel: 'اسم الأغنية',
+        artistLabel: 'الفنان (اختياري)',
+        ytSubmit: 'إضافة أغنية يوتيوب',
+        directUrlLabel: 'رابط صوت مباشر أو بث إذاعي (MP3 / OGG / WAV)',
+        directTitleLabel: 'اسم الأغنية / البث',
+        directSubmit: 'إضافة الرابط الصوتي',
+        eqModalTitle: 'معادل الصوت (5 نطاقات)',
+        eqFlat: 'عادي',
+        eqBass: 'باس قوي',
+        eqVocal: 'وضوح الصوت',
+        eqSoft: 'هادئ',
+        eqElec: 'إلكتروني',
+        eqHint: 'يعمل المعادل فورياً مع ملفات جهازك والمقطوعات المدمجة.',
+        sleepModalTitle: 'مؤقت النوم',
+        sleepDesc: 'أوقف التشغيل تلقائياً بعد:',
+        sleepEndDesc: 'سيتوقف التشغيل تلقائياً عند انتهاء الأغنية الحالية.',
+        sleepRemPrefix: 'متبقي على إيقاف التشغيل: ',
+        sleepEndShort: 'نهاية الأغنية',
+        sleep5: '5 دقائق',
+        sleep15: '15 دقيقة',
+        sleep30: '30 دقيقة',
+        sleep60: 'ساعة واحدة',
+        sleepEnd: 'عند نهاية الأغنية الحالية',
+        sleepCancel: 'إلغاء المؤقت',
+        plModalTitle: 'قائمة تشغيل جديدة',
+        plNameLabel: 'اسم القائمة',
+        plPlaceholder: 'مثال: أغاني السفر، جلسة طرب...',
+        plCreateBtn: 'إنشاء القائمة',
+        assignModalTitle: 'إضافة إلى قائمة تشغيل',
+        assignNewBtn: '+ إنشاء قائمة جديدة',
+        addedBadge: '✓ مضافة',
+        addBadge: '+ إضافة',
+        toastShuffleOn: 'تم تفعيل التشغيل العشوائي',
+        toastShuffleOff: 'تم إيقاف التشغيل العشوائي',
+        toastRepOff: 'إيقاف التكرار',
+        toastRepAll: 'تكرار القائمة',
+        toastRepOne: 'تكرار الأغنية الحالية',
+        toastSpeed: 'سرعة التشغيل: ',
+        toastEqApplied: 'تم تطبيق إعداد المعادل',
+        toastThemeApplied: 'تم تطبيق الثيم',
+        toastSleepEnd: 'سيتوقف التشغيل عند نهاية الأغنية',
+        toastSleepSet: (m) => `تم ضبط مؤقت النوم على ${m} دقيقة`,
+        toastSleepDone: 'انتهى مؤقت النوم — تم إيقاف التشغيل',
+        toastAddedFiles: (n) => `تمت إضافة ${n} ${n === 1 ? 'أغنية' : 'أغاني'} من جهازك`,
+        toastInvalidAudio: 'اختر ملفات صوتية (MP3, WAV, M4A, OGG, FLAC)',
+        toastInvalidYt: 'رابط يوتيوب غير صالح',
+        toastYtAdded: 'تمت إضافة أغنية يوتيوب',
+        toastUrlAdded: 'تمت إضافة الرابط الصوتي',
+        toastDeleted: 'تم حذف الأغنية',
+        toastPlCreated: (n) => `تم إنشاء قائمة «${n}»`,
+        toastPlDeleted: (n) => `تم حذف قائمة «${n}»`,
+        toastPlAdded: (n) => `تمت الإضافة إلى «${n}»`,
+        toastPlRemoved: (n) => `تمت الإزالة من «${n}»`,
+        toastMissingLocal: 'تعذر العثور على الملف المحفوظ، أعد رفعه',
+        toastPressPlay: 'اضغط تشغيل لبدء الصوت',
+        toastStreamErr: 'تعذر تحميل الرابط الصوتي'
+      }
+    };
+
+    function tr(key) {
+      const dict = I18N[state.lang] || I18N.en;
+      return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    }
+
+    // =========================================================================
+    // 1. THEME PRESETS & DYNAMIC COLOR ENGINE
+    // =========================================================================
+    const THEME_PRESETS = [
+      { id: 'emerald', name: { en: 'Obsidian Emerald', ar: 'زمردي داكن' }, primary: '#1db954', bg: '#0c0e12', card: '#161a22', fg: '#f3f5f8' },
+      { id: 'teal',    name: { en: 'Midnight Teal',    ar: 'فيروزي ليلي' }, primary: '#14b8a6', bg: '#0f1115', card: '#181c24', fg: '#f3f5f8' },
+      { id: 'crimson', name: { en: 'Crimson Studio',   ar: 'أحمر استوديو' }, primary: '#f43f5e', bg: '#0d0c10', card: '#18151d', fg: '#f8f5f7' },
+      { id: 'amber',   name: { en: 'Amber Vinyl',      ar: 'عنبر كلاسيكي' }, primary: '#f59e0b', bg: '#110f0d', card: '#1c1814', fg: '#faf7f2' },
+      { id: 'cobalt',  name: { en: 'Cobalt Night',     ar: 'أزرق ليلي' },   primary: '#3b82f6', bg: '#0b0f17', card: '#141b28', fg: '#f1f5f9' },
+      { id: 'light',   name: { en: 'Studio Light',     ar: 'نهاري نظيف' },  primary: '#0f766e', bg: '#f4f6f9', card: '#ffffff', fg: '#111827' }
+    ];
+
+    function hexToRgb(hex) {
+      const h = (hex || '#000000').replace('#', '');
+      const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+      const n = parseInt(full, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function mixHex(hexA, hexB, t) {
+      const a = hexToRgb(hexA), b = hexToRgb(hexB);
+      return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+    }
+
+    function luminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function applyThemeColors(colors, presetId = 'custom') {
+      state.themePreset = presetId;
+      state.customColors = { ...colors };
+
+      const root = document.documentElement.style;
+      const isDarkBg = luminance(colors.bg) < 0.5;
+      const sidebar = mixHex(colors.bg, colors.card, 0.55);
+      const surface = isDarkBg ? mixHex(colors.card, '#ffffff', 0.08) : mixHex(colors.card, '#000000', 0.06);
+      const border = isDarkBg ? mixHex(colors.card, '#ffffff', 0.14) : mixHex(colors.card, '#000000', 0.12);
+      const muted = mixHex(colors.fg, colors.bg, 0.42);
+      const primaryFg = luminance(colors.primary) > 0.56 ? '#091114' : '#ffffff';
+
+      root.setProperty('--ng-primary', colors.primary);
+      root.setProperty('--ng-primary-fg', primaryFg);
+      root.setProperty('--ng-bg', colors.bg);
+      root.setProperty('--ng-sidebar', sidebar);
+      root.setProperty('--ng-card', colors.card);
+      root.setProperty('--ng-surface', surface);
+      root.setProperty('--ng-border', border);
+      root.setProperty('--ng-fg', colors.fg);
+      root.setProperty('--ng-muted', muted);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', colors.primary);
+
+      syncThemeColors();
+      syncThemeModalInputs();
+    }
+
+    function applyThemePreset(id) {
+      const preset = THEME_PRESETS.find(p => p.id === id) || THEME_PRESETS[0];
+      applyThemeColors({ primary: preset.primary, bg: preset.bg, card: preset.card, fg: preset.fg }, preset.id);
+      saveState();
+      renderThemePresets();
+      showToast(tr('toastThemeApplied'));
+    }
+
+    function onCustomColorChange(key, value) {
+      const next = { ...state.customColors, [key]: value };
+      applyThemeColors(next, 'custom');
+      saveState();
+      renderThemePresets();
+    }
+
+    function syncThemeModalInputs() {
+      const c = state.customColors;
+      ['primary', 'bg', 'card', 'fg'].forEach(k => {
+        const inp = document.getElementById('pick-' + k);
+        const hex = document.getElementById('hex-' + k);
+        if (inp) inp.value = c[k];
+        if (hex) hex.textContent = c[k];
+      });
+    }
+
+    function renderThemePresets() {
+      const grid = document.getElementById('theme-presets-grid');
+      if (!grid) return;
+      grid.innerHTML = THEME_PRESETS.map(p => `
+        <button onclick="applyThemePreset('${p.id}')" class="theme-preset-card ${state.themePreset === p.id ? 'selected' : ''}">
+          <span class="theme-swatch" style="background:${p.bg};">
+            <span class="theme-swatch-dot" style="background:${p.primary};"></span>
+          </span>
+          <span style="min-width:0;flex:1;">
+            <span style="display:block;font-size:13px;font-weight:700;" class="truncate">${p.name[state.lang] || p.name.en}</span>
+            <span class="mono" style="display:block;font-size:11px;color:var(--ng-muted);">${p.primary}</span>
+          </span>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 2. BUILT-IN PROCEDURAL MUSIC TRACKS
     // =========================================================================
     const DEMO_TRACKS = [
       {
         id: 'demo-lofi',
-        title: 'ليالي هادئة (Lo-Fi)',
+        title: 'Midnight Lo-Fi',
         artist: 'Kyusic Studio',
         source: 'demo',
         duration: 150,
@@ -1238,7 +1749,7 @@
       },
       {
         id: 'demo-oriental',
-        title: 'نسيم الشرق (حجاز)',
+        title: 'Eastern Breeze (Hijaz)',
         artist: 'Kyusic Studio',
         source: 'demo',
         duration: 165,
@@ -1255,7 +1766,7 @@
       },
       {
         id: 'demo-focus',
-        title: 'تركيز عميق (بيانو هادئ)',
+        title: 'Deep Focus Piano',
         artist: 'Kyusic Studio',
         source: 'demo',
         duration: 180,
@@ -1272,7 +1783,7 @@
       },
       {
         id: 'demo-synth',
-        title: 'غروب المدينة (Synth Chill)',
+        title: 'City Sunset (Synth Chill)',
         artist: 'Kyusic Studio',
         source: 'demo',
         duration: 140,
@@ -1290,9 +1801,10 @@
     ];
 
     // =========================================================================
-    // 2. STATE & STORAGE
+    // 3. STATE & STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'nagham_state_v2';
+    const STORAGE_KEY = 'kyusic_state_v3';
+    const LEGACY_KEY = 'nagham_state_v2';
     const EQ_BANDS = [
       { freq: 60, label: '60Hz' },
       { freq: 230, label: '230Hz' },
@@ -1310,8 +1822,11 @@
     const SPEEDS = [0.75, 1, 1.25, 1.5];
 
     let state = {
+      lang: 'en',
+      themePreset: 'emerald',
+      customColors: { primary: '#1db954', bg: '#0c0e12', card: '#161a22', fg: '#f3f5f8' },
       tracks: [...DEMO_TRACKS],
-      playlists: [{ id: 'pl-chill', name: 'أجواء هادئة', trackIds: ['demo-lofi', 'demo-focus'] }],
+      playlists: [{ id: 'pl-chill', name: 'Chill Vibes', trackIds: ['demo-lofi', 'demo-focus'] }],
       favorites: ['demo-oriental'],
       currentView: 'all',
       searchQuery: '',
@@ -1323,8 +1838,7 @@
       muted: false,
       speedIndex: 1,
       eqGains: [0, 0, 0, 0, 0],
-      ytCompact: false,
-      theme: 'dark'
+      ytCompact: false
     };
 
     const memoryBlobs = new Map();
@@ -1394,26 +1908,31 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          themePreset: state.themePreset,
+          customColors: state.customColors,
           tracks: state.tracks,
           playlists: state.playlists,
           favorites: state.favorites,
           shuffle: state.shuffle,
           repeatMode: state.repeatMode,
           volume: state.volume,
-          eqGains: state.eqGains,
-          theme: state.theme
+          eqGains: state.eqGains
         }));
       } catch (_) {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
         if (!raw) return;
         const p = JSON.parse(raw);
+        if (p.lang === 'en' || p.lang === 'ar') state.lang = p.lang;
+        if (p.themePreset) state.themePreset = p.themePreset;
+        if (p.customColors && p.customColors.primary) state.customColors = p.customColors;
         if (Array.isArray(p.tracks) && p.tracks.length > 0) {
           const demoMap = new Map(DEMO_TRACKS.map(t => [t.id, t]));
-          state.tracks = p.tracks.map(t => demoMap.has(t.id) ? { ...demoMap.get(t.id), ...t } : t);
+          state.tracks = p.tracks.map(t => demoMap.has(t.id) ? { ...t, ...demoMap.get(t.id) } : t);
         }
         if (Array.isArray(p.playlists)) state.playlists = p.playlists;
         if (Array.isArray(p.favorites)) state.favorites = p.favorites;
@@ -1421,64 +1940,42 @@
         if (p.repeatMode) state.repeatMode = p.repeatMode;
         if (typeof p.volume === 'number') state.volume = p.volume;
         if (Array.isArray(p.eqGains) && p.eqGains.length === 5) state.eqGains = p.eqGains;
-        if (p.theme === 'light' || p.theme === 'dark') state.theme = p.theme;
         if (state.tracks.length > 0 && !state.tracks.some(t => t.id === state.currentTrackId)) {
           state.currentTrackId = state.tracks[0].id;
         }
       } catch (_) {}
     }
 
-    // Theme handling
-    function applyTheme(t) {
-      state.theme = t;
-      document.documentElement.setAttribute('data-theme', t);
-      const icon = document.getElementById('theme-icon');
-      if (t === 'dark') {
-        icon.innerHTML = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`;
-      } else {
-        icon.innerHTML = `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
+    function setLanguage(lang) {
+      state.lang = lang === 'ar' ? 'ar' : 'en';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = tr('dir');
+      document.getElementById('lang-select').value = state.lang;
+      document.getElementById('search-input').placeholder = tr('searchPlaceholder');
+      document.getElementById('playlist-name-input').placeholder = tr('plPlaceholder');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = tr(key);
+        if (typeof val === 'string') el.textContent = val;
+      });
+
+      document.getElementById('yt-compact-btn').textContent = state.ytCompact ? tr('ytExpand') : tr('ytCompact');
+      if (!sleepMode) {
+        document.getElementById('sleep-btn-label').textContent = tr('btnSleep');
+        document.getElementById('sleep-status-desc').textContent = tr('sleepDesc');
+      } else if (sleepMode === 'end') {
+        document.getElementById('sleep-btn-label').textContent = tr('sleepEndShort');
+        document.getElementById('sleep-status-desc').textContent = tr('sleepEndDesc');
       }
-      syncThemeColors();
-    }
 
-    function toggleTheme() {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       saveState();
-    }
-
-    // One-click offline HTML download
-    function downloadStandaloneApp() {
-      const clone = document.documentElement.cloneNode(true);
-      ['track-list', 'playlists-nav', 'hero-artwork', 'bar-artwork', 'eq-sliders', 'assign-playlist-list'].forEach(id => {
-        const el = clone.querySelector('#' + id);
-        if (el) el.innerHTML = '';
-      });
-      const yt = clone.querySelector('#yt-iframe');
-      if (yt) yt.setAttribute('src', '');
-      const ytStage = clone.querySelector('#youtube-stage');
-      if (ytStage) ytStage.classList.add('hidden');
-      ['add-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(id => {
-        const m = clone.querySelector('#' + id);
-        if (m) m.classList.add('hidden');
-      });
-      const toastEl = clone.querySelector('#toast');
-      if (toastEl) { toastEl.textContent = ''; toastEl.classList.remove('show'); }
-
-      const htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
-      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'kyusic.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('تم تحميل ملف kyusic.html — افتحه بأي متصفح على جهازك!');
+      renderThemePresets();
+      renderAll();
     }
 
     // =========================================================================
-    // 3. WEB AUDIO GRAPH & SYNTH ENGINE
+    // 4. WEB AUDIO GRAPH & SYNTH ENGINE
     // =========================================================================
     const localAudio = document.getElementById('local-audio');
     const streamAudio = document.getElementById('stream-audio');
@@ -1670,7 +2167,7 @@
     };
 
     // =========================================================================
-    // 4. PLAYBACK CONTROLLER
+    // 5. PLAYBACK CONTROLLER
     // =========================================================================
     let isSeeking = false;
 
@@ -1721,7 +2218,7 @@
           const blob = await loadBlob(track.id);
           if (!blob) {
             state.isPlaying = false;
-            showToast('تعذر العثور على الملف المحفوظ، أعد رفعه من جهازك');
+            showToast(tr('toastMissingLocal'));
             renderAll();
             return;
           }
@@ -1733,7 +2230,7 @@
         if (autoPlay) {
           localAudio.play().catch(() => {
             state.isPlaying = false;
-            showToast('اضغط تشغيل لبدء الصوت');
+            showToast(tr('toastPressPlay'));
             renderAll();
           });
         }
@@ -1745,7 +2242,7 @@
         if (autoPlay) {
           streamAudio.play().catch(() => {
             state.isPlaying = false;
-            showToast('تعذر تشغيل الرابط مباشرة — تحقق من صلاحية الرابط');
+            showToast(tr('toastStreamErr'));
             renderAll();
           });
         }
@@ -1824,7 +2321,7 @@
       if (sleepMode === 'end') {
         setSleepTimer(0);
         state.isPlaying = false;
-        showToast('انتهت الأغنية وتوقف التشغيل حسب مؤقت النوم');
+        showToast(tr('toastSleepDone'));
         renderAll();
         return;
       }
@@ -1844,7 +2341,7 @@
     streamAudio.addEventListener('error', () => {
       if (state.isPlaying && getCurrentTrack()?.source === 'url') {
         state.isPlaying = false;
-        showToast('تعذر تحميل هذا الرابط الصوتي');
+        showToast(tr('toastStreamErr'));
         renderAll();
       }
     });
@@ -1911,14 +2408,14 @@
       localAudio.playbackRate = spd;
       streamAudio.playbackRate = spd;
       if (getCurrentTrack()?.source === 'demo' && state.isPlaying) synthPlayer.start(getCurrentTrack(), synthPlayer.elapsed);
-      showToast(`سرعة التشغيل: ${spd}x`);
+      showToast(tr('toastSpeed') + spd + 'x');
     }
 
     function toggleShuffle() {
       state.shuffle = !state.shuffle;
       saveState();
       renderControls();
-      showToast(state.shuffle ? 'تم تفعيل التشغيل العشوائي' : 'تم إيقاف التشغيل العشوائي');
+      showToast(state.shuffle ? tr('toastShuffleOn') : tr('toastShuffleOff'));
     }
 
     function cycleRepeat() {
@@ -1926,11 +2423,11 @@
       state.repeatMode = order[(order.indexOf(state.repeatMode) + 1) % order.length];
       saveState();
       renderControls();
-      showToast({ off: 'إيقاف التكرار', all: 'تكرار القائمة', one: 'تكرار الأغنية الحالية' }[state.repeatMode]);
+      showToast({ off: tr('toastRepOff'), all: tr('toastRepAll'), one: tr('toastRepOne') }[state.repeatMode]);
     }
 
     // =========================================================================
-    // 5. ADDING TRACKS
+    // 6. ADDING TRACKS
     // =========================================================================
     document.getElementById('file-picker').addEventListener('change', (e) => {
       if (e.target.files?.length) { handleLocalFiles(e.target.files); e.target.value = ''; }
@@ -1954,12 +2451,12 @@
 
     async function handleLocalFiles(fileList) {
       const files = Array.from(fileList).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name));
-      if (files.length === 0) { showToast('اختر ملفات صوتية (MP3, WAV, M4A, OGG, FLAC)'); return; }
+      if (files.length === 0) { showToast(tr('toastInvalidAudio')); return; }
 
       let firstNewId = null;
       for (const file of files) {
         const cleanName = file.name.replace(/\.[^/.]+$/, '');
-        let artist = 'ملف محلي';
+        let artist = state.lang === 'ar' ? 'ملف محلي' : 'Local File';
         let title = cleanName;
         if (cleanName.includes(' - ')) {
           const parts = cleanName.split(' - ');
@@ -1975,7 +2472,7 @@
 
       saveState();
       closeModal('add-modal');
-      showToast(`تمت إضافة ${files.length} ${files.length === 1 ? 'أغنية' : 'أغاني'} من جهازك`);
+      showToast(tr('toastAddedFiles')(files.length));
       if (firstNewId) playTrack(firstNewId, true);
       else renderAll();
     }
@@ -1995,7 +2492,7 @@
     function submitYoutubeTrack(e) {
       e.preventDefault();
       const ytId = extractYoutubeId(document.getElementById('yt-url-input').value);
-      if (!ytId) { showToast('الرابط غير صالح — الصق رابط فيديو أو أغنية من يوتيوب'); return; }
+      if (!ytId) { showToast(tr('toastInvalidYt')); return; }
       const track = {
         id: 'yt-' + Date.now(),
         title: document.getElementById('yt-title-input').value.trim(),
@@ -2009,7 +2506,7 @@
       saveState();
       e.target.reset();
       closeModal('add-modal');
-      showToast('تمت إضافة أغنية يوتيوب إلى مكتبتك');
+      showToast(tr('toastYtAdded'));
       playTrack(track.id, true);
     }
 
@@ -2018,7 +2515,7 @@
       const track = {
         id: 'url-' + Date.now(),
         title: document.getElementById('direct-title-input').value.trim(),
-        artist: document.getElementById('direct-artist-input').value.trim() || 'رابط صوتي',
+        artist: document.getElementById('direct-artist-input').value.trim() || tr('srcUrl'),
         source: 'url',
         url: document.getElementById('direct-url-input').value.trim(),
         duration: 0,
@@ -2028,12 +2525,12 @@
       saveState();
       e.target.reset();
       closeModal('add-modal');
-      showToast('تمت إضافة الرابط الصوتي');
+      showToast(tr('toastUrlAdded'));
       playTrack(track.id, true);
     }
 
     // =========================================================================
-    // 6. FAVORITES, PLAYLISTS & MANAGEMENT
+    // 7. FAVORITES, PLAYLISTS & MANAGEMENT
     // =========================================================================
     function toggleFavorite(id, ev) {
       if (ev) ev.stopPropagation();
@@ -2062,7 +2559,7 @@
         state.currentTrackId = state.tracks[0]?.id || null;
       }
       saveState();
-      showToast('تم حذف الأغنية');
+      showToast(tr('toastDeleted'));
       renderAll();
     }
 
@@ -2077,7 +2574,7 @@
       saveState();
       closeModal('playlist-modal');
       setView(pl.id);
-      showToast(`تم إنشاء قائمة «${name}»`);
+      showToast(tr('toastPlCreated')(name));
     }
 
     function deleteCurrentPlaylist() {
@@ -2086,7 +2583,7 @@
       state.playlists = state.playlists.filter(p => p.id !== state.currentView);
       state.currentView = 'all';
       saveState();
-      showToast(pl ? `تم حذف قائمة «${pl.name}»` : 'تم حذف القائمة');
+      showToast(tr('toastPlDeleted')(pl ? pl.name : ''));
       renderAll();
     }
 
@@ -2095,14 +2592,14 @@
       assignTargetTrackId = trackId;
       const list = document.getElementById('assign-playlist-list');
       if (state.playlists.length === 0) {
-        list.innerHTML = `<p class="hint-text" style="text-align:center;padding:12px;">لا توجد قوائم تشغيل بعد</p>`;
+        list.innerHTML = `<p class="hint-text" style="text-align:center;padding:12px;">${tr('noPlaylistsYet')}</p>`;
       } else {
         list.innerHTML = state.playlists.map(pl => {
           const has = pl.trackIds.includes(trackId);
           return `
             <button onclick="toggleTrackInPlaylist('${pl.id}')" class="assign-item">
               <span class="truncate">${escapeHtml(pl.name)}</span>
-              <span style="font-size:12px;color:${has ? 'var(--ng-success)' : 'var(--ng-muted)'};">${has ? '✓ مضافة' : '+ إضافة'}</span>
+              <span style="font-size:12px;color:${has ? 'var(--ng-success)' : 'var(--ng-muted)'};">${has ? tr('addedBadge') : tr('addBadge')}</span>
             </button>
           `;
         }).join('');
@@ -2118,8 +2615,8 @@
       const pl = state.playlists.find(p => p.id === plId);
       if (!pl || !assignTargetTrackId) return;
       const idx = pl.trackIds.indexOf(assignTargetTrackId);
-      if (idx >= 0) { pl.trackIds.splice(idx, 1); showToast(`تمت الإزالة من «${pl.name}»`); }
-      else { pl.trackIds.push(assignTargetTrackId); showToast(`تمت الإضافة إلى «${pl.name}»`); }
+      if (idx >= 0) { pl.trackIds.splice(idx, 1); showToast(tr('toastPlRemoved')(pl.name)); }
+      else { pl.trackIds.push(assignTargetTrackId); showToast(tr('toastPlAdded')(pl.name)); }
       saveState();
       openAssignPlaylist(assignTargetTrackId);
       renderSidebar();
@@ -2127,7 +2624,7 @@
     }
 
     // =========================================================================
-    // 7. EQUALIZER & SLEEP TIMER
+    // 8. EQUALIZER & SLEEP TIMER
     // =========================================================================
     function buildEqUI() {
       document.getElementById('eq-sliders').innerHTML = EQ_BANDS.map((band, i) => `
@@ -2158,7 +2655,7 @@
         const sl = document.getElementById(`eq-slider-${i}`);
         if (sl) sl.value = g;
       });
-      showToast('تم تطبيق إعداد المعادل');
+      showToast(tr('toastEqApplied'));
     }
 
     function setSleepTimer(option) {
@@ -2169,25 +2666,25 @@
 
       if (!option || option === 0) {
         sleepMode = null;
-        labelEl.textContent = 'مؤقت النوم';
-        descEl.textContent = 'أوقف التشغيل تلقائياً بعد المدة التي تختارها:';
+        labelEl.textContent = tr('btnSleep');
+        descEl.textContent = tr('sleepDesc');
         btn.classList.remove('is-active');
         closeModal('sleep-modal');
         return;
       }
       if (option === 'end') {
         sleepMode = 'end';
-        labelEl.textContent = 'نهاية الأغنية';
-        descEl.textContent = 'سيتوقف التشغيل تلقائياً عند انتهاء الأغنية الحالية.';
+        labelEl.textContent = tr('sleepEndShort');
+        descEl.textContent = tr('sleepEndDesc');
         btn.classList.add('is-active');
-        showToast('سيتوقف التشغيل عند نهاية الأغنية');
+        showToast(tr('toastSleepEnd'));
         closeModal('sleep-modal');
         return;
       }
 
       sleepMode = Date.now() + option * 60 * 1000;
       btn.classList.add('is-active');
-      showToast(`تم ضبط مؤقت النوم على ${option} دقيقة`);
+      showToast(tr('toastSleepSet')(option));
       closeModal('sleep-modal');
 
       const tick = () => {
@@ -2196,30 +2693,30 @@
         if (rem <= 0) {
           setSleepTimer(0);
           if (state.isPlaying) togglePlay();
-          showToast('انتهى مؤقت النوم — تم إيقاف التشغيل');
+          showToast(tr('toastSleepDone'));
           return;
         }
         const m = Math.floor(rem / 60), s = rem % 60;
         const txt = `${m}:${s < 10 ? '0' : ''}${s}`;
         labelEl.textContent = txt;
-        descEl.textContent = `متبقي على إيقاف التشغيل: ${txt}`;
+        descEl.textContent = tr('sleepRemPrefix') + txt;
       };
       tick();
       sleepInterval = setInterval(tick, 1000);
     }
 
     // =========================================================================
-    // 8. LIVE SPECTRUM VISUALIZER
+    // 9. LIVE SPECTRUM VISUALIZER
     // =========================================================================
     const canvas = document.getElementById('visualizer-canvas');
     const ctx2d = canvas.getContext('2d');
     const freqData = new Uint8Array(32);
     let smoothBars = new Array(24).fill(0.08);
-    let themeColors = { primary: '#14b8a6', muted: '#2a303e' };
+    let themeColors = { primary: '#1db954', muted: '#28303e' };
 
     function syncThemeColors() {
       const styles = getComputedStyle(document.documentElement);
-      themeColors.primary = styles.getPropertyValue('--ng-primary').trim() || '#14b8a6';
+      themeColors.primary = styles.getPropertyValue('--ng-primary').trim() || '#1db954';
       themeColors.muted = styles.getPropertyValue('--ng-border').trim() || '#64748b';
     }
 
@@ -2263,7 +2760,7 @@
     }
 
     // =========================================================================
-    // 9. UI RENDERING
+    // 10. UI RENDERING
     // =========================================================================
     function generateArtworkSVG(seed) {
       const palettes = [
@@ -2292,7 +2789,7 @@
     }
 
     function sourceLabel(src) {
-      return { local: 'ملف جهاز', youtube: 'يوتيوب', url: 'رابط صوتي', demo: 'مقطوعة تجريبية' }[src] || src;
+      return { local: tr('srcLocal'), youtube: tr('srcYoutube'), url: tr('srcUrl'), demo: tr('srcDemo') }[src] || src;
     }
 
     function formatTime(sec) {
@@ -2333,7 +2830,7 @@
 
       const plNav = document.getElementById('playlists-nav');
       if (state.playlists.length === 0) {
-        plNav.innerHTML = `<p style="padding:6px 12px;margin:0;font-size:12px;color:var(--ng-muted);">لا توجد قوائم بعد</p>`;
+        plNav.innerHTML = `<p style="padding:6px 12px;margin:0;font-size:12px;color:var(--ng-muted);">${tr('noPlaylistsYet')}</p>`;
       } else {
         plNav.innerHTML = state.playlists.map(pl => `
           <button onclick="setView('${pl.id}')" class="nav-item ${state.currentView === pl.id ? 'active' : ''}">
@@ -2353,12 +2850,12 @@
       const pauseSvg = `<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>`;
 
       document.getElementById('hero-play-icon').innerHTML = state.isPlaying ? pauseSvg : playSvg;
-      document.getElementById('hero-play-label').textContent = state.isPlaying ? 'إيقاف مؤقت' : 'تشغيل';
+      document.getElementById('hero-play-label').textContent = state.isPlaying ? tr('pause') : tr('play');
       document.getElementById('bar-play-icon').innerHTML = state.isPlaying ? pauseSvg : playSvg;
 
       if (!t) {
-        document.getElementById('hero-title').textContent = 'اختر أغنية للتشغيل';
-        document.getElementById('hero-artist').textContent = 'أضف ملفاتك أو روابطك للاستماع';
+        document.getElementById('hero-title').textContent = tr('selectTrack');
+        document.getElementById('hero-artist').textContent = tr('selectTrackSub');
         document.getElementById('hero-source-badge').textContent = '—';
         document.getElementById('hero-status-text').textContent = '';
         document.getElementById('bar-title').textContent = '—';
@@ -2369,7 +2866,7 @@
       document.getElementById('hero-title').textContent = t.title;
       document.getElementById('hero-artist').textContent = t.artist;
       document.getElementById('hero-source-badge').textContent = sourceLabel(t.source);
-      document.getElementById('hero-status-text').textContent = state.isPlaying ? 'قيد التشغيل الآن' : 'متوقف مؤقتاً';
+      document.getElementById('hero-status-text').textContent = state.isPlaying ? tr('playingNow') : tr('paused');
       document.getElementById('bar-title').textContent = t.title;
       document.getElementById('bar-artist').textContent = t.artist;
 
@@ -2404,13 +2901,19 @@
       const empty = document.getElementById('empty-state');
       const delPlBtn = document.getElementById('delete-playlist-btn');
 
-      const titles = { all: 'كل الأغاني', favorites: 'المفضلة', local: 'ملفات الجهاز', youtube: 'أغاني يوتيوب', url: 'روابط صوتية مباشرة' };
+      const titles = {
+        all: tr('navAll'),
+        favorites: tr('navFavorites'),
+        local: tr('navLocal'),
+        youtube: tr('navYoutube'),
+        url: tr('navUrl')
+      };
       if (state.currentView.startsWith('pl-')) {
         const pl = state.playlists.find(p => p.id === state.currentView);
-        document.getElementById('view-title').textContent = pl ? pl.name : 'قائمة تشغيل';
+        document.getElementById('view-title').textContent = pl ? pl.name : tr('playlistsHeading');
         delPlBtn.classList.remove('hidden');
       } else {
-        document.getElementById('view-title').textContent = titles[state.currentView] || 'كل الأغاني';
+        document.getElementById('view-title').textContent = titles[state.currentView] || tr('navAll');
         delPlBtn.classList.add('hidden');
       }
       document.getElementById('view-subtitle').textContent = `(${list.length})`;
@@ -2418,7 +2921,7 @@
       if (list.length === 0) {
         container.classList.add('hidden');
         empty.classList.remove('hidden');
-        document.getElementById('empty-state-msg').textContent = state.searchQuery ? 'لم يتم العثور على نتائج مطابقة لبحثك' : 'لا توجد أغاني في هذا القسم بعد';
+        document.getElementById('empty-state-msg').textContent = state.searchQuery ? tr('emptyNoResults') : tr('emptySection');
         return;
       }
 
@@ -2448,16 +2951,16 @@
               </div>
             </div>
             <span class="track-dur mono tabular-nums hide-sm">
-              ${t.duration > 0 ? formatTime(t.duration) : (t.source === 'youtube' ? 'YT' : 'بث')}
+              ${t.duration > 0 ? formatTime(t.duration) : (t.source === 'youtube' ? 'YT' : tr('streamShort'))}
             </span>
             <div class="track-actions">
-              <button onclick="toggleFavorite('${t.id}', event)" class="icon-btn ${isFav ? 'fav-on' : ''}" title="المفضلة" aria-label="إضافة للمفضلة">
+              <button onclick="toggleFavorite('${t.id}', event)" class="icon-btn ${isFav ? 'fav-on' : ''}" title="${tr('btnFavorite')}" aria-label="Favorite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               </button>
-              <button onclick="openAssignPlaylist('${t.id}', event)" class="icon-btn" title="إضافة لقائمة تشغيل" aria-label="إضافة لقائمة تشغيل">
+              <button onclick="openAssignPlaylist('${t.id}', event)" class="icon-btn" title="${tr('assignModalTitle')}" aria-label="Add to playlist">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-              <button onclick="deleteTrack('${t.id}', event)" class="icon-btn danger" title="حذف" aria-label="حذف الأغنية">
+              <button onclick="deleteTrack('${t.id}', event)" class="icon-btn danger" title="Delete" aria-label="Delete">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
               </button>
             </div>
@@ -2486,7 +2989,7 @@
     }
 
     // =========================================================================
-    // 10. UI HELPERS & KEYBOARD SHORTCUTS
+    // 11. UI HELPERS & KEYBOARD SHORTCUTS
     // =========================================================================
     function setView(view) { state.currentView = view; toggleMobileSidebar(false); renderAll(); }
     function handleSearch(val) { state.searchQuery = val; renderTrackList(); }
@@ -2500,7 +3003,7 @@
     function toggleYtCompact() {
       state.ytCompact = !state.ytCompact;
       document.getElementById('yt-iframe-wrap').classList.toggle('compact', state.ytCompact);
-      document.getElementById('yt-compact-btn').textContent = state.ytCompact ? 'توسيع الفيديو' : 'تصغير الفيديو';
+      document.getElementById('yt-compact-btn').textContent = state.ytCompact ? tr('ytExpand') : tr('ytCompact');
     }
 
     function switchAddTab(tab) {
@@ -2511,6 +3014,7 @@
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       if (id === 'add-modal') switchAddTab('local');
+      if (id === 'theme-modal') { renderThemePresets(); syncThemeModalInputs(); }
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -2521,26 +3025,26 @@
       el.textContent = msg;
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       else if (e.key === 'm' || e.key === 'M') toggleMute();
-      else if (e.key === 'ArrowRight') seekTo(Math.max(0, getCurrentTimeSec() - 5));
-      else if (e.key === 'ArrowLeft') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
+      else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
+      else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
-        ['add-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        ['theme-modal', 'add-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
 
     // Boot
     loadState();
-    applyTheme(state.theme);
+    applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
-    renderAll();
+    setLanguage(state.lang);
     setInterval(updateProgressUI, 250);
     drawVisualizer();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
