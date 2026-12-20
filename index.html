@@ -45,6 +45,42 @@
       overflow: hidden;
     }
 
+    /* Motorsport Livery Theme Accents (0% CPU static CSS) */
+    #livery-ribbon {
+      height: 4px;
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 45;
+    }
+    html[data-livery="gulf"] #livery-ribbon {
+      background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 55%, #0c1424 55%, #0c1424 58%, #f97316 58%, #f97316 100%);
+    }
+    html[data-livery="martini"] #livery-ribbon {
+      background: linear-gradient(90deg, #1d4ed8 0%, #1d4ed8 34%, #38bdf8 34%, #38bdf8 62%, #ef4444 62%, #ef4444 100%);
+    }
+    html[data-livery="rosso"] #livery-ribbon {
+      background: linear-gradient(90deg, #dc2626 0%, #dc2626 70%, #facc15 70%, #facc15 86%, #ffffff 86%, #ffffff 100%);
+    }
+    html[data-livery="jdm"] #livery-ribbon {
+      background: linear-gradient(90deg, #06b6d4 0%, #06b6d4 52%, #18181b 52%, #18181b 56%, #f43f5e 56%, #f43f5e 100%);
+    }
+    html[data-livery] .content-scroll {
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 6px, transparent 6px, transparent 14px);
+    }
+    html[data-livery="gulf"] .brand-bar {
+      background: linear-gradient(125deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.14) 55%, rgba(249, 115, 22, 0.16) 55%, transparent 82%);
+    }
+    html[data-livery="martini"] .brand-bar {
+      background: linear-gradient(125deg, rgba(29, 78, 216, 0.18) 0%, rgba(56, 189, 248, 0.16) 45%, rgba(239, 68, 68, 0.18) 68%, transparent 88%);
+    }
+    html[data-livery="rosso"] .brand-bar {
+      background: linear-gradient(125deg, rgba(220, 38, 38, 0.2) 0%, rgba(220, 38, 38, 0.14) 55%, rgba(250, 204, 21, 0.16) 72%, transparent 88%);
+    }
+    html[data-livery="jdm"] .brand-bar {
+      background: linear-gradient(125deg, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0.12) 52%, rgba(244, 63, 94, 0.18) 72%, transparent 90%);
+    }
+
     button, input, select {
       font: inherit;
       color: inherit;
@@ -1027,6 +1063,7 @@
   </style>
 </head>
 <body>
+  <div id="livery-ribbon" class="hidden"></div>
 
   <!-- Hidden file inputs & Audio elements -->
   <input id="file-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
@@ -2164,12 +2201,16 @@
     // 1. THEME PRESETS & DYNAMIC COLOR ENGINE
     // =========================================================================
     const THEME_PRESETS = [
-      { id: 'emerald', name: { en: 'Obsidian Emerald', ar: 'زمردي داكن' }, primary: '#1db954', bg: '#0c0e12', card: '#161a22', fg: '#f3f5f8' },
-      { id: 'teal',    name: { en: 'Midnight Teal',    ar: 'فيروزي ليلي' }, primary: '#14b8a6', bg: '#0f1115', card: '#181c24', fg: '#f3f5f8' },
-      { id: 'crimson', name: { en: 'Crimson Studio',   ar: 'أحمر استوديو' }, primary: '#f43f5e', bg: '#0d0c10', card: '#18151d', fg: '#f8f5f7' },
-      { id: 'amber',   name: { en: 'Amber Vinyl',      ar: 'عنبر كلاسيكي' }, primary: '#f59e0b', bg: '#110f0d', card: '#1c1814', fg: '#faf7f2' },
-      { id: 'cobalt',  name: { en: 'Cobalt Night',     ar: 'أزرق ليلي' },   primary: '#3b82f6', bg: '#0b0f17', card: '#141b28', fg: '#f1f5f9' },
-      { id: 'light',   name: { en: 'Studio Light',     ar: 'نهاري نظيف' },  primary: '#0f766e', bg: '#f4f6f9', card: '#ffffff', fg: '#111827' }
+      { id: 'emerald',       name: { en: 'Obsidian Emerald', ar: 'زمردي داكن' },        primary: '#1db954', bg: '#0c0e12', card: '#161a22', fg: '#f3f5f8' },
+      { id: 'teal',          name: { en: 'Midnight Teal',    ar: 'فيروزي ليلي' },       primary: '#14b8a6', bg: '#0f1115', card: '#181c24', fg: '#f3f5f8' },
+      { id: 'crimson',       name: { en: 'Crimson Studio',   ar: 'أحمر استوديو' },      primary: '#f43f5e', bg: '#0d0c10', card: '#18151d', fg: '#f8f5f7' },
+      { id: 'amber',         name: { en: 'Amber Vinyl',      ar: 'عنبر كلاسيكي' },      primary: '#f59e0b', bg: '#110f0d', card: '#1c1814', fg: '#faf7f2' },
+      { id: 'cobalt',        name: { en: 'Cobalt Night',     ar: 'أزرق ليلي' },         primary: '#3b82f6', bg: '#0b0f17', card: '#141b28', fg: '#f1f5f9' },
+      { id: 'light',         name: { en: 'Studio Light',     ar: 'نهاري نظيف' },        primary: '#0f766e', bg: '#f4f6f9', card: '#ffffff', fg: '#111827' },
+      { id: 'livery-gulf',   name: { en: 'Gulf Racing Livery',    ar: 'ليفري Gulf Racing' },    primary: '#f97316', bg: '#0b1220', card: '#131d31', fg: '#f1f5f9', livery: 'gulf',    swatch: 'linear-gradient(135deg,#38bdf8 50%,#f97316 50%)' },
+      { id: 'livery-martini',name: { en: 'Martini Racing Livery', ar: 'ليفري Martini Racing' }, primary: '#ef4444', bg: '#0d111a', card: '#161d2b', fg: '#f8fafc', livery: 'martini', swatch: 'linear-gradient(135deg,#1d4ed8 33%,#38bdf8 33% 66%,#ef4444 66%)' },
+      { id: 'livery-rosso',  name: { en: 'Carbon Rosso Livery',   ar: 'ليفري Carbon Rosso' },   primary: '#dc2626', bg: '#110d0e', card: '#1c1416', fg: '#faf5f5', livery: 'rosso',   swatch: 'linear-gradient(135deg,#dc2626 65%,#facc15 65%)' },
+      { id: 'livery-jdm',    name: { en: 'JDM Drift Livery',      ar: 'ليفري JDM Drift' },      primary: '#06b6d4', bg: '#0c0d12', card: '#161822', fg: '#f4f4f5', livery: 'jdm',     swatch: 'linear-gradient(135deg,#06b6d4 50%,#f43f5e 50%)' }
     ];
 
     function hexToRgb(hex) {
@@ -2197,6 +2238,16 @@
     function applyThemeColors(colors, presetId = 'custom') {
       state.themePreset = presetId;
       state.customColors = { ...colors };
+
+      const preset = THEME_PRESETS.find(p => p.id === presetId);
+      const ribbon = document.getElementById('livery-ribbon');
+      if (preset && preset.livery) {
+        document.documentElement.setAttribute('data-livery', preset.livery);
+        if (ribbon) ribbon.classList.remove('hidden');
+      } else {
+        document.documentElement.removeAttribute('data-livery');
+        if (ribbon) ribbon.classList.add('hidden');
+      }
 
       const root = document.documentElement.style;
       const isDarkBg = luminance(colors.bg) < 0.5;
@@ -2253,12 +2304,12 @@
       if (!grid) return;
       grid.innerHTML = THEME_PRESETS.map(p => `
         <button onclick="applyThemePreset('${p.id}')" class="theme-preset-card ${state.themePreset === p.id ? 'selected' : ''}">
-          <span class="theme-swatch" style="background:${p.bg};">
-            <span class="theme-swatch-dot" style="background:${p.primary};"></span>
+          <span class="theme-swatch" style="background:${p.swatch || p.bg};">
+            ${p.swatch ? '' : `<span class="theme-swatch-dot" style="background:${p.primary};"></span>`}
           </span>
           <span style="min-width:0;flex:1;">
             <span style="display:block;font-size:13px;font-weight:700;" class="truncate">${p.name[state.lang] || p.name.en}</span>
-            <span class="mono" style="display:block;font-size:11px;color:var(--ng-muted);">${p.primary}</span>
+            <span class="mono" style="display:block;font-size:11px;color:var(--ng-muted);">${p.livery ? 'LIVERY' : p.primary}</span>
           </span>
         </button>
       `).join('');
