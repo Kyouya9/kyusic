@@ -1,7 +1,7 @@
 {
-  "name": "Kyusic — مشغّل الموسيقى",
+  "name": "Kyusic",
   "short_name": "Kyusic",
-  "description": "مشغّل موسيقى وأغاني شامل يعمل أوفلاين وأونلاين",
+  "description": "Kyusic",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0f1115",
