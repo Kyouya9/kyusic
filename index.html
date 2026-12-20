@@ -1237,6 +1237,166 @@
       border-radius: 14px;
       animation: modalPop 0.12s ease-out;
     }
+
+    /* =====================================================================
+       SETTINGS MODAL REDESIGN (Categorized Groups + Icon Badges + Pills)
+       ===================================================================== */
+    .settings-modal-box {
+      max-width: 520px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .settings-modal-body {
+      overflow-y: auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .settings-group-title {
+      margin: 0;
+      padding: 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ng-muted);
+    }
+    .settings-card {
+      background: color-mix(in srgb, var(--ng-bg) 55%, var(--ng-card));
+      border: 1px solid var(--ng-border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .settings-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--ng-border) 75%, transparent);
+      color: var(--ng-fg);
+      text-align: start;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row:hover {
+      background: color-mix(in srgb, var(--ng-primary) 9%, transparent);
+    }
+    .settings-row.is-static { cursor: default; }
+    .settings-row.is-static:hover { background: transparent; }
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .settings-row-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--ng-primary) 15%, var(--ng-card));
+      color: var(--ng-primary);
+      border: 1px solid color-mix(in srgb, var(--ng-primary) 26%, transparent);
+    }
+    .settings-row-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+    .settings-row-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ng-fg);
+    }
+    .settings-row-sub {
+      font-size: 11.5px;
+      color: var(--ng-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .settings-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .settings-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ng-card) 85%, var(--ng-fg) 8%);
+      border: 1px solid var(--ng-border);
+      color: var(--ng-muted);
+    }
+    .settings-row.is-active .settings-pill,
+    .settings-pill.is-on {
+      background: color-mix(in srgb, var(--ng-primary) 18%, transparent);
+      border-color: color-mix(in srgb, var(--ng-primary) 45%, transparent);
+      color: var(--ng-primary);
+    }
+    .settings-chevron {
+      color: var(--ng-muted);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* =====================================================================
+       MINI / COMPACT PLAYER MODE (Zero extra RAM, pure CSS layout)
+       ===================================================================== */
+    #mini-expand-btn { display: none; }
+    body.mini-mode #sidebar,
+    body.mini-mode .main-col { display: none !important; }
+    body.mini-mode #app-shell { justify-content: center; }
+    body.mini-mode #now-playing-panel {
+      display: flex !important;
+      width: 100%;
+      max-width: 440px;
+      border-inline-start: 1px solid var(--ng-border);
+      border-inline-end: 1px solid var(--ng-border);
+      margin: 0 auto;
+    }
+    body.mini-mode #now-playing-panel.is-hidden { display: flex !important; }
+    body.mini-mode #mini-expand-btn { display: inline-flex; }
+    body.mini-mode #np-close-btn { display: none; }
+    body.mini-mode .np-cover-wrap { max-width: 240px; margin: 0 auto; }
+
+    /* =====================================================================
+       DRAG & DROP REORDERING + PLAY COUNT BADGE
+       ===================================================================== */
+    .track-row.dragging { opacity: 0.42; }
+    .track-row.drag-over-top {
+      box-shadow: inset 0 2px 0 0 var(--ng-primary);
+      background: color-mix(in srgb, var(--ng-primary) 10%, transparent);
+    }
+    .play-count-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ng-primary) 14%, transparent);
+      color: var(--ng-primary);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1247,6 +1407,8 @@
   <input id="folder-picker" type="file" webkitdirectory directory multiple class="hidden" />
   <input id="album-files-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
   <input id="cover-picker" type="file" accept="image/*" class="hidden" />
+  <input id="edit-cover-picker" type="file" accept="image/*" class="hidden" />
+  <input id="backup-picker" type="file" accept=".json,application/json" class="hidden" />
   <audio id="local-audio" preload="metadata"></audio>
   <audio id="stream-audio" preload="metadata"></audio>
   <div id="yt-audio-host" aria-hidden="true">
@@ -1306,6 +1468,20 @@
               <span data-i18n="navFavorites">Favorites</span>
             </span>
             <span id="count-favorites" class="nav-count tabular-nums">0</span>
+          </button>
+          <button data-view="recent" onclick="setView('recent')" class="nav-item">
+            <span class="nav-item-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span data-i18n="navRecent">Recently Played</span>
+            </span>
+            <span id="count-recent" class="nav-count tabular-nums">0</span>
+          </button>
+          <button data-view="top" onclick="setView('top')" class="nav-item">
+            <span class="nav-item-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              <span data-i18n="navTop">Most Played</span>
+            </span>
+            <span id="count-top" class="nav-count tabular-nums">0</span>
           </button>
           <button data-view="local" onclick="setView('local')" class="nav-item">
             <span class="nav-item-label">
@@ -1367,6 +1543,11 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="mini-toggle-btn" onclick="toggleMiniMode()" class="btn-outline" title="Mini Player Mode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+            <span class="hide-sm" data-i18n="btnMiniView">Mini</span>
+          </button>
+
           <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing & Lyrics">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             <span class="hide-sm" data-i18n="btnLyricsPanel">Lyrics</span>
@@ -1419,9 +1600,15 @@
     <aside id="now-playing-panel">
       <div class="np-header">
         <h3 class="np-header-title" data-i18n="npPanelTitle">Now Playing</h3>
-        <button class="icon-btn" onclick="toggleNowPlayingPanel(false)" aria-label="Close panel" title="Hide panel">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="mini-expand-btn" class="btn-outline" onclick="toggleMiniMode(false)" style="padding:5px 10px;font-size:12px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span data-i18n="btnExpandView">Expand</span>
+          </button>
+          <button id="np-close-btn" class="icon-btn" onclick="toggleNowPlayingPanel(false)" aria-label="Close panel" title="Hide panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="np-scroll">
@@ -1918,72 +2105,235 @@
     </div>
   </div>
 
-  <!-- MODAL 8: Unified Settings -->
+  <!-- MODAL 8: Redesigned Categorized Settings -->
   <div id="settings-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'settings-modal')">
-    <div class="modal-box">
+    <div class="modal-box settings-modal-box">
       <div class="modal-head">
-        <h3 data-i18n="settingsTitle">Settings</h3>
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span class="settings-row-icon" style="width:28px;height:28px;border-radius:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <h3 data-i18n="settingsTitle">Settings</h3>
+        </div>
         <button class="icon-btn" onclick="closeModal('settings-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="modal-body" style="gap:10px;">
-        <!-- Themes & Custom Colors -->
-        <button id="theme-studio-btn" onclick="closeModal('settings-modal'); openModal('theme-modal');" class="assign-item">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-            <span data-i18n="themeModalTitle">Themes &amp; Custom Colors</span>
-          </span>
-          <span style="color:var(--ng-muted);">›</span>
-        </button>
 
-        <!-- Equalizer -->
-        <button id="eq-btn" onclick="closeModal('settings-modal'); openModal('eq-modal');" class="assign-item">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
-            <span data-i18n="eqModalTitle">5-Band Equalizer</span>
-          </span>
-          <span style="color:var(--ng-muted);">›</span>
-        </button>
+      <div class="settings-modal-body">
+        <!-- Group 1: Appearance -->
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="setGrpAppearance">Appearance</p>
+          <div class="settings-card">
+            <button id="theme-studio-btn" onclick="closeModal('settings-modal'); openModal('theme-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="themeModalTitle">Themes &amp; Custom Colors</span>
+                  <span class="settings-row-sub" data-i18n="setSubThemes">Liveries, Pink themes &amp; live color pickers</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
 
-        <!-- Sleep Timer -->
-        <button id="sleep-btn" onclick="closeModal('settings-modal'); openModal('sleep-modal');" class="assign-item">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span data-i18n="sleepModalTitle">Sleep Timer</span>
-          </span>
-          <span id="sleep-btn-label" class="badge tabular-nums" data-i18n="btnSleep">Sleep</span>
-        </button>
+            <button id="set-mini-btn" onclick="closeModal('settings-modal'); toggleMiniMode();" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setMiniTitle">Mini Player Mode</span>
+                  <span class="settings-row-sub" data-i18n="setMiniSub">Compact cover-only view while multitasking</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-mini-pill" class="settings-pill mono">OFF</span>
+              </span>
+            </button>
 
-        <!-- Spotify -->
-        <button id="spotify-top-btn" onclick="closeModal('settings-modal'); openModal('spotify-modal');" class="assign-item">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
-            <span data-i18n="spModalTitle">Connect Spotify</span>
-          </span>
-          <span id="spotify-top-label" class="badge">Spotify</span>
-        </button>
-
-        <!-- Language -->
-        <div class="assign-item" style="cursor:default;">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span data-i18n="setLangLabel">Language</span>
-          </span>
-          <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-          </select>
+            <div class="settings-row is-static">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setLangLabel">Language</span>
+                  <span class="settings-row-sub" data-i18n="setSubLang">Switch between English and Arabic</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <select id="lang-select" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </span>
+            </div>
+          </div>
         </div>
 
-        <!-- GPU Hardware Acceleration (Kyusic.exe desktop only) -->
-        <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="assign-item hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-            <span data-i18n="setGpuLabel">GPU Hardware Acceleration</span>
-          </span>
-          <span id="gpu-toggle-label" class="badge mono">GPU: OFF</span>
+        <!-- Group 2: Audio & Playback -->
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="setGrpAudio">Audio &amp; Playback</p>
+          <div class="settings-card">
+            <button id="eq-btn" onclick="closeModal('settings-modal'); openModal('eq-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="eqModalTitle">5-Band Equalizer</span>
+                  <span class="settings-row-sub" data-i18n="setSubEq">Bass boost, vocals &amp; custom frequency bands</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
+
+            <button id="sleep-btn" onclick="closeModal('settings-modal'); openModal('sleep-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="sleepModalTitle">Sleep Timer</span>
+                  <span class="settings-row-sub" data-i18n="setSubSleep">Auto-stop music after a set duration</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="sleep-btn-label" class="settings-pill tabular-nums" data-i18n="btnSleep">Sleep</span>
+              </span>
+            </button>
+
+            <button id="set-viz-btn" onclick="toggleVisualizerEnabled(); syncSettingsPills();" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l2-7 4 14 3-9 2 2h4"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="vizTitle">Live Spectrum</span>
+                  <span class="settings-row-sub" data-i18n="setSubViz">Turn off for absolute minimum CPU usage</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-viz-pill" class="settings-pill mono is-on">ON</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 3: Library & Backup -->
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="setGrpBackup">Library &amp; Backup</p>
+          <div class="settings-card">
+            <button onclick="exportLibraryBackup()" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setExportTitle">Export Backup (.json)</span>
+                  <span class="settings-row-sub" data-i18n="setExportSub">Save songs, albums, themes, EQ &amp; lyrics</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
+
+            <button onclick="document.getElementById('backup-picker').click()" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setImportTitle">Import / Restore Backup</span>
+                  <span class="settings-row-sub" data-i18n="setImportSub">Restore a previously saved Kyusic JSON file</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 4: Integrations & System -->
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="setGrpSystem">Integrations &amp; System</p>
+          <div class="settings-card">
+            <button id="spotify-top-btn" onclick="closeModal('settings-modal'); openModal('spotify-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="spModalTitle">Connect Spotify</span>
+                  <span class="settings-row-sub" data-i18n="setSubSpotify">Import your Spotify Liked Songs &amp; Playlists</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="spotify-top-label" class="settings-pill">Spotify</span>
+              </span>
+            </button>
+
+            <!-- GPU Hardware Acceleration (Kyusic.exe desktop only) -->
+            <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="settings-row hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setGpuLabel">GPU Hardware Acceleration</span>
+                  <span class="settings-row-sub" data-i18n="setSubGpu">Keep OFF for 0% GPU usage (restarts app)</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="gpu-toggle-label" class="settings-pill mono">GPU: OFF</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: Edit Track Info -->
+  <div id="edit-track-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'edit-track-modal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 data-i18n="editTrackTitle">Edit Track Info</h3>
+        <button class="icon-btn" onclick="closeModal('edit-track-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="submitEditTrack(event)" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="edit-track-id" />
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div id="edit-track-cover-preview" style="width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--ng-border);flex-shrink:0;"></div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+              <button type="button" onclick="document.getElementById('edit-cover-picker').click()" class="btn-outline" style="justify-content:center;font-size:12.5px;" data-i18n="changeCoverHint">Change Cover Photo</button>
+              <button type="button" onclick="clearEditTrackCover()" class="btn-outline" style="justify-content:center;font-size:12px;color:var(--ng-muted);" data-i18n="btnResetCover">Reset Cover</button>
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="songTitleLabel">Song Title</label>
+            <input id="edit-track-title" type="text" required class="text-input" />
+          </div>
+          <div class="field">
+            <label data-i18n="artistLabel">Artist (optional)</label>
+            <input id="edit-track-artist" type="text" class="text-input" />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+            <button type="button" onclick="closeModal('edit-track-modal')" class="btn-outline" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" data-i18n="btnSave">Save</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -2178,7 +2528,39 @@
         btnSettings: 'Settings',
         settingsTitle: 'Settings',
         setLangLabel: 'Language',
-        setGpuLabel: 'GPU Hardware Acceleration'
+        setGpuLabel: 'GPU Hardware Acceleration',
+        navRecent: 'Recently Played',
+        navTop: 'Most Played',
+        btnMiniView: 'Mini',
+        btnExpandView: 'Expand',
+        setGrpAppearance: 'Appearance',
+        setGrpAudio: 'Audio & Playback',
+        setGrpBackup: 'Library & Backup',
+        setGrpSystem: 'Integrations & System',
+        setSubThemes: 'Liveries, Pink themes & live color pickers',
+        setMiniTitle: 'Mini Player Mode',
+        setMiniSub: 'Compact cover-only view while multitasking',
+        setSubLang: 'Switch between English and Arabic',
+        setSubEq: 'Bass boost, vocals & custom frequency bands',
+        setSubSleep: 'Auto-stop music after a set duration',
+        setSubViz: 'Turn off for absolute minimum CPU usage',
+        setExportTitle: 'Export Backup (.json)',
+        setExportSub: 'Save songs, albums, themes, EQ & lyrics',
+        setImportTitle: 'Import / Restore Backup',
+        setImportSub: 'Restore a previously saved Kyusic JSON file',
+        setSubSpotify: 'Import your Spotify Liked Songs & Playlists',
+        setSubGpu: 'Keep OFF for 0% GPU usage (restarts app)',
+        menuPlayNext: 'Play Next',
+        menuEditTrack: 'Edit Track Info',
+        editTrackTitle: 'Edit Track Info',
+        btnResetCover: 'Reset Cover',
+        toastPlayNext: (t) => `Queued next: ${t}`,
+        toastTrackSaved: 'Track info updated',
+        toastBackupExported: 'Backup file downloaded!',
+        toastBackupImported: (n) => `Backup restored (${n} tracks)!`,
+        toastBackupInvalid: 'Invalid Kyusic backup file',
+        toastReordered: 'Track order saved',
+        playsCount: (n) => `${n}x`
       },
       ar: {
         dir: 'rtl',
@@ -2365,7 +2747,39 @@
         btnSettings: 'الإعدادات',
         settingsTitle: 'الإعدادات',
         setLangLabel: 'اللغة',
-        setGpuLabel: 'تسريع كرت الشاشة (GPU)'
+        setGpuLabel: 'تسريع كرت الشاشة (GPU)',
+        navRecent: 'المشغّلة مؤخراً',
+        navTop: 'الأكثر تشغيلاً',
+        btnMiniView: 'مصغّر',
+        btnExpandView: 'توسيع',
+        setGrpAppearance: 'المظهر والواجهة',
+        setGrpAudio: 'الصوت والتشغيل',
+        setGrpBackup: 'المكتبة والنسخ الاحتياطي',
+        setGrpSystem: 'الربط والنظام',
+        setSubThemes: 'ثيمات ليفري، بناتي، وتخصيص الألوان بالكامل',
+        setMiniTitle: 'الوضع المصغّر (Mini View)',
+        setMiniSub: 'واجهة مصغّرة أنيقة للغلاف والتحكم أثناء شغلك',
+        setSubLang: 'التبديل بين الإنجليزية والعربية',
+        setSubEq: 'تحكم بالباس والصوت والهرتز (5 نطاقات)',
+        setSubSleep: 'إيقاف الموسيقى تلقائياً بعد مدة محددة',
+        setSubViz: 'أوقفه لأقل استهلاك ممكن للمعالج',
+        setExportTitle: 'تصدير نسخة احتياطية (.json)',
+        setExportSub: 'حفظ أغانيك، ألبوماتك، الثيم، المعادل والكلمات',
+        setImportTitle: 'استعادة نسخة احتياطية',
+        setImportSub: 'استرجاع ملف نسخة Kyusic محفوظة سابقاً',
+        setSubSpotify: 'استيراد أغانيك وقوائمك من حساب Spotify',
+        setSubGpu: 'اتركه OFF لاستهلاك 0% من الكرت (يعيد تشغيل التطبيق)',
+        menuPlayNext: 'تشغيل كالتالي (Play Next)',
+        menuEditTrack: 'تعديل معلومات الأغنية',
+        editTrackTitle: 'تعديل معلومات الأغنية',
+        btnResetCover: 'إزالة الصورة المخصصة',
+        toastPlayNext: (t) => `ستشتغل التالية: ${t}`,
+        toastTrackSaved: 'تم تحديث معلومات الأغنية',
+        toastBackupExported: 'تم تحميل ملف النسخة الاحتياطية!',
+        toastBackupImported: (n) => `تمت استعادة النسخة الاحتياطية (${n} أغنية)!`,
+        toastBackupInvalid: 'ملف النسخة الاحتياطية غير صالح',
+        toastReordered: 'تم حفظ ترتيب الأغاني',
+        playsCount: (n) => `${n} مرة`
       }
     };
 
@@ -3126,6 +3540,11 @@
       stopAllEngines();
       state.currentTrackId = track.id;
       state.isPlaying = autoPlay;
+      if (autoPlay) {
+        track.playCount = (track.playCount || 0) + 1;
+        track.lastPlayedAt = Date.now();
+        saveState();
+      }
 
       if (track.source === 'youtube') {
         document.getElementById('viz-mode-label').textContent = 'YouTube Audio';
@@ -3185,6 +3604,7 @@
         }
       }
       renderAll();
+      updateMediaSession();
       fetchLyricsForCurrent(false);
     }
 
@@ -3207,6 +3627,7 @@
           ytEngine.play();
         }
         renderAll();
+        updateMediaSession();
         return;
       }
       if (state.isPlaying) {
@@ -3229,6 +3650,7 @@
         }
       }
       renderAll();
+      updateMediaSession();
     }
 
     function getActiveQueue() {
@@ -3238,9 +3660,19 @@
     }
 
     function nextTrack(manual = false) {
+      if (!manual && state.repeatMode === 'one' && state.currentTrackId) {
+        playTrack(state.currentTrackId, true);
+        return;
+      }
+      while (upNextQueue.length > 0) {
+        const nextId = upNextQueue.shift();
+        if (state.tracks.some(t => t.id === nextId)) {
+          playTrack(nextId, true);
+          return;
+        }
+      }
       const queue = getActiveQueue();
       if (queue.length === 0) return;
-      if (!manual && state.repeatMode === 'one') { playTrack(state.currentTrackId, true); return; }
       if (state.shuffle && queue.length > 1) {
         const others = queue.filter(t => t.id !== state.currentTrackId);
         playTrack(others[Math.floor(Math.random() * others.length)].id, true);
@@ -3249,7 +3681,7 @@
       const idx = queue.findIndex(t => t.id === state.currentTrackId);
       if (idx + 1 < queue.length) playTrack(queue[idx + 1].id, true);
       else if (state.repeatMode === 'all' || manual) playTrack(queue[0].id, true);
-      else { state.isPlaying = false; renderAll(); }
+      else { state.isPlaying = false; renderAll(); updateMediaSession(); }
     }
 
     function prevTrack() {
@@ -3824,7 +4256,11 @@
     function getFilteredTracks() {
       let list = state.tracks;
       if (state.currentView === 'favorites') list = list.filter(t => state.favorites.includes(t.id));
-      else if (['local', 'youtube', 'spotify', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
+      else if (state.currentView === 'recent') {
+        list = list.filter(t => t.lastPlayedAt > 0).slice().sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
+      } else if (state.currentView === 'top') {
+        list = list.filter(t => (t.playCount || 0) > 0).slice().sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+      } else if (['local', 'youtube', 'spotify', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
       else if (state.currentView.startsWith('pl-')) {
         const pl = state.playlists.find(p => p.id === state.currentView);
         list = (pl ? pl.trackIds : []).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
@@ -3839,6 +4275,10 @@
     function renderSidebar() {
       document.getElementById('count-all').textContent = state.tracks.length;
       document.getElementById('count-favorites').textContent = state.favorites.length;
+      const recentEl = document.getElementById('count-recent');
+      if (recentEl) recentEl.textContent = state.tracks.filter(t => t.lastPlayedAt > 0).length;
+      const topEl = document.getElementById('count-top');
+      if (topEl) topEl.textContent = state.tracks.filter(t => (t.playCount || 0) > 0).length;
       document.getElementById('count-local').textContent = state.tracks.filter(t => t.source === 'local').length;
       document.getElementById('count-youtube').textContent = state.tracks.filter(t => t.source === 'youtube').length;
       document.getElementById('count-url').textContent = state.tracks.filter(t => t.source === 'url').length;
@@ -3947,6 +4387,8 @@
       const titles = {
         all: tr('navAll'),
         favorites: tr('navFavorites'),
+        recent: tr('navRecent'),
+        top: tr('navTop'),
         local: tr('navLocal'),
         youtube: tr('navYoutube'),
         spotify: 'Spotify',
@@ -3976,6 +4418,8 @@
       container.classList.remove('hidden');
       empty.classList.add('hidden');
 
+      const canReorder = !state.searchQuery.trim() && (state.currentView === 'all' || state.currentView.startsWith('pl-'));
+
       container.innerHTML = list.map((t, i) => {
         const isCurrent = t.id === state.currentTrackId;
         const isFav = state.favorites.includes(t.id);
@@ -3986,8 +4430,14 @@
             <span class="eq-bar-3 ${state.isPlaying ? '' : 'eq-paused'}"></span>
           </div>
         `;
+        const dragAttrs = canReorder
+          ? `draggable="true" ondragstart="onTrackDragStart(event, '${t.id}')" ondragover="onTrackDragOver(event)" ondragleave="onTrackDragLeave(event)" ondrop="onTrackDrop(event, '${t.id}')" ondragend="onTrackDragEnd(event)"`
+          : '';
+        const playsPill = (state.currentView === 'top' && t.playCount > 0)
+          ? `<span class="play-count-pill tabular-nums">${tr('playsCount')(t.playCount)}</span>`
+          : '';
         return `
-          <div onclick="playTrack('${t.id}', true)" oncontextmenu="openTrackMenu('${t.id}', event, true)" class="track-row ${isCurrent ? 'is-current' : ''}">
+          <div ${dragAttrs} onclick="playTrack('${t.id}', true)" oncontextmenu="openTrackMenu('${t.id}', event, true)" class="track-row ${isCurrent ? 'is-current' : ''}">
             <div class="track-idx tabular-nums">${isCurrent ? playingBars : (i + 1)}</div>
             <div class="track-thumb">${renderTrackCoverHTML(t)}</div>
             <div class="track-info">
@@ -3996,6 +4446,7 @@
                 <span class="truncate">${escapeHtml(t.artist)}</span>
                 <span class="hide-sm">•</span>
                 <span class="source-pill hide-sm">${sourceLabel(t.source)}</span>
+                ${playsPill}
               </div>
             </div>
             <span class="track-dur mono tabular-nums hide-sm">
@@ -4445,6 +4896,7 @@
       if (id === 'theme-modal') { renderThemePresets(); syncThemeModalInputs(); }
       if (id === 'album-modal') { switchAlbumTab('folder'); updateAlbumStagedSummary(); }
       if (id === 'spotify-modal') updateSpotifyModalUI();
+      if (id === 'settings-modal') syncSettingsPills();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -4492,6 +4944,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           <span>${tr('menuPlay')}</span>
         </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); addToPlayNext('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><polygon points="15 11 21 15 15 19 15 11" fill="currentColor" stroke="none"/></svg>
+          <span>${tr('menuPlayNext')}</span>
+        </button>
         <button class="track-menu-item" onclick="closeTrackMenu(); toggleFavorite('${trackId}');">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span>${isFav ? tr('menuFavRemove') : tr('menuFavAdd')}</span>
@@ -4503,6 +4959,10 @@
         <button class="track-menu-item" onclick="closeTrackMenu(); openNewAlbumWithTrack('${trackId}');">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           <span>${tr('menuNewAlbum')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); openEditTrack('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>${tr('menuEditTrack')}</span>
         </button>
         <button class="track-menu-item" onclick="closeTrackMenu(); openLyricsForTrack('${trackId}');">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -4582,7 +5042,7 @@
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
         closeTrackMenu();
-        ['settings-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        ['settings-modal', 'edit-track-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
 
@@ -4882,6 +5342,276 @@
       } catch (_) {}
     }
 
+    // =========================================================================
+    // 12. ZERO-RAM PRO FEATURES (MediaSession, Play Next, Drag-Drop, Edit, Backup, Mini)
+    // =========================================================================
+    const upNextQueue = [];
+
+    function addToPlayNext(trackId) {
+      const t = state.tracks.find(x => x.id === trackId);
+      if (!t) return;
+      const existingIdx = upNextQueue.indexOf(trackId);
+      if (existingIdx !== -1) upNextQueue.splice(existingIdx, 1);
+      upNextQueue.unshift(trackId);
+      showToast(tr('toastPlayNext')(t.title));
+    }
+
+    // 1) MediaSession API (Hardware media keys + Windows volume overlay)
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      const t = getCurrentTrack();
+      try {
+        if (t) {
+          const artwork = [];
+          if (t.coverData) {
+            artwork.push({ src: t.coverData, sizes: '320x320', type: 'image/jpeg' });
+          } else if (t.source === 'youtube' && t.youtubeId) {
+            artwork.push({ src: `https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' });
+          }
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: t.title || 'Kyusic',
+            artist: t.artist || 'Kyusic',
+            album: 'Kyusic',
+            artwork
+          });
+        }
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+      } catch (_) {}
+    }
+
+    function initMediaSessionHandlers() {
+      if (!('mediaSession' in navigator)) return;
+      const bind = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+      };
+      bind('play', () => { if (!state.isPlaying) togglePlay(); });
+      bind('pause', () => { if (state.isPlaying) togglePlay(); });
+      bind('previoustrack', () => prevTrack());
+      bind('nexttrack', () => nextTrack(true));
+      bind('seekbackward', (d) => seekTo(Math.max(0, getCurrentTimeSec() - (d?.seekOffset || 10))));
+      bind('seekforward', (d) => seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + (d?.seekOffset || 10))));
+      bind('seekto', (d) => { if (d && typeof d.seekTime === 'number') seekTo(d.seekTime); });
+    }
+
+    // 2) Drag & Drop Track Reordering
+    let draggedTrackId = null;
+
+    function onTrackDragStart(ev, trackId) {
+      draggedTrackId = trackId;
+      ev.dataTransfer.effectAllowed = 'move';
+      try { ev.dataTransfer.setData('text/plain', trackId); } catch (_) {}
+      ev.currentTarget.classList.add('dragging');
+    }
+
+    function onTrackDragOver(ev) {
+      if (!draggedTrackId) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'move';
+      ev.currentTarget.classList.add('drag-over-top');
+    }
+
+    function onTrackDragLeave(ev) {
+      ev.currentTarget.classList.remove('drag-over-top');
+    }
+
+    function onTrackDrop(ev, targetTrackId) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove('drag-over-top');
+      if (!draggedTrackId || draggedTrackId === targetTrackId) return;
+
+      if (state.currentView === 'all') {
+        const fromIdx = state.tracks.findIndex(t => t.id === draggedTrackId);
+        const toIdx = state.tracks.findIndex(t => t.id === targetTrackId);
+        if (fromIdx !== -1 && toIdx !== -1) {
+          const [moved] = state.tracks.splice(fromIdx, 1);
+          state.tracks.splice(toIdx, 0, moved);
+          saveState();
+          renderTrackList();
+          showToast(tr('toastReordered'));
+        }
+      } else if (state.currentView.startsWith('pl-')) {
+        const pl = state.playlists.find(p => p.id === state.currentView);
+        if (pl && Array.isArray(pl.trackIds)) {
+          const fromIdx = pl.trackIds.indexOf(draggedTrackId);
+          const toIdx = pl.trackIds.indexOf(targetTrackId);
+          if (fromIdx !== -1 && toIdx !== -1) {
+            const [moved] = pl.trackIds.splice(fromIdx, 1);
+            pl.trackIds.splice(toIdx, 0, moved);
+            saveState();
+            renderTrackList();
+            showToast(tr('toastReordered'));
+          }
+        }
+      }
+      draggedTrackId = null;
+    }
+
+    function onTrackDragEnd(ev) {
+      draggedTrackId = null;
+      ev.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.track-row.drag-over-top').forEach(el => el.classList.remove('drag-over-top'));
+    }
+
+    // 3) Edit Track Info Modal
+    let editTrackPendingCover = undefined; // undefined = unchanged, null = cleared, string = new dataUrl
+
+    function openEditTrack(trackId) {
+      const t = state.tracks.find(x => x.id === trackId);
+      if (!t) return;
+      editTrackPendingCover = undefined;
+      document.getElementById('edit-track-id').value = t.id;
+      document.getElementById('edit-track-title').value = t.title || '';
+      document.getElementById('edit-track-artist').value = t.artist || '';
+      document.getElementById('edit-track-cover-preview').innerHTML = renderTrackCoverHTML(t);
+      openModal('edit-track-modal');
+    }
+
+    function clearEditTrackCover() {
+      const id = document.getElementById('edit-track-id').value;
+      const t = state.tracks.find(x => x.id === id);
+      editTrackPendingCover = null;
+      if (t) {
+        document.getElementById('edit-track-cover-preview').innerHTML = renderTrackCoverHTML({ ...t, coverData: undefined });
+      }
+    }
+
+    document.getElementById('edit-cover-picker').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 320;
+          const cv = document.createElement('canvas');
+          cv.width = size; cv.height = size;
+          const c = cv.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          c.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          editTrackPendingCover = cv.toDataURL('image/jpeg', 0.82);
+          document.getElementById('edit-track-cover-preview').innerHTML = `<img src="${editTrackPendingCover}" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function submitEditTrack(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-track-id').value;
+      const t = state.tracks.find(x => x.id === id);
+      if (!t) return;
+      const title = document.getElementById('edit-track-title').value.trim();
+      const artist = document.getElementById('edit-track-artist').value.trim();
+      if (!title) return;
+      t.title = title;
+      t.artist = artist || t.artist || 'Unknown';
+      if (editTrackPendingCover === null) delete t.coverData;
+      else if (typeof editTrackPendingCover === 'string') t.coverData = editTrackPendingCover;
+      saveState();
+      renderAll();
+      if (state.currentTrackId === t.id) updateMediaSession();
+      closeModal('edit-track-modal');
+      showToast(tr('toastTrackSaved'));
+    }
+
+    // 4) Backup & Restore (.json)
+    function exportLibraryBackup() {
+      const payload = {
+        app: 'Kyusic',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          tracks: state.tracks,
+          playlists: state.playlists,
+          favorites: state.favorites,
+          themePreset: state.themePreset,
+          customColors: state.customColors,
+          eqGains: state.eqGains,
+          lang: state.lang
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kyusic-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(tr('toastBackupExported'));
+    }
+
+    function importLibraryBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const d = parsed && parsed.data ? parsed.data : parsed;
+          if (!d || !Array.isArray(d.tracks)) throw new Error('Invalid');
+          state.tracks = d.tracks;
+          if (Array.isArray(d.playlists)) state.playlists = d.playlists;
+          if (Array.isArray(d.favorites)) state.favorites = d.favorites;
+          if (d.themePreset) state.themePreset = d.themePreset;
+          if (d.customColors) state.customColors = d.customColors;
+          if (Array.isArray(d.eqGains) && d.eqGains.length === 5) state.eqGains = d.eqGains;
+          if (d.lang) state.lang = d.lang;
+          saveState();
+          applyThemeColors(state.customColors, state.themePreset);
+          buildEqUI();
+          setLanguage(state.lang);
+          renderAll();
+          closeModal('settings-modal');
+          showToast(tr('toastBackupImported')(state.tracks.length));
+        } catch (_) {
+          showToast(tr('toastBackupInvalid'));
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('backup-picker').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) importLibraryBackup(file);
+    });
+
+    // 5) Mini / Compact Player Mode + Settings Status Pills
+    let miniModeEnabled = false;
+
+    function toggleMiniMode(force) {
+      miniModeEnabled = typeof force === 'boolean' ? force : !miniModeEnabled;
+      document.body.classList.toggle('mini-mode', miniModeEnabled);
+      if (miniModeEnabled) toggleNowPlayingPanel(true);
+      const topBtn = document.getElementById('mini-toggle-btn');
+      if (topBtn) topBtn.classList.toggle('is-active', miniModeEnabled);
+      syncSettingsPills();
+    }
+
+    function syncSettingsPills() {
+      const miniPill = document.getElementById('set-mini-pill');
+      const miniRow = document.getElementById('set-mini-btn');
+      if (miniPill) {
+        miniPill.textContent = miniModeEnabled ? 'ON' : 'OFF';
+        miniPill.classList.toggle('is-on', miniModeEnabled);
+      }
+      if (miniRow) miniRow.classList.toggle('is-active', miniModeEnabled);
+
+      const vizPill = document.getElementById('set-viz-pill');
+      const vizRow = document.getElementById('set-viz-btn');
+      const vizOn = typeof vizEnabled !== 'undefined' ? vizEnabled : true;
+      if (vizPill) {
+        vizPill.textContent = vizOn ? 'ON' : 'OFF';
+        vizPill.classList.toggle('is-on', vizOn);
+      }
+      if (vizRow) vizRow.classList.toggle('is-active', vizOn);
+    }
+
     // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
     applyThemeColors(state.customColors, state.themePreset);
@@ -4890,6 +5620,9 @@
     updateSpotifyModalUI();
     handleSpotifyCallback();
     initDesktopConfig();
+    initMediaSessionHandlers();
+    updateMediaSession();
+    syncSettingsPills();
     ensureVisualizerLoop();
     setInterval(() => {
       if (state.isPlaying && !document.hidden) updateProgressUI();
