@@ -320,118 +320,197 @@
       gap: 18px;
     }
 
-    /* Now Playing Card */
-    .hero-card {
-      background: var(--ng-card);
-      border: 1px solid var(--ng-border);
-      border-radius: 18px;
-      padding: 18px;
+    /* Spotify-style Right Now Playing & Lyrics Panel */
+    #now-playing-panel {
+      width: 304px;
+      flex-shrink: 0;
+      background: var(--ng-sidebar);
+      border-inline-start: 1px solid var(--ng-border);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      overflow: hidden;
+      z-index: 25;
+      transition: transform 0.2s ease;
     }
-    .hero-top {
+    #now-playing-panel.collapsed { display: none; }
+
+    .np-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--ng-border);
       display: flex;
       align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .hero-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
+    .np-header-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .np-scroll {
       flex: 1;
-      min-width: 240px;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .hero-art {
-      width: 92px;
-      height: 92px;
+
+    .np-cover-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 220px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
       border-radius: 16px;
       overflow: hidden;
-      flex-shrink: 0;
       border: 1px solid var(--ng-border);
       background: var(--ng-surface);
+      cursor: pointer;
     }
-    .hero-meta {
-      min-width: 0;
-      flex: 1;
+    .np-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .np-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .np-cover-wrap:hover .np-cover-overlay { opacity: 1; }
+
+    .np-meta {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
     }
-    .badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 7px;
+      padding: 2px 7px;
+      border-radius: 6px;
       background: var(--ng-surface);
       color: var(--ng-fg);
     }
-    .status-text { font-size: 12px; color: var(--ng-muted); }
-    .hero-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
-    .hero-artist { margin: 0; font-size: 13.5px; color: var(--ng-muted); }
-    .hero-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; flex-wrap: wrap; }
+    .status-text { font-size: 11.5px; color: var(--ng-muted); }
+    .hero-title { margin: 2px 0 0; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
+    .hero-artist { margin: 0; font-size: 13px; color: var(--ng-muted); }
+    .hero-actions { display: flex; align-items: center; gap: 6px; padding-top: 6px; flex-wrap: wrap; }
 
-    /* Visualizer */
+    /* Compact Visualizer inside Right Panel */
     .viz-box {
-      width: 300px;
-      max-width: 100%;
-      flex-shrink: 0;
+      width: 100%;
       background: var(--ng-bg);
       border: 1px solid var(--ng-border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
     .viz-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ng-muted);
     }
     #visualizer-canvas {
       width: 100%;
-      height: 68px;
+      height: 44px;
       display: block;
-      border-radius: 8px;
+      border-radius: 6px;
     }
 
-    /* YouTube Stage */
-    #youtube-stage {
-      border-top: 1px solid var(--ng-border);
-      padding-top: 14px;
+    /* Lyrics Card */
+    .lyrics-card {
+      background: var(--ng-card);
+      border: 1px solid var(--ng-border);
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-height: 190px;
+      flex: 1;
     }
-    .yt-bar {
+    .lyrics-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
+      gap: 6px;
+    }
+    .lyrics-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ng-fg);
+    }
+    .lyrics-body {
+      flex: 1;
+      max-height: 290px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.75;
       color: var(--ng-muted);
+      white-space: pre-wrap;
+      padding-inline-end: 4px;
     }
-    .yt-iframe-wrap {
+    .lyric-line {
+      padding: 3px 6px;
+      border-radius: 7px;
+      transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      cursor: pointer;
+    }
+    .lyric-line:hover { color: var(--ng-fg); }
+    .lyric-line.active {
+      color: var(--ng-primary);
+      font-weight: 800;
+      background: var(--ng-surface);
+    }
+    .lyrics-editor {
       width: 100%;
-      max-width: 560px;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--ng-border);
+      min-height: 150px;
+      padding: 9px 10px;
+      border-radius: 10px;
       background: var(--ng-bg);
+      border: 1px solid var(--ng-border);
+      color: var(--ng-fg);
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
     }
-    .yt-iframe-wrap.compact {
-      max-width: 320px;
-      aspect-ratio: auto;
-      height: 82px;
+    .lyrics-editor:focus { border-color: var(--ng-primary); }
+
+    /* Hidden Audio-Only YouTube Engine (no visible video box) */
+    #yt-audio-host {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      bottom: 0;
+      right: 0;
+      opacity: 0.001;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
     }
-    .yt-iframe-wrap iframe { width: 100%; height: 100%; border: 0; }
+    #yt-audio-host iframe { width: 200px; height: 200px; border: 0; }
 
     /* Section Header */
     .section-head {
@@ -892,6 +971,15 @@
         transform: translateX(100%);
       }
       #sidebar.open, html[dir="rtl"] #sidebar.open { transform: translateX(0); }
+      #now-playing-panel {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        inset-inline-end: 0;
+        width: min(320px, 88vw);
+        z-index: 42;
+        box-shadow: var(--ng-shadow);
+      }
       .mobile-only { display: inline-flex; }
       .hide-sm { display: none !important; }
       .viz-box { width: 100%; }
@@ -908,8 +996,12 @@
   <input id="file-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
   <input id="folder-picker" type="file" webkitdirectory directory multiple class="hidden" />
   <input id="album-files-picker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.opus" multiple class="hidden" />
+  <input id="cover-picker" type="file" accept="image/*" class="hidden" />
   <audio id="local-audio" preload="metadata"></audio>
   <audio id="stream-audio" preload="metadata"></audio>
+  <div id="yt-audio-host" aria-hidden="true">
+    <iframe id="yt-iframe" src="" title="YouTube audio engine" allow="accelerometer; autoplay; encrypted-media"></iframe>
+  </div>
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" class="hidden" onclick="toggleMobileSidebar(false)"></div>
@@ -1019,6 +1111,11 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing & Lyrics">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span class="hide-sm" data-i18n="btnLyricsPanel">Lyrics</span>
+          </button>
+
           <button id="theme-studio-btn" onclick="openModal('theme-modal')" class="btn-outline" title="Customize Colors & Themes">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
             <span class="hide-sm" data-i18n="btnThemes">Themes</span>
@@ -1043,56 +1140,6 @@
 
       <!-- Scrollable Content -->
       <div class="content-scroll">
-        <!-- Now Playing Stage -->
-        <section class="hero-card">
-          <div class="hero-top">
-            <div class="hero-left">
-              <div id="hero-artwork" class="hero-art"></div>
-              <div class="hero-meta">
-                <div class="badge-row">
-                  <span id="hero-source-badge" class="badge">Demo</span>
-                  <span id="hero-status-text" class="status-text">Ready</span>
-                </div>
-                <h2 id="hero-title" class="hero-title truncate">Select a track</h2>
-                <p id="hero-artist" class="hero-artist truncate">Press play or add your own music</p>
-                <div class="hero-actions">
-                  <button id="hero-play-btn" onclick="togglePlay()" class="btn-primary" style="padding:7px 14px;font-size:12.5px;">
-                    <svg id="hero-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                    <span id="hero-play-label">Play</span>
-                  </button>
-                  <button id="hero-fav-btn" onclick="toggleCurrentFavorite()" class="btn-outline">
-                    <svg id="hero-fav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                    <span data-i18n="btnFavorite">Favorite</span>
-                  </button>
-                  <button onclick="openAssignPlaylistForCurrent()" class="btn-outline" data-i18n="btnAddToPlaylist">+ Playlist</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="viz-box">
-              <div class="viz-header">
-                <span data-i18n="vizTitle">Live Spectrum</span>
-                <span id="viz-mode-label" class="mono">Web Audio</span>
-              </div>
-              <canvas id="visualizer-canvas" height="68"></canvas>
-            </div>
-          </div>
-
-          <!-- YouTube Embed Stage -->
-          <div id="youtube-stage" class="hidden">
-            <div class="yt-bar">
-              <span data-i18n="ytStageTitle">Embedded YouTube Music Player</span>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <button onclick="toggleYtCompact()" id="yt-compact-btn" class="btn-outline">Compact Video</button>
-                <a id="yt-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-soft" data-i18n="ytOpenExt">Open on YouTube ↗</a>
-              </div>
-            </div>
-            <div id="yt-iframe-wrap" class="yt-iframe-wrap">
-              <iframe id="yt-iframe" src="" title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-            <p class="hint-text" data-i18n="ytHint">If a video blocks embedded playback, click "Open on YouTube ↗" or add local audio files for full EQ control.</p>
-          </div>
-        </section>
 
         <!-- Section Header -->
         <div class="section-head">
@@ -1126,6 +1173,78 @@
         </div>
       </div>
     </main>
+
+    <!-- Spotify-style Right Now Playing & Lyrics Panel -->
+    <aside id="now-playing-panel">
+      <div class="np-header">
+        <h3 class="np-header-title" data-i18n="npPanelTitle">Now Playing</h3>
+        <button class="icon-btn" onclick="toggleNowPlayingPanel(false)" aria-label="Close panel" title="Hide panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="np-scroll">
+        <!-- Compact Cover Art (click to set custom photo) -->
+        <div class="np-cover-wrap" onclick="document.getElementById('cover-picker').click()" title="Click to change cover image">
+          <div id="hero-artwork" style="width:100%;height:100%;"></div>
+          <div class="np-cover-overlay" data-i18n="changeCoverHint">Change Cover Photo</div>
+        </div>
+
+        <!-- Track Info & Quick Actions -->
+        <div class="np-meta">
+          <div class="badge-row">
+            <span id="hero-source-badge" class="badge">Demo</span>
+            <span id="hero-status-text" class="status-text">Ready</span>
+          </div>
+          <h2 id="hero-title" class="hero-title truncate">Select a track</h2>
+          <p id="hero-artist" class="hero-artist truncate">Press play or add your own music</p>
+          <div class="hero-actions">
+            <button id="hero-play-btn" onclick="togglePlay()" class="btn-primary" style="padding:6px 12px;font-size:12px;">
+              <svg id="hero-play-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span id="hero-play-label">Play</span>
+            </button>
+            <button id="hero-fav-btn" onclick="toggleCurrentFavorite()" class="btn-outline" style="padding:6px 10px;" title="Favorite">
+              <svg id="hero-fav-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+            <button onclick="openAssignPlaylistForCurrent()" class="btn-outline" style="padding:6px 10px;" data-i18n="btnAddToPlaylist">+ Playlist</button>
+          </div>
+        </div>
+
+        <!-- Compact Live Spectrum -->
+        <div class="viz-box">
+          <div class="viz-header">
+            <span data-i18n="vizTitle">Live Spectrum</span>
+            <span id="viz-mode-label" class="mono">Web Audio</span>
+          </div>
+          <canvas id="visualizer-canvas" height="44"></canvas>
+        </div>
+
+        <!-- Synced & Editable Lyrics -->
+        <div class="lyrics-card">
+          <div class="lyrics-head">
+            <h4 class="lyrics-title" data-i18n="lyricsTitle">Lyrics</h4>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button onclick="fetchLyricsForCurrent(true)" class="icon-btn" style="width:28px;height:28px;" title="Auto-fetch lyrics">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
+              <button id="lyrics-edit-btn" onclick="toggleLyricsEdit()" class="icon-btn" style="width:28px;height:28px;" title="Edit / Paste lyrics">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="lyrics-view" class="lyrics-body"></div>
+
+          <div id="lyrics-edit-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <textarea id="lyrics-textarea" class="lyrics-editor" placeholder="Paste song lyrics here (supports [mm:ss] synced LRC format or plain text)..."></textarea>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button onclick="toggleLyricsEdit(false)" class="btn-outline" data-i18n="btnCancel">Cancel</button>
+              <button onclick="saveEditedLyrics()" class="btn-primary" style="padding:6px 14px;font-size:12px;" data-i18n="btnSave">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- Bottom Sticky Player Bar -->
@@ -1609,7 +1728,18 @@
         toastAlbumCreated: (name, n) => `Album "${name}" added (${n} ${n === 1 ? 'item' : 'tracks'})`,
         toastSelectSongsFirst: 'Select at least one song from your library',
         toastAlbumFavOn: 'Pinned to Favorite Albums ★',
-        toastAlbumFavOff: 'Removed from Favorite Albums'
+        toastAlbumFavOff: 'Removed from Favorite Albums',
+        btnLyricsPanel: 'Lyrics',
+        npPanelTitle: 'Now Playing',
+        changeCoverHint: 'Change Cover Photo',
+        lyricsTitle: 'Lyrics',
+        btnCancel: 'Cancel',
+        btnSave: 'Save',
+        lyricsLoading: 'Searching for lyrics...',
+        lyricsEmpty: 'No lyrics yet — click ↻ to auto-fetch or ✎ to paste lyrics.',
+        lyricsNotFound: 'Lyrics not found automatically. Click ✎ to paste your own!',
+        lyricsSaved: 'Lyrics saved',
+        coverUpdated: 'Cover photo updated'
       },
       ar: {
         dir: 'rtl',
@@ -1748,7 +1878,18 @@
         toastAlbumCreated: (name, n) => `تمت إضافة ألبوم «${name}» (${n})`,
         toastSelectSongsFirst: 'اختر أغنية واحدة على الأقل من مكتبتك',
         toastAlbumFavOn: 'تم تثبيت الألبوم في المفضلة ★',
-        toastAlbumFavOff: 'تمت إزالة الألبوم من المفضلة'
+        toastAlbumFavOff: 'تمت إزالة الألبوم من المفضلة',
+        btnLyricsPanel: 'الكلمات',
+        npPanelTitle: 'قيد التشغيل',
+        changeCoverHint: 'تغيير صورة الغلاف',
+        lyricsTitle: 'كلمات الأغنية',
+        btnCancel: 'إلغاء',
+        btnSave: 'حفظ',
+        lyricsLoading: 'جاري البحث عن كلمات الأغنية...',
+        lyricsEmpty: 'لا توجد كلمات بعد — اضغط ↻ للبحث التلقائي أو ✎ لإضافة الكلمات.',
+        lyricsNotFound: 'لم يتم العثور على الكلمات تلقائياً — اضغط ✎ للصقها يدوياً.',
+        lyricsSaved: 'تم حفظ كلمات الأغنية',
+        coverUpdated: 'تم تحديث صورة الغلاف'
       }
     };
 
@@ -2095,7 +2236,6 @@
         if (typeof val === 'string') el.textContent = val;
       });
 
-      document.getElementById('yt-compact-btn').textContent = state.ytCompact ? tr('ytExpand') : tr('ytCompact');
       if (!sleepMode) {
         document.getElementById('sleep-btn-label').textContent = tr('btnSleep');
         document.getElementById('sleep-status-desc').textContent = tr('sleepDesc');
@@ -2107,6 +2247,7 @@
       saveState();
       renderThemePresets();
       renderAll();
+      renderLyricsView();
     }
 
     // =========================================================================
@@ -2325,26 +2466,19 @@
       state.currentTrackId = track.id;
       state.isPlaying = autoPlay;
 
-      const ytStage = document.getElementById('youtube-stage');
       const ytIframe = document.getElementById('yt-iframe');
-      const ytLink = document.getElementById('yt-external-link');
-
       if (track.source === 'youtube') {
-        ytStage.classList.remove('hidden');
         if (track.youtubePlaylistId) {
-          ytLink.href = `https://www.youtube.com/playlist?list=${track.youtubePlaylistId}`;
           ytIframe.src = autoPlay
             ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}&autoplay=1`
             : `https://www.youtube-nocookie.com/embed/videoseries?list=${track.youtubePlaylistId}`;
         } else {
-          ytLink.href = `https://www.youtube.com/watch?v=${track.youtubeId}`;
           ytIframe.src = autoPlay
             ? `https://www.youtube-nocookie.com/embed/${track.youtubeId}?autoplay=1&rel=0`
             : `https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`;
         }
-        document.getElementById('viz-mode-label').textContent = 'YouTube';
+        document.getElementById('viz-mode-label').textContent = 'Audio';
       } else {
-        ytStage.classList.add('hidden');
         ytIframe.src = '';
       }
 
@@ -2390,6 +2524,7 @@
         }
       }
       renderAll();
+      fetchLyricsForCurrent(false);
     }
 
     function togglePlay() {
@@ -3000,6 +3135,17 @@
       }
     }
 
+    function renderTrackCoverHTML(t) {
+      if (!t) return generateArtworkSVG(1);
+      if (t.coverData) {
+        return `<img src="${t.coverData}" alt="${escapeHtml(t.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      }
+      if (t.source === 'youtube' && t.youtubeId) {
+        return `<div style="position:relative;width:100%;height:100%;">${generateArtworkSVG(t.artSeed)}<img src="https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg" alt="${escapeHtml(t.title)}" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;" /></div>`;
+      }
+      return generateArtworkSVG(t.artSeed);
+    }
+
     function renderHeroAndBar() {
       const t = getCurrentTrack();
       const playSvg = `<polygon points="6 4 20 12 6 20 6 4"/>`;
@@ -3016,6 +3162,8 @@
         document.getElementById('hero-status-text').textContent = '';
         document.getElementById('bar-title').textContent = '—';
         document.getElementById('bar-artist').textContent = '—';
+        document.getElementById('hero-artwork').innerHTML = generateArtworkSVG(1);
+        document.getElementById('bar-artwork').innerHTML = generateArtworkSVG(1);
         return;
       }
 
@@ -3026,7 +3174,7 @@
       document.getElementById('bar-title').textContent = t.title;
       document.getElementById('bar-artist').textContent = t.artist;
 
-      const art = generateArtworkSVG(t.artSeed);
+      const art = renderTrackCoverHTML(t);
       document.getElementById('hero-artwork').innerHTML = art;
       document.getElementById('bar-artwork').innerHTML = art;
 
@@ -3102,7 +3250,7 @@
         return `
           <div onclick="playTrack('${t.id}', true)" class="track-row ${isCurrent ? 'is-current' : ''}">
             <div class="track-idx tabular-nums">${isCurrent ? playingBars : (i + 1)}</div>
-            <div class="track-thumb">${generateArtworkSVG(t.artSeed)}</div>
+            <div class="track-thumb">${renderTrackCoverHTML(t)}</div>
             <div class="track-info">
               <p class="track-title truncate">${escapeHtml(t.title)}</p>
               <div class="track-sub">
@@ -3139,6 +3287,7 @@
       const slider = document.getElementById('seek-slider');
       slider.disabled = tot <= 0;
       slider.value = tot > 0 ? Math.min(100, (cur / tot) * 100) : 0;
+      syncActiveLyricLine(cur);
     }
 
     function renderAll() {
@@ -3150,7 +3299,7 @@
     }
 
     // =========================================================================
-    // 11. UI HELPERS & KEYBOARD SHORTCUTS
+    // 11. UI HELPERS, RIGHT PANEL, COVER UPLOAD & SYNCED LYRICS
     // =========================================================================
     function setView(view) { state.currentView = view; toggleMobileSidebar(false); renderAll(); }
     function handleSearch(val) { state.searchQuery = val; renderTrackList(); }
@@ -3161,10 +3310,174 @@
       document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
     }
 
-    function toggleYtCompact() {
-      state.ytCompact = !state.ytCompact;
-      document.getElementById('yt-iframe-wrap').classList.toggle('compact', state.ytCompact);
-      document.getElementById('yt-compact-btn').textContent = state.ytCompact ? tr('ytExpand') : tr('ytCompact');
+    function toggleNowPlayingPanel(forceOpen) {
+      const panel = document.getElementById('now-playing-panel');
+      const btn = document.getElementById('np-toggle-btn');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('collapsed');
+      panel.classList.toggle('collapsed', !shouldOpen);
+      if (btn) btn.classList.toggle('is-active', shouldOpen);
+    }
+
+    // Custom Cover Photo Upload (resized to 320x320 JPEG)
+    document.getElementById('cover-picker').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      const track = getCurrentTrack();
+      if (!file || !track) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const size = 320;
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          track.coverData = c.toDataURL('image/jpeg', 0.82);
+          saveState();
+          renderHeroAndBar();
+          renderTrackList();
+          showToast(tr('coverUpdated'));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Lyrics Engine (LRCLIB auto-fetch + Synced LRC + Manual Edit)
+    let parsedSyncedLyrics = [];
+    let lastActiveLyricIdx = -1;
+    let lyricsRequestToken = 0;
+
+    function parseLRC(text) {
+      const lines = String(text || '').split(/\r?\n/);
+      const synced = [];
+      const re = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
+      for (const line of lines) {
+        const m = line.match(re);
+        if (m) {
+          const min = parseInt(m[1], 10);
+          const sec = parseInt(m[2], 10);
+          const ms = m[3] ? parseInt(m[3].padEnd(3, '0').slice(0, 3), 10) : 0;
+          synced.push({ time: min * 60 + sec + ms / 1000, text: m[4] || '♪' });
+        }
+      }
+      return synced.sort((a, b) => a.time - b.time);
+    }
+
+    function renderLyricsView(statusMsg) {
+      const view = document.getElementById('lyrics-view');
+      if (!view) return;
+      parsedSyncedLyrics = [];
+      lastActiveLyricIdx = -1;
+
+      if (statusMsg) {
+        view.innerHTML = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${escapeHtml(statusMsg)}</p>`;
+        return;
+      }
+
+      const track = getCurrentTrack();
+      if (!track || !track.lyrics) {
+        view.innerHTML = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${tr('lyricsEmpty')}</p>`;
+        return;
+      }
+
+      const synced = parseLRC(track.lyrics);
+      if (synced.length > 0) {
+        parsedSyncedLyrics = synced;
+        view.innerHTML = synced.map((item, idx) =>
+          `<div class="lyric-line" data-lrc-idx="${idx}" onclick="seekTo(${item.time})">${escapeHtml(item.text)}</div>`
+        ).join('');
+      } else {
+        view.textContent = track.lyrics;
+      }
+    }
+
+    function syncActiveLyricLine(curSec) {
+      if (parsedSyncedLyrics.length === 0) return;
+      let activeIdx = -1;
+      for (let i = 0; i < parsedSyncedLyrics.length; i++) {
+        if (curSec >= parsedSyncedLyrics[i].time) activeIdx = i;
+        else break;
+      }
+      if (activeIdx === lastActiveLyricIdx) return;
+      lastActiveLyricIdx = activeIdx;
+      const view = document.getElementById('lyrics-view');
+      if (!view) return;
+      view.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
+      if (activeIdx >= 0) {
+        const el = view.querySelector(`.lyric-line[data-lrc-idx="${activeIdx}"]`);
+        if (el) {
+          el.classList.add('active');
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    async function fetchLyricsForCurrent(force = false) {
+      const track = getCurrentTrack();
+      toggleLyricsEdit(false);
+      if (!track) { renderLyricsView(); return; }
+      if (track.lyrics && !force) { renderLyricsView(); return; }
+      if (track.source === 'demo' && !force) {
+        renderLyricsView();
+        return;
+      }
+
+      const token = ++lyricsRequestToken;
+      renderLyricsView(tr('lyricsLoading'));
+
+      const cleanTitle = track.title.replace(/\(.*?\)|\[.*?\]/g, '').trim();
+      const cleanArtist = (track.artist || '').replace(/YouTube|Local File|ملف محلي|Kyusic Studio/gi, '').trim();
+      const q = [cleanArtist, cleanTitle].filter(Boolean).join(' ');
+
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const results = await res.json();
+        if (token !== lyricsRequestToken) return;
+        const best = Array.isArray(results) && results.find(r => r.syncedLyrics || r.plainLyrics);
+        if (best) {
+          track.lyrics = best.syncedLyrics || best.plainLyrics;
+          saveState();
+          renderLyricsView();
+        } else {
+          renderLyricsView(tr('lyricsNotFound'));
+        }
+      } catch (_) {
+        if (token !== lyricsRequestToken) return;
+        renderLyricsView(tr('lyricsNotFound'));
+      }
+    }
+
+    function toggleLyricsEdit(forceOpen) {
+      const editWrap = document.getElementById('lyrics-edit-wrap');
+      const view = document.getElementById('lyrics-view');
+      const ta = document.getElementById('lyrics-textarea');
+      if (!editWrap || !view) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : editWrap.classList.contains('hidden');
+      editWrap.classList.toggle('hidden', !shouldOpen);
+      view.classList.toggle('hidden', shouldOpen);
+      if (shouldOpen && ta) {
+        const track = getCurrentTrack();
+        ta.value = track?.lyrics || '';
+        ta.focus();
+      }
+    }
+
+    function saveEditedLyrics() {
+      const track = getCurrentTrack();
+      const ta = document.getElementById('lyrics-textarea');
+      if (!track || !ta) return;
+      track.lyrics = ta.value.trim();
+      saveState();
+      toggleLyricsEdit(false);
+      renderLyricsView();
+      showToast(tr('lyricsSaved'));
     }
 
     function switchAddTab(tab) {
