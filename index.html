@@ -1154,6 +1154,10 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="btn-outline hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
+            <span id="gpu-toggle-label" class="mono">GPU: OFF</span>
+          </button>
+
           <button id="spotify-top-btn" onclick="openModal('spotify-modal')" class="btn-outline" title="Connect Spotify">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c2.5-1 5.5-1 8 .5"/><path d="M7.5 11.5c3-1 6.5-1 9.5.7"/></svg>
             <span id="spotify-top-label" class="hide-sm">Spotify</span>
@@ -4532,6 +4536,41 @@
       showToast(tr('toastSpDisconnected'));
     }
 
+    // Desktop Hardware Acceleration Toggle (Kyusic.exe only)
+    let desktopHwAccel = false;
+
+    async function initDesktopConfig() {
+      if (location.hostname !== '127.0.0.1') return;
+      try {
+        const res = await fetch('/__desktop-config', { cache: 'no-store' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg || !cfg.desktop) return;
+        desktopHwAccel = !!cfg.hardwareAcceleration;
+        const btn = document.getElementById('gpu-toggle-btn');
+        const lbl = document.getElementById('gpu-toggle-label');
+        if (btn && lbl) {
+          btn.classList.remove('hidden');
+          btn.classList.toggle('is-active', desktopHwAccel);
+          lbl.textContent = desktopHwAccel ? 'GPU: ON' : 'GPU: OFF';
+        }
+      } catch (_) {}
+    }
+
+    async function toggleHardwareAcceleration() {
+      const next = !desktopHwAccel;
+      showToast(state.lang === 'ar'
+        ? (next ? 'جاري تفعيل تسريع الكرت وإعادة تشغيل Kyusic...' : 'جاري إيقاف تسريع الكرت (0% GPU) وإعادة تشغيل Kyusic...')
+        : (next ? 'Enabling GPU Acceleration & restarting...' : 'Disabling GPU Acceleration (0% GPU) & restarting...'));
+      try {
+        await fetch('/__desktop-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hardwareAcceleration: next })
+        });
+      } catch (_) {}
+    }
+
     // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
     applyThemeColors(state.customColors, state.themePreset);
@@ -4539,6 +4578,7 @@
     setLanguage(state.lang);
     updateSpotifyModalUI();
     handleSpotifyCallback();
+    initDesktopConfig();
     ensureVisualizerLoop();
     setInterval(() => {
       if (state.isPlaying && !document.hidden) updateProgressUI();

@@ -4,13 +4,36 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
-// Disable GPU Hardware Acceleration completely (0% GPU usage)
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('disable-gpu');
-app.commandLine.appendSwitch('disable-gpu-compositing');
-
 const REMOTE_HTML_URL = 'https://kyouya9.github.io/kyusic/index.html';
 const PREFERRED_PORT = 47821;
+
+function getConfigPath() {
+  return path.join(app.getPath('userData'), 'desktop-config.json');
+}
+
+function readDesktopConfig() {
+  try {
+    const raw = fs.readFileSync(getConfigPath(), 'utf8');
+    const parsed = JSON.parse(raw);
+    return { hardwareAcceleration: !!parsed.hardwareAcceleration };
+  } catch (_) {
+    // Default OFF (0% GPU usage)
+    return { hardwareAcceleration: false };
+  }
+}
+
+function writeDesktopConfig(cfg) {
+  try {
+    fs.writeFileSync(getConfigPath(), JSON.stringify({ hardwareAcceleration: !!cfg.hardwareAcceleration }), 'utf8');
+  } catch (_) {}
+}
+
+const desktopConfig = readDesktopConfig();
+if (!desktopConfig.hardwareAcceleration) {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu');
+  app.commandLine.appendSwitch('disable-gpu-compositing');
+}
 
 let mainWindow = null;
 let server = null;
@@ -66,9 +89,7 @@ async function syncRemoteUI() {
       fs.renameSync(tmpPath, cachePath);
       return true;
     }
-  } catch (_) {
-    // Offline or timeout — keep using cached/bundled version
-  }
+  } catch (_) {}
   return false;
 }
 
@@ -76,6 +97,37 @@ function startLocalServer() {
   return new Promise((resolve, reject) => {
     server = http.createServer((req, res) => {
       const urlPath = (req.url || '/').split('?')[0];
+
+      // Desktop configuration endpoint (Hardware Acceleration toggle)
+      if (urlPath === '/__desktop-config') {
+        if (req.method === 'GET') {
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ desktop: true, hardwareAcceleration: desktopConfig.hardwareAcceleration }));
+          return;
+        }
+        if (req.method === 'POST') {
+          let body = '';
+          req.on('data', (chunk) => { body += chunk; });
+          req.on('end', () => {
+            try {
+              const data = JSON.parse(body || '{}');
+              const nextVal = !!data.hardwareAcceleration;
+              writeDesktopConfig({ hardwareAcceleration: nextVal });
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ ok: true, restarting: true, hardwareAcceleration: nextVal }));
+              setTimeout(() => {
+                app.relaunch();
+                app.exit(0);
+              }, 250);
+            } catch (_) {
+              res.writeHead(400);
+              res.end('Bad Request');
+            }
+          });
+          return;
+        }
+      }
+
       if (urlPath === '/' || urlPath === '/index.html') {
         const cachePath = getCachePath();
         const target = fs.existsSync(cachePath) ? cachePath : path.join(__dirname, 'index.html');
@@ -114,7 +166,6 @@ function startLocalServer() {
 }
 
 async function createWindow() {
-  // Pull latest UI from GitHub Pages before showing window (with offline fallback)
   await syncRemoteUI();
   const port = await startLocalServer();
 
@@ -139,7 +190,6 @@ async function createWindow() {
     return { action: 'deny' };
   });
 
-  // Allow F5 or Ctrl+R to fetch the latest UI update from GitHub and reload
   mainWindow.webContents.on('before-input-event', async (event, input) => {
     if (input.type === 'keyDown' && (input.key === 'F5' || ((input.control || input.meta) && input.key.toLowerCase() === 'r'))) {
       event.preventDefault();
