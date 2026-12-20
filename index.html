@@ -512,6 +512,42 @@
     }
     #yt-audio-host iframe { width: 200px; height: 200px; border: 0; }
 
+    /* Track Three-Dots Context Menu (Spotify / YouTube style) */
+    .track-menu {
+      position: fixed;
+      z-index: 55;
+      min-width: 210px;
+      background: var(--ng-card);
+      border: 1px solid var(--ng-border);
+      border-radius: 13px;
+      padding: 6px;
+      box-shadow: var(--ng-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .track-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8.5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ng-fg);
+      text-align: start;
+      transition: background 0.12s ease;
+    }
+    .track-menu-item:hover { background: var(--ng-surface); }
+    .track-menu-item.danger { color: var(--ng-danger); }
+    .track-menu-item.danger:hover { background: rgba(244, 63, 94, 0.12); }
+    .track-menu-divider {
+      height: 1px;
+      background: var(--ng-border);
+      margin: 4px 6px;
+    }
+
     /* Section Header */
     .section-head {
       display: flex;
@@ -1298,6 +1334,9 @@
   <!-- Toast -->
   <div id="toast"></div>
 
+  <!-- Floating Track Three-Dots Menu -->
+  <div id="track-context-menu" class="track-menu hidden" role="menu"></div>
+
   <!-- MODAL 0: Custom Themes & Colors -->
   <div id="theme-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'theme-modal')">
     <div class="modal-box">
@@ -1739,7 +1778,15 @@
         lyricsEmpty: 'No lyrics yet — click ↻ to auto-fetch or ✎ to paste lyrics.',
         lyricsNotFound: 'Lyrics not found automatically. Click ✎ to paste your own!',
         lyricsSaved: 'Lyrics saved',
-        coverUpdated: 'Cover photo updated'
+        coverUpdated: 'Cover photo updated',
+        menuMore: 'More options',
+        menuPlay: 'Play now',
+        menuFavAdd: 'Add to Favorites',
+        menuFavRemove: 'Remove from Favorites',
+        menuAddToAlbum: 'Add to Album / Playlist',
+        menuNewAlbum: 'New Album with this Song',
+        menuEditLyrics: 'Edit Lyrics',
+        menuDelete: 'Delete Song'
       },
       ar: {
         dir: 'rtl',
@@ -1889,7 +1936,15 @@
         lyricsEmpty: 'لا توجد كلمات بعد — اضغط ↻ للبحث التلقائي أو ✎ لإضافة الكلمات.',
         lyricsNotFound: 'لم يتم العثور على الكلمات تلقائياً — اضغط ✎ للصقها يدوياً.',
         lyricsSaved: 'تم حفظ كلمات الأغنية',
-        coverUpdated: 'تم تحديث صورة الغلاف'
+        coverUpdated: 'تم تحديث صورة الغلاف',
+        menuMore: 'خيارات إضافية',
+        menuPlay: 'تشغيل الآن',
+        menuFavAdd: 'إضافة للمفضلة',
+        menuFavRemove: 'إزالة من المفضلة',
+        menuAddToAlbum: 'إضافة إلى ألبوم / قائمة',
+        menuNewAlbum: 'ألبوم جديد بهذه الأغنية',
+        menuEditLyrics: 'تعديل الكلمات',
+        menuDelete: 'حذف الأغنية'
       }
     };
 
@@ -3419,11 +3474,8 @@
               <button onclick="toggleFavorite('${t.id}', event)" class="icon-btn ${isFav ? 'fav-on' : ''}" title="${tr('btnFavorite')}" aria-label="Favorite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               </button>
-              <button onclick="openAssignPlaylist('${t.id}', event)" class="icon-btn" title="${tr('assignModalTitle')}" aria-label="Add to playlist">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-              </button>
-              <button onclick="deleteTrack('${t.id}', event)" class="icon-btn danger" title="Delete" aria-label="Delete">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+              <button onclick="openTrackMenu('${t.id}', event)" class="icon-btn" title="${tr('menuMore')}" aria-label="${tr('menuMore')}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
               </button>
             </div>
           </div>
@@ -3870,6 +3922,102 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    // =========================================================================
+    // 11C. TRACK THREE-DOTS CONTEXT MENU (Spotify / YouTube Style)
+    // =========================================================================
+    let activeMenuTrackId = null;
+
+    function closeTrackMenu() {
+      const menu = document.getElementById('track-context-menu');
+      if (menu) menu.classList.add('hidden');
+      activeMenuTrackId = null;
+    }
+
+    function openTrackMenu(trackId, ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById('track-context-menu');
+      if (!menu) return;
+
+      if (activeMenuTrackId === trackId && !menu.classList.contains('hidden')) {
+        closeTrackMenu();
+        return;
+      }
+
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      activeMenuTrackId = trackId;
+      const isFav = state.favorites.includes(trackId);
+
+      menu.innerHTML = `
+        <button class="track-menu-item" onclick="closeTrackMenu(); playTrack('${trackId}', true);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>${tr('menuPlay')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); toggleFavorite('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>${isFav ? tr('menuFavRemove') : tr('menuFavAdd')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); openAssignPlaylist('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>${tr('menuAddToAlbum')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); openNewAlbumWithTrack('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>${tr('menuNewAlbum')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); openLyricsForTrack('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>${tr('menuEditLyrics')}</span>
+        </button>
+        <div class="track-menu-divider"></div>
+        <button class="track-menu-item danger" onclick="closeTrackMenu(); deleteTrack('${trackId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>${tr('menuDelete')}</span>
+        </button>
+      `;
+
+      menu.classList.remove('hidden');
+      const btnRect = ev.currentTarget.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const pad = 10;
+
+      let left = document.documentElement.dir === 'rtl' ? btnRect.left : (btnRect.right - menuRect.width);
+      left = Math.max(pad, Math.min(left, window.innerWidth - menuRect.width - pad));
+
+      let top = btnRect.bottom + 6;
+      if (top + menuRect.height > window.innerHeight - pad) {
+        top = Math.max(pad, btnRect.top - menuRect.height - 6);
+      }
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    function openNewAlbumWithTrack(trackId) {
+      openModal('album-modal');
+      switchAlbumTab('existing');
+      const cb = document.querySelector(`.album-existing-cb[value="${trackId}"]`);
+      if (cb) cb.checked = true;
+      const inp = document.getElementById('album-existing-name');
+      if (inp) inp.focus();
+    }
+
+    function openLyricsForTrack(trackId) {
+      if (state.currentTrackId !== trackId) {
+        playTrack(trackId, false);
+      }
+      toggleNowPlayingPanel(true);
+      toggleLyricsEdit(true);
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('track-context-menu');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
+        closeTrackMenu();
+      }
+    });
+    window.addEventListener('resize', closeTrackMenu);
+
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
@@ -3883,6 +4031,7 @@
       else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
+        closeTrackMenu();
         ['theme-modal', 'add-modal', 'album-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
