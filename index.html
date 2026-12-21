@@ -2263,24 +2263,6 @@
   </div>
 
   <!-- MODAL 3: Sleep Timer -->
-  <div id="mic-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'mic-modal')">
-    <div class="modal-box sm">
-      <div class="modal-head">
-        <h3>🎙️ Mic Output / إخراج على المايك</h3>
-        <button class="icon-btn" onclick="closeModal('mic-modal')" aria-label="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="modal-body">
-        <p class="hint-text">اختر الكابل الصوتي الافتراضي (Windows: VB-Cable — Linux: null sink) ثم اجعله المايك في Discord/اللعبة.</p>
-        <select id="mic-device" onchange="micSetDevice(this.value)" style="width:100%;padding:8px;margin:8px 0;"></select>
-        <label style="display:flex;gap:8px;align-items:center;margin:8px 0;"><input type="checkbox" id="mic-kyusic" onchange="micApply()"> أرسل صوت كيوزيك (الموسيقى المحلية) للمايك</label>
-        <label style="display:flex;gap:8px;align-items:center;margin:8px 0;"><input type="checkbox" id="mic-system" onchange="micApply()"> أرسل كل صوت الجهاز (اللي يجي بالسماعة، يشمل يوتيوب) للمايك — Windows</label>
-        <p class="hint-text" id="mic-status"></p>
-      </div>
-    </div>
-  </div>
-
   <div id="sleep-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'sleep-modal')">
     <div class="modal-box sm">
       <div class="modal-head">
@@ -2588,19 +2570,6 @@
               <span class="settings-row-right">
                 <span class="settings-chevron">›</span>
               </span>
-            </button>
-
-            <button id="mic-btn" onclick="closeModal('settings-modal'); openModal('mic-modal');" class="settings-row">
-              <span class="settings-row-left">
-                <span class="settings-row-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
-                </span>
-                <span class="settings-row-meta">
-                  <span class="settings-row-title">Mic Output / إخراج على المايك</span>
-                  <span class="settings-row-sub">Send music or system audio to a virtual mic cable</span>
-                </span>
-              </span>
-              <span class="settings-row-right"><span class="settings-chevron">›</span></span>
             </button>
 
             <button id="sleep-btn" onclick="closeModal('settings-modal'); openModal('sleep-modal');" class="settings-row">
@@ -5748,50 +5717,6 @@
       showToast(pl.favorite ? tr('toastAlbumFavOn') : tr('toastAlbumFavOff'));
     }
 
-
-    // ===== Mic Output: route audio to a virtual cable so it comes out of the mic =====
-    const mic = { el: null, dest: null, sysStream: null, sysSrc: null };
-    async function micInit() {
-      try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch (_) {}
-      const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
-      const sel = document.getElementById('mic-device');
-      sel.innerHTML = '<option value="">— بدون —</option>' + outs.map(d => `<option value="${d.deviceId}">${d.label || d.deviceId}</option>`).join('');
-      sel.value = localStorage.getItem('mic-device') || '';
-    }
-    function micSetDevice(id) { localStorage.setItem('mic-device', id); micApply(); }
-    async function micApply() {
-      const dev = localStorage.getItem('mic-device') || '';
-      const wantK = document.getElementById('mic-kyusic').checked;
-      const wantS = document.getElementById('mic-system').checked;
-      const st = document.getElementById('mic-status');
-      if (!mic.el) { mic.el = new Audio(); }
-      try { await mic.el.setSinkId(dev); } catch (e) { st.textContent = 'تعذّر اختيار الجهاز'; return; }
-      ensureAudioContext();
-      if (!mic.dest) mic.dest = audioCtx.createMediaStreamDestination();
-      // Kyusic audio -> cable
-      try { analyser.disconnect(mic.dest); } catch (_) {}
-      if (wantK) analyser.connect(mic.dest);
-      // System audio (loopback) -> cable
-      if (mic.sysSrc) { try { mic.sysSrc.disconnect(); } catch (_) {} mic.sysSrc = null; }
-      if (mic.sysStream) { mic.sysStream.getTracks().forEach(t => t.stop()); mic.sysStream = null; }
-      if (wantS) {
-        try {
-          const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-          s.getVideoTracks().forEach(t => t.stop());
-          if (!s.getAudioTracks().length) throw new Error('no audio');
-          mic.sysStream = s;
-          mic.sysSrc = audioCtx.createMediaStreamSource(new MediaStream(s.getAudioTracks()));
-          mic.sysSrc.connect(mic.dest);
-        } catch (e) { st.textContent = 'التقاط صوت الجهاز غير متاح على هذا النظام'; document.getElementById('mic-system').checked = false; }
-      }
-      if (wantK || mic.sysSrc) {
-        mic.el.srcObject = mic.dest.stream;
-        mic.el.play().catch(() => {});
-        if (!dev) st.textContent = 'اختر جهاز الكابل أولاً';
-        else if (!st.textContent.startsWith('التقاط')) st.textContent = 'يعمل ✓';
-      } else { mic.el.pause(); mic.el.srcObject = null; st.textContent = ''; }
-    }
-
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       if (id === 'add-modal') switchAddTab('local');
@@ -5799,7 +5724,6 @@
       if (id === 'album-modal') { switchAlbumTab('folder'); updateAlbumStagedSummary(); }
       if (id === 'spotify-modal') updateSpotifyModalUI();
       if (id === 'settings-modal') syncSettingsPills();
-      if (id === 'mic-modal') micInit();
       if (id === 'queue-modal') renderQueueModal();
       if (id === 'shortcuts-modal') renderShortcutsModal();
       if (id === 'stats-modal') renderStatsModal();
