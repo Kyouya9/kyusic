@@ -1820,6 +1820,13 @@
             </span>
             <span id="count-spotify" class="nav-count tabular-nums">0</span>
           </button>
+          <button data-view="soundcloud" onclick="setView('soundcloud')" class="nav-item">
+            <span class="nav-item-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a4 4 0 0 1 0-8h.4a5.5 5.5 0 0 1 10.4 1.6A3.5 3.5 0 0 1 17.5 19Z"/><line x1="5" y1="13" x2="5" y2="19"/><line x1="2" y1="15" x2="2" y2="19"/></svg>
+              <span>SoundCloud</span>
+            </span>
+            <span id="count-soundcloud" class="nav-count tabular-nums">0</span>
+          </button>
         </div>
 
         <div class="nav-group">
@@ -1987,6 +1994,11 @@
           <iframe id="spotify-iframe" style="border-radius:12px;display:block;" src="" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
 
+        <!-- Compact SoundCloud Player (visible only for SoundCloud items) -->
+        <div id="soundcloud-embed-card" class="hidden" style="border-radius:12px;overflow:hidden;border:1px solid var(--ng-border);background:var(--ng-bg);">
+          <iframe id="soundcloud-iframe" style="border-radius:12px;display:block;" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src=""></iframe>
+        </div>
+
         <!-- Auto-hiding Media Lyrics (Only shown if YouTube captions or MP3 embedded lyrics exist) -->
         <div id="media-lyrics-card" class="lyrics-card hidden">
           <div class="lyrics-head">
@@ -2128,6 +2140,7 @@
         <button data-addtab="local" onclick="switchAddTab('local')" class="add-tab active" data-i18n="tabLocal">Local Files</button>
         <button data-addtab="youtube" onclick="switchAddTab('youtube')" class="add-tab" data-i18n="tabYoutube">YouTube Link</button>
         <button data-addtab="spotify" onclick="switchAddTab('spotify')" class="add-tab">Spotify</button>
+        <button data-addtab="soundcloud" onclick="switchAddTab('soundcloud')" class="add-tab">SoundCloud</button>
         <button data-addtab="url" onclick="switchAddTab('url')" class="add-tab" data-i18n="tabUrl">Direct Audio URL</button>
       </div>
       <div class="modal-body">
@@ -2176,6 +2189,24 @@
             </div>
           </div>
           <button type="submit" class="btn-primary btn-full" data-i18n="spSubmit">Add from Spotify</button>
+        </form>
+
+        <form id="add-panel-soundcloud" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitSoundCloudTrack(event)">
+          <div class="form-field">
+            <label for="sc-url-input" data-i18n="scUrlLabel">SoundCloud Song, Album, or Playlist URL</label>
+            <input id="sc-url-input" type="url" required placeholder="https://soundcloud.com/artist/track" class="text-input" dir="ltr" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="sc-title-input" data-i18n="scTitleOptLabel">Song Title (auto-fetched if blank)</label>
+              <input id="sc-title-input" type="text" placeholder="Leave blank to auto-fill" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="sc-artist-input" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="sc-artist-input" type="text" placeholder="Auto-filled from SoundCloud" class="text-input" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary btn-full" data-i18n="scSubmit">Add from SoundCloud</button>
         </form>
 
         <form id="add-panel-url" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitUrlTrack(event)">
@@ -3072,7 +3103,12 @@
         selectedCount: (n) => `${n} selected`,
         toastResumed: (t) => `Resumed from ${t}`,
         setOpacityTitle: 'Window Transparency',
-        setOpacitySub: 'See behind Kyusic while keeping your theme color'
+        setOpacitySub: 'See behind Kyusic while keeping your theme color',
+        scUrlLabel: 'SoundCloud Song, Album, or Playlist URL',
+        scTitleOptLabel: 'Song Title (auto-fetched if blank)',
+        scSubmit: 'Add from SoundCloud',
+        toastScInvalid: 'Invalid SoundCloud URL (use a soundcloud.com link)',
+        toastScAdded: 'Added from SoundCloud'
       },
       ar: {
         dir: 'rtl',
@@ -3333,7 +3369,12 @@
         selectedCount: (n) => `تم تحديد ${n}`,
         toastResumed: (t) => `متابعة من ${t}`,
         setOpacityTitle: 'شفافية النافذة',
-        setOpacitySub: 'يظهر اللي وراء التطبيق مع بقاء لون الثيم الخاص بك'
+        setOpacitySub: 'يظهر اللي وراء التطبيق مع بقاء لون الثيم الخاص بك',
+        scUrlLabel: 'رابط أغنية أو ألبوم أو قائمة من SoundCloud',
+        scTitleOptLabel: 'اسم الأغنية (يُجلب تلقائياً إذا تركته فاضي)',
+        scSubmit: 'إضافة من SoundCloud',
+        toastScInvalid: 'رابط SoundCloud غير صالح (استخدم رابط soundcloud.com)',
+        toastScAdded: 'تمت الإضافة من SoundCloud'
       }
     };
 
@@ -4099,6 +4140,10 @@
       const spFrame = document.getElementById('spotify-iframe');
       if (spCard) spCard.classList.add('hidden');
       if (spFrame) spFrame.src = '';
+      const scCard = document.getElementById('soundcloud-embed-card');
+      const scFrame = document.getElementById('soundcloud-iframe');
+      if (scCard) scCard.classList.add('hidden');
+      if (scFrame) scFrame.src = '';
     }
 
     async function playTrack(trackId, autoPlay = true) {
@@ -4127,6 +4172,17 @@
           spFrame.height = spType === 'track' ? '152' : '352';
           spFrame.src = `https://open.spotify.com/embed/${spType}/${track.spotifyId}?utm_source=generator&theme=0`;
           spCard.classList.remove('hidden');
+          toggleNowPlayingPanel(true);
+        }
+      } else if (track.source === 'soundcloud') {
+        document.getElementById('viz-mode-label').textContent = 'SoundCloud';
+        const scCard = document.getElementById('soundcloud-embed-card');
+        const scFrame = document.getElementById('soundcloud-iframe');
+        if (scCard && scFrame && track.soundcloudUrl) {
+          const isSet = /\/sets\//i.test(track.soundcloudUrl);
+          scFrame.height = isSet ? '300' : '166';
+          scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(track.soundcloudUrl)}&color=%23ff5500&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+          scCard.classList.remove('hidden');
           toggleNowPlayingPanel(true);
         }
       }
@@ -4898,7 +4954,7 @@
     }
 
     function sourceLabel(src) {
-      return { local: tr('srcLocal'), youtube: tr('srcYoutube'), spotify: 'Spotify', url: tr('srcUrl'), demo: tr('srcDemo') }[src] || src;
+      return { local: tr('srcLocal'), youtube: tr('srcYoutube'), spotify: 'Spotify', soundcloud: 'SoundCloud', url: tr('srcUrl'), demo: tr('srcDemo') }[src] || src;
     }
 
     function formatTime(sec) {
@@ -4918,7 +4974,7 @@
         list = list.filter(t => t.lastPlayedAt > 0).slice().sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
       } else if (state.currentView === 'top') {
         list = list.filter(t => (t.playCount || 0) > 0).slice().sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
-      } else if (['local', 'youtube', 'spotify', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
+      } else if (['local', 'youtube', 'spotify', 'soundcloud', 'url'].includes(state.currentView)) list = list.filter(t => t.source === state.currentView);
       else if (state.currentView.startsWith('pl-')) {
         const pl = state.playlists.find(p => p.id === state.currentView);
         list = (pl ? pl.trackIds : []).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
@@ -4950,6 +5006,8 @@
       document.getElementById('count-url').textContent = state.tracks.filter(t => t.source === 'url').length;
       const spCount = document.getElementById('count-spotify');
       if (spCount) spCount.textContent = state.tracks.filter(t => t.source === 'spotify').length;
+      const scCount = document.getElementById('count-soundcloud');
+      if (scCount) scCount.textContent = state.tracks.filter(t => t.source === 'soundcloud').length;
 
       document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === state.currentView);
@@ -5059,6 +5117,7 @@
         local: tr('navLocal'),
         youtube: tr('navYoutube'),
         spotify: 'Spotify',
+        soundcloud: 'SoundCloud',
         url: tr('navUrl')
       };
       if (state.currentView.startsWith('pl-')) {
@@ -5222,8 +5281,67 @@
     });
 
     function switchAddTab(tab) {
-      ['local', 'youtube', 'spotify', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
+      ['local', 'youtube', 'spotify', 'soundcloud', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
       document.querySelectorAll('.add-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.addtab === tab));
+    }
+
+    async function submitSoundCloudTrack(e) {
+      e.preventDefault();
+      const rawUrl = (document.getElementById('sc-url-input').value || '').trim();
+      if (!/^https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(rawUrl)) {
+        showToast(tr('toastScInvalid'));
+        return;
+      }
+      const existing = state.tracks.find(t => t.source === 'soundcloud' && t.soundcloudUrl === rawUrl);
+      if (existing) {
+        closeModal('add-modal');
+        showToast(tr('toastDuplicate'));
+        playTrack(existing.id, true);
+        return;
+      }
+
+      let title = (document.getElementById('sc-title-input').value || '').trim();
+      let artist = (document.getElementById('sc-artist-input').value || '').trim();
+      let coverData;
+
+      // Auto-fetch real title, artist & cover art via free public SoundCloud oEmbed
+      try {
+        const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(rawUrl)}`);
+        if (res.ok) {
+          const info = await res.json();
+          if (!title && info.title) title = info.title.replace(/\s+by\s+[^-]+$/i, '').trim();
+          if (!artist && info.author_name) artist = info.author_name.trim();
+          if (info.thumbnail_url) coverData = info.thumbnail_url;
+        }
+      } catch (_) {}
+
+      if (!title) {
+        try {
+          const u = new URL(rawUrl);
+          const segs = u.pathname.split('/').filter(Boolean);
+          title = decodeURIComponent((segs[segs.length - 1] || 'SoundCloud Track').replace(/[-_]+/g, ' '));
+          if (!artist && segs.length >= 2) artist = decodeURIComponent(segs[0].replace(/[-_]+/g, ' '));
+        } catch (_) {
+          title = 'SoundCloud Track';
+        }
+      }
+
+      const track = {
+        id: 'sc-' + Date.now(),
+        title,
+        artist: artist || 'SoundCloud',
+        source: 'soundcloud',
+        soundcloudUrl: rawUrl,
+        coverData: coverData || undefined,
+        duration: 0,
+        artSeed: Math.floor(Math.random() * 100) + 35
+      };
+      state.tracks.unshift(track);
+      saveState();
+      e.target.reset();
+      closeModal('add-modal');
+      showToast(tr('toastScAdded'));
+      playTrack(track.id, true);
     }
 
     // =========================================================================
@@ -6620,6 +6738,7 @@
         let link = '';
         if (t.source === 'youtube' && t.youtubeId) link = ` — https://youtu.be/${t.youtubeId}`;
         else if (t.source === 'spotify' && t.spotifyId) link = ` — https://open.spotify.com/${t.spotifyType || 'track'}/${t.spotifyId}`;
+        else if (t.source === 'soundcloud' && t.soundcloudUrl) link = ` — ${t.soundcloudUrl}`;
         else if (t.source === 'url' && t.url) link = ` — ${t.url}`;
         lines.push(`${i + 1}. ${t.title} - ${t.artist}${link}`);
       });
