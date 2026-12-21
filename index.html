@@ -1690,6 +1690,26 @@
       flex-direction: column;
       gap: 3px;
     }
+
+    /* Fix Flexbox Scroll-Down across Track List, Sidebar, Now Playing & Modals */
+    #sidebar, .main-col, #now-playing-panel,
+    .sidebar-nav, .content-scroll, .np-scroll {
+      min-height: 0;
+    }
+    .content-scroll > *,
+    .sidebar-nav > *,
+    .np-scroll > * {
+      flex-shrink: 0;
+    }
+    .modal-box {
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-body {
+      overflow-y: auto;
+      min-height: 0;
+    }
   </style>
 </head>
 <body>
