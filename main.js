@@ -89,14 +89,21 @@ function fetchUrl(url, redirectsLeft = 3, timeoutMs = 4500) {
   });
 }
 
+let latestHtmlMem = null;
+
 async function syncRemoteUI() {
   try {
-    const html = await fetchUrl(REMOTE_HTML_URL);
+    const html = await fetchUrl(REMOTE_HTML_URL, 3, 8000);
     if (html && html.includes('<!DOCTYPE html>') && html.includes('</html>')) {
+      latestHtmlMem = html;
       const cachePath = getCachePath();
       const tmpPath = cachePath + '.tmp';
-      fs.writeFileSync(tmpPath, html, 'utf8');
-      fs.renameSync(tmpPath, cachePath);
+      try {
+        fs.writeFileSync(tmpPath, html, 'utf8');
+        fs.renameSync(tmpPath, cachePath);
+      } catch (_) {
+        try { fs.writeFileSync(cachePath, html, 'utf8'); } catch (__) {}
+      }
       return true;
     }
   } catch (_) {}
@@ -309,12 +316,16 @@ function startLocalServer() {
           return;
         }
 
-        const cachePath = getCachePath();
-        const target = fs.existsSync(cachePath) ? cachePath : path.join(__dirname, 'index.html');
         res.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store'
         });
+        if (latestHtmlMem) {
+          res.end(latestHtmlMem);
+          return;
+        }
+        const cachePath = getCachePath();
+        const target = fs.existsSync(cachePath) ? cachePath : path.join(__dirname, 'index.html');
         fs.createReadStream(target).pipe(res);
         return;
       }
