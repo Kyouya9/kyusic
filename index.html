@@ -3984,6 +3984,14 @@
                 const d = this.getDuration();
                 const durChanged = d > 0 && cur.duration !== d;
                 if (durChanged) cur.duration = d;
+                if (pendingResume && cur.id === pendingResume.id && pendingResume.pos > 3) {
+                  const p = pendingResume.pos;
+                  pendingResume = null;
+                  if (d <= 0 || p < d - 2) {
+                    this.seek(p);
+                    showToast(tr('toastResumed')(formatTime(p)));
+                  }
+                }
                 if (!wasPlaying || durChanged) {
                   renderHeroAndBar();
                   renderTrackList();
