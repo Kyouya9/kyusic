@@ -1572,8 +1572,123 @@
     .zen-lyrics .lyric-line.active {
       color: var(--ng-fg);
       font-weight: 800;
-      font-size: 24px;
+      font-size: calc(24px * var(--lyrics-scale, 1));
       background: color-mix(in srgb, var(--ng-primary) 14%, transparent);
+    }
+
+    /* Lyrics Font Scale */
+    .lyrics-body { font-size: calc(13.5px * var(--lyrics-scale, 1)); }
+    .zen-lyrics { font-size: calc(19px * var(--lyrics-scale, 1)); }
+    .zen-lyrics .lyric-line { font-size: calc(20px * var(--lyrics-scale, 1)); }
+
+    /* Multi-Select Bulk Action Bar */
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--ng-primary) 13%, var(--ng-card));
+      border: 1px solid color-mix(in srgb, var(--ng-primary) 38%, var(--ng-border));
+    }
+    .bulk-bar.hidden { display: none; }
+    .track-row.is-selected {
+      background: color-mix(in srgb, var(--ng-primary) 14%, transparent);
+      border-color: color-mix(in srgb, var(--ng-primary) 40%, transparent);
+    }
+    .select-cb {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ng-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Quick Search (Ctrl+K) Command Palette */
+    .qs-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--ng-primary) 40%, var(--ng-border));
+      background: var(--ng-bg);
+      color: var(--ng-fg);
+      outline: none;
+    }
+    .qs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 320px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .qs-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ng-fg);
+      cursor: pointer;
+      text-align: start;
+      width: 100%;
+    }
+    .qs-item:hover,
+    .qs-item.is-active {
+      background: color-mix(in srgb, var(--ng-primary) 14%, var(--ng-card));
+      border-color: color-mix(in srgb, var(--ng-primary) 38%, transparent);
+    }
+    .qs-cat {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ng-card);
+      border: 1px solid var(--ng-border);
+      color: var(--ng-muted);
+      flex-shrink: 0;
+    }
+
+    /* Listening Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--ng-bg) 55%, var(--ng-card));
+      border: 1px solid var(--ng-border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ng-primary);
+      line-height: 1.1;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--ng-muted);
+    }
+    .stat-highlight {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--ng-primary) 10%, var(--ng-card));
+      border: 1px solid color-mix(in srgb, var(--ng-primary) 30%, var(--ng-border));
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
   </style>
 </head>
@@ -1756,13 +1871,29 @@
               <option value="plays" data-i18n="sortPlays">Most Played</option>
             </select>
             <button id="fav-playlist-btn" onclick="toggleCurrentPlaylistFavorite()" class="btn-outline hidden" data-i18n="btnFavAlbum">★ Favorite Album</button>
+            <button id="share-playlist-btn" onclick="shareCurrentPlaylist()" class="btn-outline hidden" data-i18n="btnSharePlaylist">Share</button>
             <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
+            <button id="select-mode-btn" onclick="toggleSelectMode()" class="btn-outline" data-i18n="btnSelectMode">Select</button>
             <button onclick="openModal('album-modal')" class="btn-outline" data-i18n="addAlbumShort">+ Album</button>
             <button onclick="document.getElementById('file-picker').click()" class="btn-outline" data-i18n="btnUploadMp3">Upload MP3</button>
             <button onclick="playAllVisible()" class="btn-soft">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               <span data-i18n="btnPlayAll">Play All</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar (Multi-Select) -->
+        <div id="bulk-action-bar" class="bulk-bar hidden">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="bulk-count-label" style="font-weight:700;font-size:13px;">0 selected</span>
+            <button onclick="selectAllVisible()" class="nav-link-action" data-i18n="btnSelectAll">Select All</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button onclick="bulkFavoriteSelected()" class="btn-outline" style="padding:5px 10px;font-size:12px;" data-i18n="bulkFav">♥ Favorite</button>
+            <button onclick="bulkAssignPlaylist()" class="btn-outline" style="padding:5px 10px;font-size:12px;" data-i18n="bulkAlbum">+ Album</button>
+            <button onclick="bulkDeleteSelected()" class="btn-outline" style="padding:5px 10px;font-size:12px;color:var(--ng-danger);" data-i18n="bulkDelete">Delete</button>
+            <button onclick="toggleSelectMode(false)" class="btn-primary" style="padding:5px 12px;font-size:12px;" data-i18n="btnDone">Done</button>
           </div>
         </div>
 
@@ -1845,6 +1976,8 @@
           <div class="lyrics-head">
             <h4 class="lyrics-title" data-i18n="lyricsTitle">Lyrics</h4>
             <div style="display:flex;align-items:center;gap:4px;">
+              <button onclick="adjustLyricsScale(-0.1)" class="icon-btn mono" style="width:26px;height:26px;font-size:11px;font-weight:700;" title="Smaller lyrics">A-</button>
+              <button onclick="adjustLyricsScale(0.1)" class="icon-btn mono" style="width:26px;height:26px;font-size:11px;font-weight:700;" title="Larger lyrics">A+</button>
               <button onclick="toggleZenMode(true)" class="icon-btn" style="width:28px;height:28px;" title="Zen Fullscreen Lyrics (Z)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
               </button>
@@ -1877,10 +2010,14 @@
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="badge" data-i18n="zenBadge">Zen Lyrics</span>
       </div>
-      <button onclick="toggleZenMode(false)" class="btn-outline" style="padding:6px 12px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        <span data-i18n="btnExitZen">Exit Zen (Esc)</span>
-      </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button onclick="adjustLyricsScale(-0.1)" class="btn-outline mono" style="padding:5px 9px;font-size:12px;" title="Smaller lyrics">A-</button>
+        <button onclick="adjustLyricsScale(0.1)" class="btn-outline mono" style="padding:5px 9px;font-size:12px;" title="Larger lyrics">A+</button>
+        <button onclick="toggleZenMode(false)" class="btn-outline" style="padding:6px 12px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <span data-i18n="btnExitZen">Exit Zen (Esc)</span>
+        </button>
+      </div>
     </div>
     <div class="zen-grid">
       <div class="zen-left">
@@ -2468,6 +2605,21 @@
         <div class="settings-group">
           <p class="settings-group-title" data-i18n="setGrpBackup">Library &amp; Backup</p>
           <div class="settings-card">
+            <button onclick="closeModal('settings-modal'); openModal('stats-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="statsTitle">Listening Stats</span>
+                  <span class="settings-row-sub" data-i18n="setSubStats">Top song, top artist &amp; library overview</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
+
             <button onclick="exportLibraryBackup()" class="settings-row">
               <span class="settings-row-left">
                 <span class="settings-row-icon">
@@ -2628,6 +2780,38 @@
       <div class="modal-body">
         <div id="shortcuts-grid" class="shortcuts-grid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 12: Quick Search Command Palette (Ctrl+K) -->
+  <div id="quick-search-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'quick-search-modal')">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3 data-i18n="qsTitle">Quick Search</h3>
+          <span class="kbd-key">Ctrl+K</span>
+        </div>
+        <button class="icon-btn" onclick="closeModal('quick-search-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top:12px;">
+        <input id="qs-input" type="search" class="qs-input" placeholder="Search songs, albums, or actions..." oninput="renderQuickSearchResults()" onkeydown="onQuickSearchKeydown(event)" />
+        <div id="qs-results" class="qs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 13: Listening Stats -->
+  <div id="stats-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'stats-modal')">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 data-i18n="statsTitle">Listening Stats</h3>
+        <button class="icon-btn" onclick="closeModal('stats-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="stats-modal-body" class="modal-body" style="gap:12px;"></div>
     </div>
   </div>
 
@@ -2881,7 +3065,25 @@
         toastAbClear: 'A-B Loop cleared',
         toastFxApplied: (m) => `Audio mode: ${m}`,
         toastFadeOn: 'Smooth Fade ON',
-        toastFadeOff: 'Smooth Fade OFF'
+        toastFadeOff: 'Smooth Fade OFF',
+        btnSharePlaylist: 'Share',
+        btnSelectMode: 'Select',
+        btnSelectAll: 'Select All',
+        bulkFav: '♥ Favorite',
+        bulkAlbum: '+ Album',
+        bulkDelete: 'Delete',
+        statsTitle: 'Listening Stats',
+        setSubStats: 'Top song, top artist & library overview',
+        qsTitle: 'Quick Search',
+        qsPlaceholder: 'Search songs, albums, or actions...',
+        qsEmpty: 'No matching results',
+        toastDuplicate: 'Already in your library!',
+        toastPlaylistCopied: 'Playlist copied to clipboard!',
+        toastBulkFav: (n) => `Added ${n} tracks to Favorites`,
+        toastBulkDeleted: (n) => `Deleted ${n} tracks`,
+        toastBulkAddedPl: (n, pl) => `Added ${n} tracks to "${pl}"`,
+        selectedCount: (n) => `${n} selected`,
+        toastResumed: (t) => `Resumed from ${t}`
       },
       ar: {
         dir: 'rtl',
@@ -3128,7 +3330,25 @@
         toastAbClear: 'تم إلغاء تكرار A-B',
         toastFxApplied: (m) => `وضع الصوت: ${m}`,
         toastFadeOn: 'تم تفعيل التدرّج الناعم للصوت',
-        toastFadeOff: 'تم إيقاف التدرّج الناعم للصوت'
+        toastFadeOff: 'تم إيقاف التدرّج الناعم للصوت',
+        btnSharePlaylist: 'مشاركة',
+        btnSelectMode: 'تحديد',
+        btnSelectAll: 'تحديد الكل',
+        bulkFav: '♥ للمفضلة',
+        bulkAlbum: '+ لألبوم',
+        bulkDelete: 'حذف المحدد',
+        statsTitle: 'إحصائيات الاستماع',
+        setSubStats: 'أكثر أغنية، أكثر فنان، وملخص مكتبتك',
+        qsTitle: 'بحث سريع',
+        qsPlaceholder: 'ابحث عن أغنية، ألبوم، أو إجراء...',
+        qsEmpty: 'لا توجد نتائج مطابقة',
+        toastDuplicate: 'هذه الأغنية موجودة في مكتبتك مسبقاً!',
+        toastPlaylistCopied: 'تم نسخ قائمة التشغيل للحافظة!',
+        toastBulkFav: (n) => `تمت إضافة ${n} أغنية للمفضلة`,
+        toastBulkDeleted: (n) => `تم حذف ${n} أغنية`,
+        toastBulkAddedPl: (n, pl) => `تمت إضافة ${n} أغنية إلى «${pl}»`,
+        selectedCount: (n) => `تم تحديد ${n}`,
+        toastResumed: (t) => `متابعة من ${t}`
       }
     };
 
@@ -4036,6 +4256,9 @@
     }
 
     function getActiveQueue() {
+      if (state.currentView === 'recent' || state.currentView === 'top') {
+        return state.tracks;
+      }
       const visible = getFilteredTracks();
       if (visible.some(t => t.id === state.currentTrackId)) return visible;
       return state.tracks;
@@ -4233,6 +4456,8 @@
       if (files.length === 0) { showToast(tr('toastInvalidAudio')); return; }
 
       let firstNewId = null;
+      let addedCount = 0;
+      let dupCount = 0;
       for (const file of files) {
         const cleanName = file.name.replace(/\.[^/.]+$/, '');
         let artist = state.lang === 'ar' ? 'ملف محلي' : 'Local File';
@@ -4242,16 +4467,20 @@
           artist = parts[0].trim();
           title = parts.slice(1).join(' - ').trim();
         }
+        const dup = state.tracks.find(t => t.source === 'local' && t.title.toLowerCase() === title.toLowerCase() && t.artist.toLowerCase() === artist.toLowerCase());
+        if (dup) { dupCount++; continue; }
         const duration = await readAudioDuration(file);
         const id = 'loc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
         await saveBlob(id, file);
         state.tracks.unshift({ id, title, artist, source: 'local', duration, artSeed: Math.floor(Math.random() * 100) + 5 });
         if (!firstNewId) firstNewId = id;
+        addedCount++;
       }
 
       saveState();
       closeModal('add-modal');
-      showToast(tr('toastAddedFiles')(files.length));
+      if (addedCount > 0) showToast(tr('toastAddedFiles')(addedCount));
+      else if (dupCount > 0) showToast(tr('toastDuplicate'));
       if (firstNewId) playTrack(firstNewId, true);
       else renderAll();
     }
@@ -4272,6 +4501,13 @@
       e.preventDefault();
       const ytId = extractYoutubeId(document.getElementById('yt-url-input').value);
       if (!ytId) { showToast(tr('toastInvalidYt')); return; }
+      const existing = state.tracks.find(t => t.source === 'youtube' && t.youtubeId === ytId);
+      if (existing) {
+        closeModal('add-modal');
+        showToast(tr('toastDuplicate'));
+        playTrack(existing.id, true);
+        return;
+      }
       const track = {
         id: 'yt-' + Date.now(),
         title: document.getElementById('yt-title-input').value.trim(),
@@ -4291,12 +4527,20 @@
 
     function submitUrlTrack(e) {
       e.preventDefault();
+      const urlVal = document.getElementById('direct-url-input').value.trim();
+      const existing = state.tracks.find(t => t.source === 'url' && t.url === urlVal);
+      if (existing) {
+        closeModal('add-modal');
+        showToast(tr('toastDuplicate'));
+        playTrack(existing.id, true);
+        return;
+      }
       const track = {
         id: 'url-' + Date.now(),
         title: document.getElementById('direct-title-input').value.trim(),
         artist: document.getElementById('direct-artist-input').value.trim() || tr('srcUrl'),
         source: 'url',
-        url: document.getElementById('direct-url-input').value.trim(),
+        url: urlVal,
         duration: 0,
         artSeed: Math.floor(Math.random() * 100) + 20
       };
@@ -4368,6 +4612,7 @@
 
     function openAssignPlaylist(trackId, ev) {
       if (ev) ev.stopPropagation();
+      bulkAssignTrackIds = [];
       assignTargetTrackId = trackId;
       const list = document.getElementById('assign-playlist-list');
       if (state.playlists.length === 0) {
@@ -4392,7 +4637,22 @@
 
     function toggleTrackInPlaylist(plId) {
       const pl = state.playlists.find(p => p.id === plId);
-      if (!pl || !assignTargetTrackId) return;
+      if (!pl) return;
+      if (bulkAssignTrackIds.length > 0) {
+        let added = 0;
+        bulkAssignTrackIds.forEach(id => {
+          if (!pl.trackIds.includes(id)) { pl.trackIds.push(id); added++; }
+        });
+        saveState();
+        closeModal('assign-playlist-modal');
+        showToast(tr('toastBulkAddedPl')(added || bulkAssignTrackIds.length, pl.name));
+        bulkAssignTrackIds = [];
+        toggleSelectMode(false);
+        renderSidebar();
+        if (state.currentView === plId) renderTrackList();
+        return;
+      }
+      if (!assignTargetTrackId) return;
       const idx = pl.trackIds.indexOf(assignTargetTrackId);
       if (idx >= 0) { pl.trackIds.splice(idx, 1); showToast(tr('toastPlRemoved')(pl.name)); }
       else { pl.trackIds.push(assignTargetTrackId); showToast(tr('toastPlAdded')(pl.name)); }
@@ -4774,6 +5034,7 @@
       const empty = document.getElementById('empty-state');
       const delPlBtn = document.getElementById('delete-playlist-btn');
       const favPlBtn = document.getElementById('fav-playlist-btn');
+      const sharePlBtn = document.getElementById('share-playlist-btn');
 
       const titles = {
         all: tr('navAll'),
@@ -4790,12 +5051,14 @@
         document.getElementById('view-title').textContent = pl ? pl.name : tr('playlistsHeading');
         delPlBtn.classList.remove('hidden');
         favPlBtn.classList.remove('hidden');
+        if (sharePlBtn) sharePlBtn.classList.remove('hidden');
         favPlBtn.classList.toggle('is-active', !!(pl && pl.favorite));
         favPlBtn.textContent = (pl && pl.favorite) ? tr('btnUnfavAlbum') : tr('btnFavAlbum');
       } else {
         document.getElementById('view-title').textContent = titles[state.currentView] || tr('navAll');
         delPlBtn.classList.add('hidden');
         favPlBtn.classList.add('hidden');
+        if (sharePlBtn) sharePlBtn.classList.add('hidden');
       }
       document.getElementById('view-subtitle').textContent = `(${list.length})`;
 
@@ -4809,11 +5072,12 @@
       container.classList.remove('hidden');
       empty.classList.add('hidden');
 
-      const canReorder = (currentSortBy === 'custom') && !state.searchQuery.trim() && (state.currentView === 'all' || state.currentView.startsWith('pl-'));
+      const canReorder = !selectMode && (currentSortBy === 'custom') && !state.searchQuery.trim() && (state.currentView === 'all' || state.currentView.startsWith('pl-'));
 
       container.innerHTML = list.map((t, i) => {
         const isCurrent = t.id === state.currentTrackId;
         const isFav = state.favorites.includes(t.id);
+        const isSelected = selectMode && selectedTrackIds.has(t.id);
         const playingBars = `
           <div class="eq-bars">
             <span class="eq-bar-1 ${state.isPlaying ? '' : 'eq-paused'}"></span>
@@ -4827,9 +5091,13 @@
         const playsPill = (state.currentView === 'top' && t.playCount > 0)
           ? `<span class="play-count-pill tabular-nums">${tr('playsCount')(t.playCount)}</span>`
           : '';
+        const rowClick = selectMode ? `toggleTrackSelection('${t.id}')` : `playTrack('${t.id}', true)`;
+        const idxCell = selectMode
+          ? `<input type="checkbox" class="select-cb" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleTrackSelection('${t.id}');" aria-label="Select track" />`
+          : (isCurrent ? playingBars : (i + 1));
         return `
-          <div ${dragAttrs} onclick="playTrack('${t.id}', true)" oncontextmenu="openTrackMenu('${t.id}', event, true)" class="track-row ${isCurrent ? 'is-current' : ''}">
-            <div class="track-idx tabular-nums">${isCurrent ? playingBars : (i + 1)}</div>
+          <div ${dragAttrs} onclick="${rowClick}" oncontextmenu="openTrackMenu('${t.id}', event, true)" class="track-row ${isCurrent ? 'is-current' : ''} ${isSelected ? 'is-selected' : ''}">
+            <div class="track-idx tabular-nums">${idxCell}</div>
             <div class="track-thumb">${renderTrackCoverHTML(t)}</div>
             <div class="track-info">
               <p class="track-title truncate">${escapeHtml(t.title)}</p>
@@ -4867,6 +5135,7 @@
       if (audioFxMode === '8d' && pannerNode && audioCtx && state.isPlaying) {
         pannerNode.pan.setTargetAtTime(Math.sin(Date.now() * 0.0012) * 0.85, audioCtx.currentTime, 0.25);
       }
+      maybeSaveResumePosition(cur);
       document.getElementById('time-current').textContent = formatTime(cur);
       document.getElementById('time-total').textContent = tot > 0 ? formatTime(tot) : (getCurrentTrack()?.source === 'youtube' ? 'YT' : '0:00');
       const slider = document.getElementById('seek-slider');
@@ -5309,6 +5578,8 @@
       if (id === 'settings-modal') syncSettingsPills();
       if (id === 'queue-modal') renderQueueModal();
       if (id === 'shortcuts-modal') renderShortcutsModal();
+      if (id === 'stats-modal') renderStatsModal();
+      if (id === 'quick-search-modal') openQuickSearchSetup();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -5441,9 +5712,20 @@
     window.addEventListener('resize', closeTrackMenu);
 
     window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openModal('quick-search-modal');
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         openModal('album-modal');
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeTrackMenu();
+        if (zenModeEnabled) toggleZenMode(false);
+        ['quick-search-modal', 'stats-modal', 'settings-modal', 'edit-track-modal', 'queue-modal', 'shortcuts-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
         return;
       }
       const tag = document.activeElement?.tagName;
@@ -5463,11 +5745,6 @@
       else if (e.key === '?') openModal('shortcuts-modal');
       else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
-      else if (e.key === 'Escape') {
-        closeTrackMenu();
-        if (zenModeEnabled) toggleZenMode(false);
-        ['settings-modal', 'edit-track-modal', 'queue-modal', 'shortcuts-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
-      }
     });
 
     // =========================================================================
@@ -6272,6 +6549,7 @@
         ['L', isAr ? 'إظهار / إخفاء الكلمات' : 'Toggle Lyrics Panel'],
         ['Z', isAr ? 'وضع الكلمات بملء الشاشة' : 'Zen Lyrics Mode'],
         ['Q', isAr ? 'فتح قائمة الانتظار' : 'Open Up Next Queue'],
+        ['Ctrl+K', isAr ? 'البحث السريع' : 'Quick Search'],
         ['Ctrl+Shift+A', isAr ? 'إضافة ألبوم كامل' : 'Add Full Album']
       ];
       grid.innerHTML = items.map(([k, label]) => `
@@ -6282,8 +6560,344 @@
       `).join('');
     }
 
+    // =========================================================================
+    // 14. USER ESSENTIALS (Resume, Multi-Select, Share, Lyrics Scale, Ctrl+K, Stats)
+    // =========================================================================
+    const RESUME_KEY = 'kyusic_resume_v1';
+    let lastResumeSaveTs = 0;
+    let pendingResume = null;
+
+    function maybeSaveResumePosition(curSec) {
+      if (!state.currentTrackId || !state.isPlaying || curSec < 3) return;
+      const now = Date.now();
+      if (now - lastResumeSaveTs < 5000) return;
+      lastResumeSaveTs = now;
+      try {
+        localStorage.setItem(RESUME_KEY, JSON.stringify({ id: state.currentTrackId, pos: Math.floor(curSec) }));
+      } catch (_) {}
+    }
+
+    window.addEventListener('beforeunload', () => {
+      const cur = getCurrentTimeSec();
+      if (state.currentTrackId && cur > 3) {
+        try { localStorage.setItem(RESUME_KEY, JSON.stringify({ id: state.currentTrackId, pos: Math.floor(cur) })); } catch (_) {}
+      }
+    });
+
+    function restoreLastSessionPosition() {
+      try {
+        const raw = localStorage.getItem(RESUME_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.id && state.tracks.some(t => t.id === saved.id)) {
+          state.currentTrackId = saved.id;
+          if (saved.pos > 5) pendingResume = saved;
+        }
+      } catch (_) {}
+    }
+
+    ['loadedmetadata', 'playing'].forEach(evName => {
+      [localAudio, streamAudio].forEach(el => {
+        el.addEventListener(evName, () => {
+          if (pendingResume && state.currentTrackId === pendingResume.id && pendingResume.pos > 3) {
+            const p = pendingResume.pos;
+            pendingResume = null;
+            if (isFinite(el.duration) && p < el.duration - 2) {
+              el.currentTime = p;
+              showToast(tr('toastResumed')(formatTime(p)));
+            }
+          }
+        });
+      });
+    });
+
+    // Multi-Select Mode
+    let selectMode = false;
+    const selectedTrackIds = new Set();
+    let bulkAssignTrackIds = [];
+
+    function updateBulkBarUI() {
+      const bar = document.getElementById('bulk-action-bar');
+      const lbl = document.getElementById('bulk-count-label');
+      const btn = document.getElementById('select-mode-btn');
+      if (bar) bar.classList.toggle('hidden', !selectMode);
+      if (btn) btn.classList.toggle('is-active', selectMode);
+      if (lbl) lbl.textContent = tr('selectedCount')(selectedTrackIds.size);
+    }
+
+    function toggleSelectMode(force) {
+      selectMode = typeof force === 'boolean' ? force : !selectMode;
+      if (!selectMode) selectedTrackIds.clear();
+      updateBulkBarUI();
+      renderTrackList();
+    }
+
+    function toggleTrackSelection(id) {
+      if (selectedTrackIds.has(id)) selectedTrackIds.delete(id);
+      else selectedTrackIds.add(id);
+      updateBulkBarUI();
+      renderTrackList();
+    }
+
+    function selectAllVisible() {
+      const list = getFilteredTracks();
+      if (list.every(t => selectedTrackIds.has(t.id))) {
+        list.forEach(t => selectedTrackIds.delete(t.id));
+      } else {
+        list.forEach(t => selectedTrackIds.add(t.id));
+      }
+      updateBulkBarUI();
+      renderTrackList();
+    }
+
+    function bulkFavoriteSelected() {
+      if (selectedTrackIds.size === 0) return;
+      let count = 0;
+      selectedTrackIds.forEach(id => {
+        if (!state.favorites.includes(id)) { state.favorites.push(id); count++; }
+      });
+      saveState();
+      showToast(tr('toastBulkFav')(count || selectedTrackIds.size));
+      toggleSelectMode(false);
+      renderAll();
+    }
+
+    function bulkAssignPlaylist() {
+      if (selectedTrackIds.size === 0) return;
+      bulkAssignTrackIds = Array.from(selectedTrackIds);
+      assignTargetTrackId = null;
+      const list = document.getElementById('assign-playlist-list');
+      if (state.playlists.length === 0) {
+        list.innerHTML = `<p class="hint-text" style="text-align:center;padding:12px;">${tr('noPlaylistsYet')}</p>`;
+      } else {
+        list.innerHTML = state.playlists.map(pl => `
+          <button onclick="toggleTrackInPlaylist('${pl.id}')" class="assign-item">
+            <span class="truncate">${escapeHtml(pl.name)}</span>
+            <span style="font-size:12px;color:var(--ng-primary);">+ ${bulkAssignTrackIds.length}</span>
+          </button>
+        `).join('');
+      }
+      openModal('assign-playlist-modal');
+    }
+
+    async function bulkDeleteSelected() {
+      if (selectedTrackIds.size === 0) return;
+      const ids = Array.from(selectedTrackIds);
+      for (const id of ids) {
+        const idx = state.tracks.findIndex(t => t.id === id);
+        if (idx < 0) continue;
+        if (state.tracks[idx].source === 'local') await deleteBlob(id);
+        state.tracks.splice(idx, 1);
+        state.favorites = state.favorites.filter(f => f !== id);
+        state.playlists.forEach(pl => { pl.trackIds = pl.trackIds.filter(tid => tid !== id); });
+        if (state.currentTrackId === id) {
+          stopAllEngines();
+          state.isPlaying = false;
+          state.currentTrackId = state.tracks[0]?.id || null;
+        }
+      }
+      saveState();
+      showToast(tr('toastBulkDeleted')(ids.length));
+      toggleSelectMode(false);
+      renderAll();
+    }
+
+    // Share / Copy Playlist
+    function shareCurrentPlaylist() {
+      if (!state.currentView.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === state.currentView);
+      if (!pl) return;
+      const tracks = (pl.trackIds || []).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
+      const lines = [`🎵 ${pl.name} (${tracks.length}) — Kyusic`, ''];
+      tracks.forEach((t, i) => {
+        let link = '';
+        if (t.source === 'youtube' && t.youtubeId) link = ` — https://youtu.be/${t.youtubeId}`;
+        else if (t.source === 'spotify' && t.spotifyId) link = ` — https://open.spotify.com/${t.spotifyType || 'track'}/${t.spotifyId}`;
+        else if (t.source === 'url' && t.url) link = ` — ${t.url}`;
+        lines.push(`${i + 1}. ${t.title} - ${t.artist}${link}`);
+      });
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(tr('toastPlaylistCopied'))).catch(() => {});
+      }
+    }
+
+    // Lyrics Font Size (A- / A+)
+    const LYRICS_SCALE_KEY = 'kyusic_lyrics_scale_v1';
+    let lyricsScale = 1;
+
+    function applyLyricsScale(val) {
+      lyricsScale = Math.max(0.8, Math.min(1.5, Math.round(val * 10) / 10));
+      document.documentElement.style.setProperty('--lyrics-scale', String(lyricsScale));
+      try { localStorage.setItem(LYRICS_SCALE_KEY, String(lyricsScale)); } catch (_) {}
+    }
+
+    function adjustLyricsScale(delta) {
+      applyLyricsScale(lyricsScale + delta);
+    }
+
+    // Quick Search Command Palette (Ctrl+K)
+    let qsItems = [];
+    let qsActiveIdx = 0;
+
+    function openQuickSearchSetup() {
+      const inp = document.getElementById('qs-input');
+      if (inp) {
+        inp.placeholder = tr('qsPlaceholder');
+        inp.value = '';
+        setTimeout(() => inp.focus(), 20);
+      }
+      qsActiveIdx = 0;
+      renderQuickSearchResults();
+    }
+
+    function renderQuickSearchResults() {
+      const q = (document.getElementById('qs-input')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('qs-results');
+      if (!box) return;
+      const isAr = state.lang === 'ar';
+      const out = [];
+
+      // Matching Songs (top 8)
+      state.tracks.forEach(t => {
+        if (!q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q)) {
+          if (out.length < 8) {
+            out.push({
+              title: t.title,
+              sub: t.artist,
+              cat: isAr ? 'أغنية' : 'Song',
+              run: () => playTrack(t.id, true)
+            });
+          }
+        }
+      });
+
+      // Matching Playlists/Albums
+      state.playlists.forEach(pl => {
+        if (!q || pl.name.toLowerCase().includes(q)) {
+          out.push({
+            title: pl.name,
+            sub: `${pl.trackIds.length} ${isAr ? 'أغنية' : 'tracks'}`,
+            cat: isAr ? 'ألبوم' : 'Album',
+            run: () => setView(pl.id)
+          });
+        }
+      });
+
+      // Quick Actions
+      const actions = [
+        { title: tr('themeModalTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('theme-modal') },
+        { title: tr('eqModalTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('eq-modal') },
+        { title: tr('setMiniTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => toggleMiniMode() },
+        { title: tr('zenBadge'), cat: isAr ? 'إجراء' : 'Action', run: () => toggleZenMode(true) },
+        { title: tr('queueTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('queue-modal') },
+        { title: tr('statsTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('stats-modal') },
+        { title: tr('settingsTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('settings-modal') }
+      ];
+      actions.forEach(a => {
+        if (!q || a.title.toLowerCase().includes(q)) out.push(a);
+      });
+
+      qsItems = out.slice(0, 14);
+      if (qsActiveIdx >= qsItems.length) qsActiveIdx = 0;
+
+      if (qsItems.length === 0) {
+        box.innerHTML = `<p class="hint-text" style="text-align:center;padding:14px;">${tr('qsEmpty')}</p>`;
+        return;
+      }
+      box.innerHTML = qsItems.map((item, idx) => `
+        <button class="qs-item ${idx === qsActiveIdx ? 'is-active' : ''}" onclick="executeQuickSearchItem(${idx})">
+          <span style="min-width:0;flex:1;">
+            <span class="truncate" style="display:block;font-size:13.5px;font-weight:600;">${escapeHtml(item.title)}</span>
+            ${item.sub ? `<span class="truncate" style="display:block;font-size:11.5px;color:var(--ng-muted);">${escapeHtml(item.sub)}</span>` : ''}
+          </span>
+          <span class="qs-cat">${escapeHtml(item.cat)}</span>
+        </button>
+      `).join('');
+    }
+
+    function executeQuickSearchItem(idx) {
+      const item = qsItems[idx];
+      if (!item) return;
+      closeModal('quick-search-modal');
+      item.run();
+    }
+
+    function onQuickSearchKeydown(e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (qsItems.length) { qsActiveIdx = (qsActiveIdx + 1) % qsItems.length; renderQuickSearchResults(); }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (qsItems.length) { qsActiveIdx = (qsActiveIdx - 1 + qsItems.length) % qsItems.length; renderQuickSearchResults(); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeQuickSearchItem(qsActiveIdx);
+      }
+    }
+
+    // Listening Stats Modal (computed on demand = 0% background RAM)
+    function renderStatsModal() {
+      const body = document.getElementById('stats-modal-body');
+      if (!body) return;
+      const isAr = state.lang === 'ar';
+      const totalTracks = state.tracks.length;
+      const totalPlays = state.tracks.reduce((sum, t) => sum + (t.playCount || 0), 0);
+      const totalPlaylists = state.playlists.length;
+      const totalFavs = state.favorites.length;
+
+      let topTrack = null;
+      const artistPlays = new Map();
+      state.tracks.forEach(t => {
+        const c = t.playCount || 0;
+        if (c > 0 && (!topTrack || c > (topTrack.playCount || 0))) topTrack = t;
+        if (c > 0 && t.artist) {
+          artistPlays.set(t.artist, (artistPlays.get(t.artist) || 0) + c);
+        }
+      });
+      let topArtist = null;
+      let topArtistCount = 0;
+      artistPlays.forEach((cnt, name) => {
+        if (cnt > topArtistCount) { topArtistCount = cnt; topArtist = name; }
+      });
+
+      body.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-val tabular-nums">${totalTracks}</span>
+            <span class="stat-lbl">${isAr ? 'إجمالي الأغاني' : 'Total Songs'}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val tabular-nums">${totalPlays}</span>
+            <span class="stat-lbl">${isAr ? 'إجمالي مرات التشغيل' : 'Total Plays'}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val tabular-nums">${totalPlaylists}</span>
+            <span class="stat-lbl">${isAr ? 'الألبومات والقوائم' : 'Albums & Playlists'}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val tabular-nums">${totalFavs}</span>
+            <span class="stat-lbl">${isAr ? 'المفضلة' : 'Favorites'}</span>
+          </div>
+        </div>
+        <div class="stat-highlight">
+          <span class="stat-lbl">${isAr ? 'أكثر أغنية استماعاً' : 'Most Played Song'}</span>
+          <span style="font-size:14.5px;font-weight:700;">${topTrack ? `${escapeHtml(topTrack.title)} (${tr('playsCount')(topTrack.playCount)})` : (isAr ? 'لا يوجد بعد' : 'None yet')}</span>
+        </div>
+        <div class="stat-highlight">
+          <span class="stat-lbl">${isAr ? 'أكثر فنان استماعاً' : 'Top Artist'}</span>
+          <span style="font-size:14.5px;font-weight:700;">${topArtist ? `${escapeHtml(topArtist)} (${tr('playsCount')(topArtistCount)})` : (isAr ? 'لا يوجد بعد' : 'None yet')}</span>
+        </div>
+      `;
+    }
+
     // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
+    restoreLastSessionPosition();
+    try {
+      const savedScale = parseFloat(localStorage.getItem(LYRICS_SCALE_KEY) || '1');
+      if (isFinite(savedScale)) applyLyricsScale(savedScale);
+    } catch (_) {}
     applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
     setLanguage(state.lang);
