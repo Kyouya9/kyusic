@@ -1841,9 +1841,9 @@
             <span class="hide-sm" data-i18n="btnMiniView">Mini</span>
           </button>
 
-          <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing & Lyrics">
+          <button id="np-toggle-btn" onclick="toggleNowPlayingPanel()" class="btn-outline is-active" title="Now Playing">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <span class="hide-sm" data-i18n="btnLyricsPanel">Lyrics</span>
+            <span class="hide-sm" data-i18n="btnLyricsPanel">Now Playing</span>
           </button>
 
           <button id="settings-btn" onclick="openModal('settings-modal')" class="btn-outline" title="Settings">
@@ -1970,63 +1970,8 @@
         <div id="spotify-embed-card" class="hidden" style="border-radius:12px;overflow:hidden;border:1px solid var(--ng-border);background:var(--ng-bg);">
           <iframe id="spotify-iframe" style="border-radius:12px;display:block;" src="" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
-
-        <!-- Synced & Editable Lyrics -->
-        <div class="lyrics-card">
-          <div class="lyrics-head">
-            <h4 class="lyrics-title" data-i18n="lyricsTitle">Lyrics</h4>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <button onclick="adjustLyricsScale(-0.1)" class="icon-btn mono" style="width:26px;height:26px;font-size:11px;font-weight:700;" title="Smaller lyrics">A-</button>
-              <button onclick="adjustLyricsScale(0.1)" class="icon-btn mono" style="width:26px;height:26px;font-size:11px;font-weight:700;" title="Larger lyrics">A+</button>
-              <button onclick="toggleZenMode(true)" class="icon-btn" style="width:28px;height:28px;" title="Zen Fullscreen Lyrics (Z)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-              </button>
-              <button onclick="fetchLyricsForCurrent(true)" class="icon-btn" style="width:28px;height:28px;" title="Auto-fetch lyrics">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-              </button>
-              <button id="lyrics-edit-btn" onclick="toggleLyricsEdit()" class="icon-btn" style="width:28px;height:28px;" title="Edit / Paste lyrics">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="lyrics-view" class="lyrics-body"></div>
-
-          <div id="lyrics-edit-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-            <textarea id="lyrics-textarea" class="lyrics-editor" placeholder="Paste song lyrics here (supports [mm:ss] synced LRC format or plain text)..."></textarea>
-            <div style="display:flex;gap:6px;justify-content:flex-end;">
-              <button onclick="toggleLyricsEdit(false)" class="btn-outline" data-i18n="btnCancel">Cancel</button>
-              <button onclick="saveEditedLyrics()" class="btn-primary" style="padding:6px 14px;font-size:12px;" data-i18n="btnSave">Save</button>
-            </div>
-          </div>
-        </div>
       </div>
     </aside>
-  </div>
-
-  <!-- Zen / Fullscreen Lyrics Overlay -->
-  <div id="zen-overlay" class="hidden" role="dialog" aria-label="Zen Lyrics Mode">
-    <div class="zen-topbar">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="badge" data-i18n="zenBadge">Zen Lyrics</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button onclick="adjustLyricsScale(-0.1)" class="btn-outline mono" style="padding:5px 9px;font-size:12px;" title="Smaller lyrics">A-</button>
-        <button onclick="adjustLyricsScale(0.1)" class="btn-outline mono" style="padding:5px 9px;font-size:12px;" title="Larger lyrics">A+</button>
-        <button onclick="toggleZenMode(false)" class="btn-outline" style="padding:6px 12px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          <span data-i18n="btnExitZen">Exit Zen (Esc)</span>
-        </button>
-      </div>
-    </div>
-    <div class="zen-grid">
-      <div class="zen-left">
-        <div id="zen-artwork" class="zen-art"></div>
-        <h2 id="zen-title" class="zen-title">—</h2>
-        <p id="zen-artist" class="zen-artist">—</p>
-      </div>
-      <div id="zen-lyrics-view" class="zen-lyrics"></div>
-    </div>
   </div>
 
   <!-- Bottom Sticky Player Bar -->
@@ -2958,7 +2903,7 @@
         toastSelectSongsFirst: 'Select at least one song from your library',
         toastAlbumFavOn: 'Pinned to Favorite Albums ★',
         toastAlbumFavOff: 'Removed from Favorite Albums',
-        btnLyricsPanel: 'Lyrics',
+        btnLyricsPanel: 'Now Playing',
         npPanelTitle: 'Now Playing',
         changeCoverHint: 'Change Cover Photo',
         lyricsTitle: 'Lyrics',
@@ -3223,16 +3168,11 @@
         toastSelectSongsFirst: 'اختر أغنية واحدة على الأقل من مكتبتك',
         toastAlbumFavOn: 'تم تثبيت الألبوم في المفضلة ★',
         toastAlbumFavOff: 'تمت إزالة الألبوم من المفضلة',
-        btnLyricsPanel: 'الكلمات',
+        btnLyricsPanel: 'قيد التشغيل',
         npPanelTitle: 'قيد التشغيل',
         changeCoverHint: 'تغيير صورة الغلاف',
-        lyricsTitle: 'كلمات الأغنية',
         btnCancel: 'إلغاء',
         btnSave: 'حفظ',
-        lyricsLoading: 'جاري البحث عن كلمات الأغنية...',
-        lyricsEmpty: 'لا توجد كلمات بعد — اضغط ↻ للبحث التلقائي أو ✎ لإضافة الكلمات.',
-        lyricsNotFound: 'لم يتم العثور على الكلمات تلقائياً — اضغط ✎ للصقها يدوياً.',
-        lyricsSaved: 'تم حفظ كلمات الأغنية',
         coverUpdated: 'تم تحديث صورة الغلاف',
         menuMore: 'خيارات إضافية',
         menuPlay: 'تشغيل الآن',
@@ -3240,7 +3180,6 @@
         menuFavRemove: 'إزالة من المفضلة',
         menuAddToAlbum: 'إضافة إلى ألبوم / قائمة',
         menuNewAlbum: 'ألبوم جديد بهذه الأغنية',
-        menuEditLyrics: 'تعديل الكلمات',
         menuDelete: 'حذف الأغنية',
         spUrlLabel: 'رابط أغنية أو ألبوم أو قائمة تشغيل من Spotify',
         spSubmit: 'إضافة من Spotify',
@@ -3725,7 +3664,6 @@
       saveState();
       renderThemePresets();
       renderAll();
-      renderLyricsView();
     }
 
     // =========================================================================
@@ -4190,9 +4128,7 @@
       }
       renderAll();
       updateQueueBadge();
-      updateZenOverlay();
       updateMediaSession();
-      fetchLyricsForCurrent(false);
     }
 
     function togglePlay() {
@@ -5155,7 +5091,6 @@
       const pct = tot > 0 ? Math.min(100, (cur / tot) * 100) : 0;
       slider.value = pct;
       slider.style.setProperty('--fill', pct + '%');
-      syncActiveLyricLine(cur);
     }
 
     function renderAll() {
@@ -5217,150 +5152,6 @@
       };
       reader.readAsDataURL(file);
     });
-
-    // Lyrics Engine (LRCLIB auto-fetch + Synced LRC + Manual Edit)
-    let parsedSyncedLyrics = [];
-    let lastActiveLyricIdx = -1;
-    let lyricsRequestToken = 0;
-
-    function parseLRC(text) {
-      const lines = String(text || '').split(/\r?\n/);
-      const synced = [];
-      const re = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
-      for (const line of lines) {
-        const m = line.match(re);
-        if (m) {
-          const min = parseInt(m[1], 10);
-          const sec = parseInt(m[2], 10);
-          const ms = m[3] ? parseInt(m[3].padEnd(3, '0').slice(0, 3), 10) : 0;
-          synced.push({ time: min * 60 + sec + ms / 1000, text: m[4] || '♪' });
-        }
-      }
-      return synced.sort((a, b) => a.time - b.time);
-    }
-
-    function renderLyricsView(statusMsg) {
-      const view = document.getElementById('lyrics-view');
-      const zenView = document.getElementById('zen-lyrics-view');
-      if (!view) return;
-      parsedSyncedLyrics = [];
-      lastActiveLyricIdx = -1;
-
-      if (statusMsg) {
-        const msgHtml = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${escapeHtml(statusMsg)}</p>`;
-        view.innerHTML = msgHtml;
-        if (zenView) zenView.innerHTML = msgHtml;
-        return;
-      }
-
-      const track = getCurrentTrack();
-      if (!track || !track.lyrics) {
-        const emptyHtml = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${tr('lyricsEmpty')}</p>`;
-        view.innerHTML = emptyHtml;
-        if (zenView) zenView.innerHTML = emptyHtml;
-        return;
-      }
-
-      const synced = parseLRC(track.lyrics);
-      if (synced.length > 0) {
-        parsedSyncedLyrics = synced;
-        const html = synced.map((item, idx) =>
-          `<div class="lyric-line" data-lrc-idx="${idx}" onclick="seekTo(${item.time})">${escapeHtml(item.text)}</div>`
-        ).join('');
-        view.innerHTML = html;
-        if (zenView) zenView.innerHTML = html;
-      } else {
-        view.textContent = track.lyrics;
-        if (zenView) zenView.textContent = track.lyrics;
-      }
-    }
-
-    function syncActiveLyricLine(curSec) {
-      if (parsedSyncedLyrics.length === 0) return;
-      let activeIdx = -1;
-      for (let i = 0; i < parsedSyncedLyrics.length; i++) {
-        if (curSec >= parsedSyncedLyrics[i].time) activeIdx = i;
-        else break;
-      }
-      if (activeIdx === lastActiveLyricIdx) return;
-      lastActiveLyricIdx = activeIdx;
-      ['lyrics-view', 'zen-lyrics-view'].forEach(id => {
-        const v = document.getElementById(id);
-        if (!v) return;
-        v.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
-        if (activeIdx >= 0) {
-          const el = v.querySelector(`.lyric-line[data-lrc-idx="${activeIdx}"]`);
-          if (el) {
-            el.classList.add('active');
-            if (id === 'lyrics-view' || zenModeEnabled) {
-              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            }
-          }
-        }
-      });
-    }
-
-    async function fetchLyricsForCurrent(force = false) {
-      const track = getCurrentTrack();
-      toggleLyricsEdit(false);
-      if (!track) { renderLyricsView(); return; }
-      if (track.lyrics && !force) { renderLyricsView(); return; }
-      if (track.source === 'demo' && !force) {
-        renderLyricsView();
-        return;
-      }
-
-      const token = ++lyricsRequestToken;
-      renderLyricsView(tr('lyricsLoading'));
-
-      const cleanTitle = track.title.replace(/\(.*?\)|\[.*?\]/g, '').trim();
-      const cleanArtist = (track.artist || '').replace(/YouTube|Local File|ملف محلي|Kyusic Studio/gi, '').trim();
-      const q = [cleanArtist, cleanTitle].filter(Boolean).join(' ');
-
-      try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const results = await res.json();
-        if (token !== lyricsRequestToken) return;
-        const best = Array.isArray(results) && results.find(r => r.syncedLyrics || r.plainLyrics);
-        if (best) {
-          track.lyrics = best.syncedLyrics || best.plainLyrics;
-          saveState();
-          renderLyricsView();
-        } else {
-          renderLyricsView(tr('lyricsNotFound'));
-        }
-      } catch (_) {
-        if (token !== lyricsRequestToken) return;
-        renderLyricsView(tr('lyricsNotFound'));
-      }
-    }
-
-    function toggleLyricsEdit(forceOpen) {
-      const editWrap = document.getElementById('lyrics-edit-wrap');
-      const view = document.getElementById('lyrics-view');
-      const ta = document.getElementById('lyrics-textarea');
-      if (!editWrap || !view) return;
-      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : editWrap.classList.contains('hidden');
-      editWrap.classList.toggle('hidden', !shouldOpen);
-      view.classList.toggle('hidden', shouldOpen);
-      if (shouldOpen && ta) {
-        const track = getCurrentTrack();
-        ta.value = track?.lyrics || '';
-        ta.focus();
-      }
-    }
-
-    function saveEditedLyrics() {
-      const track = getCurrentTrack();
-      const ta = document.getElementById('lyrics-textarea');
-      if (!track || !ta) return;
-      track.lyrics = ta.value.trim();
-      saveState();
-      toggleLyricsEdit(false);
-      renderLyricsView();
-      showToast(tr('lyricsSaved'));
-    }
 
     function switchAddTab(tab) {
       ['local', 'youtube', 'spotify', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
@@ -5659,10 +5450,6 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span>${tr('menuEditTrack')}</span>
         </button>
-        <button class="track-menu-item" onclick="closeTrackMenu(); openLyricsForTrack('${trackId}');">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-          <span>${tr('menuEditLyrics')}</span>
-        </button>
         <div class="track-menu-divider"></div>
         <button class="track-menu-item danger" onclick="closeTrackMenu(); deleteTrack('${trackId}');">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
@@ -5707,14 +5494,6 @@
       if (inp) inp.focus();
     }
 
-    function openLyricsForTrack(trackId) {
-      if (state.currentTrackId !== trackId) {
-        playTrack(trackId, false);
-      }
-      toggleNowPlayingPanel(true);
-      toggleLyricsEdit(true);
-    }
-
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('track-context-menu');
       if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target)) {
@@ -5736,7 +5515,6 @@
       }
       if (e.key === 'Escape') {
         closeTrackMenu();
-        if (zenModeEnabled) toggleZenMode(false);
         ['quick-search-modal', 'stats-modal', 'settings-modal', 'edit-track-modal', 'queue-modal', 'shortcuts-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
         return;
       }
@@ -5752,7 +5530,6 @@
       else if (k === 'r') cycleRepeat();
       else if (k === 'f') toggleCurrentFavorite();
       else if (k === 'l') toggleNowPlayingPanel();
-      else if (k === 'z') toggleZenMode();
       else if (k === 'q') openModal('queue-modal');
       else if (e.key === '?') openModal('shortcuts-modal');
       else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
@@ -6394,7 +6171,6 @@
     let abB = null;
     let audioFxMode = 'normal'; // 'normal' | 'slowed' | 'nightcore' | '8d'
     let currentSortBy = 'custom';
-    let zenModeEnabled = false;
 
     // 1) A-B Section Loop
     function clearAbLoop(silent = false) {
@@ -6568,34 +6344,6 @@
       }
     }
 
-    // 6) Zen / Fullscreen Lyrics Mode
-    function updateZenOverlay() {
-      const t = getCurrentTrack();
-      const artEl = document.getElementById('zen-artwork');
-      const titleEl = document.getElementById('zen-title');
-      const artistEl = document.getElementById('zen-artist');
-      if (!artEl || !titleEl || !artistEl) return;
-      if (!t) {
-        artEl.innerHTML = generateArtworkSVG(1);
-        titleEl.textContent = tr('selectTrack');
-        artistEl.textContent = tr('selectTrackSub');
-      } else {
-        artEl.innerHTML = renderTrackCoverHTML(t);
-        titleEl.textContent = t.title;
-        artistEl.textContent = t.artist;
-      }
-    }
-
-    function toggleZenMode(force) {
-      zenModeEnabled = typeof force === 'boolean' ? force : !zenModeEnabled;
-      const overlay = document.getElementById('zen-overlay');
-      if (overlay) overlay.classList.toggle('hidden', !zenModeEnabled);
-      if (zenModeEnabled) {
-        updateZenOverlay();
-        renderLyricsView();
-      }
-    }
-
     // 7) Keyboard Shortcuts Cheat Sheet
     function renderShortcutsModal() {
       const grid = document.getElementById('shortcuts-grid');
@@ -6610,8 +6358,7 @@
         ['S', isAr ? 'تفعيل العشوائي' : 'Toggle Shuffle'],
         ['R', isAr ? 'تبديل التكرار' : 'Cycle Repeat'],
         ['F', isAr ? 'إضافة / إزالة للمفضلة' : 'Favorite Current'],
-        ['L', isAr ? 'إظهار / إخفاء الكلمات' : 'Toggle Lyrics Panel'],
-        ['Z', isAr ? 'وضع الكلمات بملء الشاشة' : 'Zen Lyrics Mode'],
+        ['L', isAr ? 'إظهار / إخفاء لوحة التشغيل' : 'Toggle Now Playing Panel'],
         ['Q', isAr ? 'فتح قائمة الانتظار' : 'Open Up Next Queue'],
         ['Ctrl+K', isAr ? 'البحث السريع' : 'Quick Search'],
         ['Ctrl+Shift+A', isAr ? 'إضافة ألبوم كامل' : 'Add Full Album']
@@ -6786,20 +6533,6 @@
       }
     }
 
-    // Lyrics Font Size (A- / A+)
-    const LYRICS_SCALE_KEY = 'kyusic_lyrics_scale_v1';
-    let lyricsScale = 1;
-
-    function applyLyricsScale(val) {
-      lyricsScale = Math.max(0.8, Math.min(1.5, Math.round(val * 10) / 10));
-      document.documentElement.style.setProperty('--lyrics-scale', String(lyricsScale));
-      try { localStorage.setItem(LYRICS_SCALE_KEY, String(lyricsScale)); } catch (_) {}
-    }
-
-    function adjustLyricsScale(delta) {
-      applyLyricsScale(lyricsScale + delta);
-    }
-
     // Quick Search Command Palette (Ctrl+K)
     let qsItems = [];
     let qsActiveIdx = 0;
@@ -6853,7 +6586,6 @@
         { title: tr('themeModalTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('theme-modal') },
         { title: tr('eqModalTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('eq-modal') },
         { title: tr('setMiniTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => toggleMiniMode() },
-        { title: tr('zenBadge'), cat: isAr ? 'إجراء' : 'Action', run: () => toggleZenMode(true) },
         { title: tr('queueTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('queue-modal') },
         { title: tr('statsTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('stats-modal') },
         { title: tr('settingsTitle'), cat: isAr ? 'إجراء' : 'Action', run: () => openModal('settings-modal') }
@@ -6958,10 +6690,6 @@
     // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
     restoreLastSessionPosition();
-    try {
-      const savedScale = parseFloat(localStorage.getItem(LYRICS_SCALE_KEY) || '1');
-      if (isFinite(savedScale)) applyLyricsScale(savedScale);
-    } catch (_) {}
     applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
     setLanguage(state.lang);
