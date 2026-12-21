@@ -4131,19 +4131,149 @@
       }
     };
 
+    const scEngine = {
+      widget: null,
+      ready: false,
+      apiLoading: false,
+      currentTime: 0,
+      duration: 0,
+      pending: null,
+
+      ensureApi(cb) {
+        if (window.SC && window.SC.Widget) { cb(); return; }
+        this.pending = cb;
+        if (this.apiLoading) return;
+        this.apiLoading = true;
+        const tag = document.createElement('script');
+        tag.src = 'https://w.soundcloud.com/player/api.js';
+        tag.onload = () => {
+          this.apiLoading = false;
+          if (this.pending) { const fn = this.pending; this.pending = null; fn(); }
+        };
+        tag.onerror = () => { this.apiLoading = false; this.pending = null; };
+        document.head.appendChild(tag);
+      },
+
+      load(track, autoPlay = true) {
+        const scCard = document.getElementById('soundcloud-embed-card');
+        const scFrame = document.getElementById('soundcloud-iframe');
+        if (!scCard || !scFrame || !track.soundcloudUrl) return;
+        this.ready = false;
+        this.currentTime = 0;
+        this.duration = track.duration || 0;
+        const isSet = /\/sets\//i.test(track.soundcloudUrl);
+        scFrame.height = isSet ? '300' : '166';
+        scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(track.soundcloudUrl)}&color=%23ff5500&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+        scCard.classList.remove('hidden');
+        toggleNowPlayingPanel(true);
+
+        this.ensureApi(() => {
+          const cur = getCurrentTrack();
+          if (!cur || cur.id !== track.id) return;
+          try {
+            const w = window.SC.Widget(scFrame);
+            this.widget = w;
+            const E = window.SC.Widget.Events;
+            w.unbind(E.READY);
+            w.unbind(E.PLAY_PROGRESS);
+            w.unbind(E.PLAY);
+            w.unbind(E.PAUSE);
+            w.unbind(E.FINISH);
+
+            w.bind(E.READY, () => {
+              this.ready = true;
+              this.applyAudioSettings();
+              w.getDuration((ms) => {
+                if (ms > 0) {
+                  this.duration = ms / 1000;
+                  const c = getCurrentTrack();
+                  if (c && c.id === track.id) { c.duration = this.duration; renderTrackList(); updateProgressUI(); }
+                }
+              });
+              if (pendingResume && track.id === pendingResume.id && pendingResume.pos > 3) {
+                const p = pendingResume.pos;
+                pendingResume = null;
+                w.seekTo(p * 1000);
+                showToast(tr('toastResumed')(formatTime(p)));
+              }
+              if (autoPlay) w.play();
+            });
+            w.bind(E.PLAY_PROGRESS, (ev) => {
+              if (ev && typeof ev.currentPosition === 'number') {
+                this.currentTime = ev.currentPosition / 1000;
+                if (!isSeeking) updateProgressUI();
+              }
+            });
+            w.bind(E.PLAY, () => {
+              this.applyAudioSettings();
+              if (!state.isPlaying) {
+                state.isPlaying = true;
+                renderHeroAndBar();
+                renderTrackList();
+                ensureVisualizerLoop();
+                updateMediaSession();
+              }
+              w.getDuration((ms) => {
+                if (ms > 0) {
+                  this.duration = ms / 1000;
+                  const c = getCurrentTrack();
+                  if (c && c.source === 'soundcloud' && c.duration !== this.duration) {
+                    c.duration = this.duration;
+                    updateProgressUI();
+                  }
+                }
+              });
+            });
+            w.bind(E.PAUSE, () => {
+              if (state.isPlaying && getCurrentTrack()?.source === 'soundcloud') {
+                state.isPlaying = false;
+                renderHeroAndBar();
+                renderTrackList();
+                ensureVisualizerLoop();
+                updateMediaSession();
+              }
+            });
+            w.bind(E.FINISH, () => {
+              if (getCurrentTrack()?.source === 'soundcloud') onTrackEnded();
+            });
+          } catch (_) {}
+        });
+      },
+
+      play() { if (this.widget && this.ready) try { this.widget.play(); this.applyAudioSettings(); } catch (_) {} },
+      pause() { if (this.widget && this.ready) try { this.widget.pause(); } catch (_) {} },
+      seek(sec) {
+        this.currentTime = sec;
+        if (this.widget && this.ready) try { this.widget.seekTo(Math.max(0, sec) * 1000); } catch (_) {}
+      },
+      applyAudioSettings() {
+        if (this.widget && this.ready) {
+          try { this.widget.setVolume(state.muted ? 0 : Math.round((state.volume || 0) * 100)); } catch (_) {}
+        }
+      },
+      stop() {
+        this.ready = false;
+        this.currentTime = 0;
+        this.duration = 0;
+        this.pending = null;
+        if (this.widget) { try { this.widget.pause(); } catch (_) {} this.widget = null; }
+        const scCard = document.getElementById('soundcloud-embed-card');
+        const scFrame = document.getElementById('soundcloud-iframe');
+        if (scCard) scCard.classList.add('hidden');
+        if (scFrame) scFrame.src = '';
+      }
+    };
+
     function stopAllEngines() {
       synthPlayer.stop();
       localAudio.pause();
       streamAudio.pause();
       ytEngine.stop();
+      scEngine.stop();
       const spCard = document.getElementById('spotify-embed-card');
       const spFrame = document.getElementById('spotify-iframe');
       if (spCard) spCard.classList.add('hidden');
       if (spFrame) spFrame.src = '';
-      const scCard = document.getElementById('soundcloud-embed-card');
-      const scFrame = document.getElementById('soundcloud-iframe');
-      if (scCard) scCard.classList.add('hidden');
-      if (scFrame) scFrame.src = '';
     }
 
     async function playTrack(trackId, autoPlay = true) {
@@ -4176,15 +4306,7 @@
         }
       } else if (track.source === 'soundcloud') {
         document.getElementById('viz-mode-label').textContent = 'SoundCloud';
-        const scCard = document.getElementById('soundcloud-embed-card');
-        const scFrame = document.getElementById('soundcloud-iframe');
-        if (scCard && scFrame && track.soundcloudUrl) {
-          const isSet = /\/sets\//i.test(track.soundcloudUrl);
-          scFrame.height = isSet ? '300' : '166';
-          scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(track.soundcloudUrl)}&color=%23ff5500&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
-          scCard.classList.remove('hidden');
-          toggleNowPlayingPanel(true);
-        }
+        scEngine.load(track, autoPlay);
       }
 
       if (track.source === 'demo') {
@@ -4259,6 +4381,22 @@
         } else {
           state.isPlaying = true;
           ytEngine.play();
+        }
+        renderAll();
+        updateMediaSession();
+        return;
+      }
+      if (track.source === 'soundcloud') {
+        if (!scEngine.ready) {
+          playTrack(track.id, true);
+          return;
+        }
+        if (state.isPlaying) {
+          state.isPlaying = false;
+          scEngine.pause();
+        } else {
+          state.isPlaying = true;
+          scEngine.play();
         }
         renderAll();
         updateMediaSession();
@@ -4385,6 +4523,7 @@
       if (t.source === 'local') return localAudio.currentTime || 0;
       if (t.source === 'url') return streamAudio.currentTime || 0;
       if (t.source === 'youtube') return ytEngine.getCurrentTime();
+      if (t.source === 'soundcloud') return scEngine.currentTime || 0;
       return 0;
     }
 
@@ -4398,6 +4537,9 @@
         const d = ytEngine.getDuration();
         return d > 0 ? d : (t.duration || 0);
       }
+      if (t.source === 'soundcloud') {
+        return scEngine.duration > 0 ? scEngine.duration : (t.duration || 0);
+      }
       return 0;
     }
 
@@ -4408,6 +4550,7 @@
       else if (t.source === 'local' && isFinite(localAudio.duration)) localAudio.currentTime = sec;
       else if (t.source === 'url' && isFinite(streamAudio.duration)) streamAudio.currentTime = sec;
       else if (t.source === 'youtube') ytEngine.seek(sec);
+      else if (t.source === 'soundcloud') scEngine.seek(sec);
       updateProgressUI();
     }
 
@@ -4438,6 +4581,7 @@
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
       ytEngine.applyAudioSettings();
+      scEngine.applyAudioSettings();
       syncVolumeSliderFill();
       saveState();
       updateVolumeIcon();
@@ -4460,6 +4604,7 @@
       if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.02);
       streamAudio.volume = state.muted ? 0 : state.volume;
       ytEngine.applyAudioSettings();
+      scEngine.applyAudioSettings();
       syncVolumeSliderFill();
       updateVolumeIcon();
     }
