@@ -137,10 +137,20 @@ function startLocalServer() {
 
       // External-browser Spotify OAuth bridge (allows Gmail/Google sign-in in real browser)
       if (urlPath === '/__spotify-auth-start' && req.method === 'POST') {
-        awaitingSpotifyExternal = true;
-        pendingSpotifyAuth = null;
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify({ ok: true }));
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          awaitingSpotifyExternal = true;
+          pendingSpotifyAuth = null;
+          try {
+            const data = JSON.parse(body || '{}');
+            if (typeof data.url === 'string' && data.url.startsWith('https://accounts.spotify.com/')) {
+              shell.openExternal(data.url).catch(() => {});
+            }
+          } catch (_) {}
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ ok: true }));
+        });
         return;
       }
 

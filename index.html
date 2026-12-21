@@ -5903,51 +5903,66 @@
       e.preventDefault();
       const clientId = document.getElementById('sp-client-id').value.trim();
       if (!clientId) return;
-      const verifier = randomString(64);
-      const challenge = await sha256Base64Url(verifier);
-      const redirectUri = getSpotifyRedirectUri();
+      try {
+        const verifier = randomString(64);
+        const challenge = await sha256Base64Url(verifier);
+        const redirectUri = getSpotifyRedirectUri();
 
-      saveSpotifyAuth({ clientId, verifier, redirectUri });
-      const params = new URLSearchParams({
-        response_type: 'code',
-        client_id: clientId,
-        scope: 'user-read-private user-library-read playlist-read-private playlist-read-collaborative',
-        code_challenge_method: 'S256',
-        code_challenge: challenge,
-        redirect_uri: redirectUri
-      });
-      const authUrl = `https://accounts.spotify.com/authorize?${params.toString()}`;
+        saveSpotifyAuth({ clientId, verifier, redirectUri });
+        const params = new URLSearchParams({
+          response_type: 'code',
+          client_id: clientId,
+          scope: 'user-read-private user-library-read playlist-read-private playlist-read-collaborative',
+          code_challenge_method: 'S256',
+          code_challenge: challenge,
+          redirect_uri: redirectUri
+        });
+        const authUrl = `https://accounts.spotify.com/authorize?${params.toString()}`;
 
-      if (desktopSpotifyExternal) {
-        try { await fetch('/__spotify-auth-start', { method: 'POST' }); } catch (_) {}
-        window.open(authUrl, '_blank');
-        showToast(state.lang === 'ar'
-          ? 'تم فتح المتصفح لتسجيل دخول Spotify (يدعم Gmail) — ارجع للتطبيق بعد الموافقة'
-          : 'Browser opened for Spotify sign-in (Gmail supported) — return to Kyusic after approving');
-        if (spPollTimer) clearInterval(spPollTimer);
-        const startedAt = Date.now();
-        spPollTimer = setInterval(async () => {
-          if (Date.now() - startedAt > 180000) {
-            clearInterval(spPollTimer);
-            spPollTimer = null;
-            return;
-          }
-          try {
-            const r = await fetch('/__spotify-auth-poll', { cache: 'no-store' });
-            if (!r.ok) return;
-            const j = await r.json();
-            if (j && j.result) {
+        if (desktopSpotifyExternal) {
+          await fetch('/__spotify-auth-start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: authUrl })
+          });
+          closeModal('spotify-modal');
+          showToast(state.lang === 'ar'
+            ? 'تم فتح المتصفح لتسجيل دخول Spotify (يدعم Gmail) — ارجع للتطبيق بعد الموافقة'
+            : 'Browser opened for Spotify sign-in (Gmail supported) — return to Kyusic after approving');
+          if (spPollTimer) clearInterval(spPollTimer);
+          const startedAt = Date.now();
+          spPollTimer = setInterval(async () => {
+            if (Date.now() - startedAt > 180000) {
               clearInterval(spPollTimer);
               spPollTimer = null;
-              if (j.result.code) await exchangeSpotifyCode(j.result.code);
-              else showToast(tr('toastSpAuthErr'));
+              return;
             }
-          } catch (_) {}
-        }, 1200);
-        return;
-      }
+            try {
+              const r = await fetch('/__spotify-auth-poll', { cache: 'no-store' });
+              if (!r.ok) return;
+              const j = await r.json();
+              if (j && j.result) {
+                clearInterval(spPollTimer);
+                spPollTimer = null;
+                if (j.result.code) await exchangeSpotifyCode(j.result.code);
+                else showToast(tr('toastSpAuthErr'));
+              }
+            } catch (_) {}
+          }, 1200);
+          return;
+        }
 
-      window.location.href = authUrl;
+        if (location.hostname === '127.0.0.1') {
+          showToast(state.lang === 'ar'
+            ? 'حدّث ملف Kyusic.exe من رابط التحميل لفتح تسجيل دخول Spotify في المتصفح (يدعم Gmail)'
+            : 'Download the latest Kyusic.exe to sign in with Spotify via your system browser');
+          return;
+        }
+
+        window.location.href = authUrl;
+      } catch (_) {
+        showToast(tr('toastSpAuthErr'));
+      }
     }
 
     async function handleSpotifyCallback() {
