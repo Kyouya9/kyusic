@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -398,7 +398,16 @@ async function createWindow() {
   });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  // Allow capturing system audio (loopback) so it can be sent to a virtual mic cable
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+    const { desktopCapturer } = require('electron');
+    desktopCapturer.getSources({ types: ['screen'] }).then((sources) => {
+      callback({ video: sources[0], audio: 'loopback' });
+    }).catch(() => callback({}));
+  });
+  createWindow();
+});
 
 app.on('window-all-closed', () => {
   if (server) {
