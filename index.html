@@ -4165,9 +4165,12 @@
             masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
             masterGain.gain.linearRampToValueAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime + 0.25);
           }
-          localAudio.play().catch(() => {
+          localAudio.play().catch((err) => {
             state.isPlaying = false;
-            showToast(tr('toastPressPlay'));
+            const isUnsupported = err && (err.name === 'NotSupportedError' || String(err).includes('no supported source'));
+            showToast(isUnsupported
+              ? (state.lang === 'ar' ? 'صيغة الملف غير مدعومة في التطبيق — استخدم MP3 أو WAV أو FLAC أو OGG' : 'Unsupported audio format — use MP3, WAV, FLAC, or OGG')
+              : tr('toastPressPlay'));
             renderAll();
           });
         }
@@ -4444,9 +4447,18 @@
       return new Promise((resolve) => {
         const tmpUrl = URL.createObjectURL(file);
         const a = new Audio();
+        let done = false;
+        const finish = (d) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          URL.revokeObjectURL(tmpUrl);
+          resolve(d);
+        };
+        const timer = setTimeout(() => finish(0), 2500);
         a.preload = 'metadata';
-        a.onloadedmetadata = () => { const d = isFinite(a.duration) ? a.duration : 0; URL.revokeObjectURL(tmpUrl); resolve(d); };
-        a.onerror = () => { URL.revokeObjectURL(tmpUrl); resolve(0); };
+        a.onloadedmetadata = () => finish(isFinite(a.duration) ? a.duration : 0);
+        a.onerror = () => finish(0);
         a.src = tmpUrl;
       });
     }
