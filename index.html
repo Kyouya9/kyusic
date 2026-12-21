@@ -4156,40 +4156,57 @@
 
       load(track, autoPlay = true) {
         const scCard = document.getElementById('soundcloud-embed-card');
-        const scFrame = document.getElementById('soundcloud-iframe');
-        if (!scCard || !scFrame || !track.soundcloudUrl) return;
+        if (!scCard || !track.soundcloudUrl) return;
         this.ready = false;
+        this.widget = null;
         this.currentTime = 0;
         this.duration = track.duration || 0;
-        const isSet = /\/sets\//i.test(track.soundcloudUrl);
-        scFrame.height = isSet ? '300' : '166';
-        scFrame.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(track.soundcloudUrl)}&color=%23ff5500&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
         scCard.classList.remove('hidden');
         toggleNowPlayingPanel(true);
 
+        const isSet = /\/sets\//i.test(track.soundcloudUrl);
+        const embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(track.soundcloudUrl)}&color=%23ff5500&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+
+        // Always ensure api.js is loaded FIRST, then mount a fresh iframe so READY never races
         this.ensureApi(() => {
           const cur = getCurrentTrack();
           if (!cur || cur.id !== track.id) return;
           try {
-            const w = window.SC.Widget(scFrame);
+            scCard.innerHTML = '';
+            const freshFrame = document.createElement('iframe');
+            freshFrame.id = 'soundcloud-iframe';
+            freshFrame.style.cssText = 'border-radius:12px;display:block;border:0;';
+            freshFrame.width = '100%';
+            freshFrame.height = isSet ? '300' : '166';
+            freshFrame.scrolling = 'no';
+            freshFrame.allow = 'autoplay';
+            freshFrame.src = embedUrl;
+            scCard.appendChild(freshFrame);
+
+            const w = window.SC.Widget(freshFrame);
             this.widget = w;
             const E = window.SC.Widget.Events;
-            w.unbind(E.READY);
-            w.unbind(E.PLAY_PROGRESS);
-            w.unbind(E.PLAY);
-            w.unbind(E.PAUSE);
-            w.unbind(E.FINISH);
+
+            const syncDur = () => {
+              try {
+                w.getDuration((ms) => {
+                  if (ms > 0) {
+                    this.duration = ms / 1000;
+                    const c = getCurrentTrack();
+                    if (c && c.id === track.id && c.duration !== this.duration) {
+                      c.duration = this.duration;
+                      renderTrackList();
+                      updateProgressUI();
+                    }
+                  }
+                });
+              } catch (_) {}
+            };
 
             w.bind(E.READY, () => {
               this.ready = true;
               this.applyAudioSettings();
-              w.getDuration((ms) => {
-                if (ms > 0) {
-                  this.duration = ms / 1000;
-                  const c = getCurrentTrack();
-                  if (c && c.id === track.id) { c.duration = this.duration; renderTrackList(); updateProgressUI(); }
-                }
-              });
+              syncDur();
               if (pendingResume && track.id === pendingResume.id && pendingResume.pos > 3) {
                 const p = pendingResume.pos;
                 pendingResume = null;
@@ -4199,13 +4216,17 @@
               if (autoPlay) w.play();
             });
             w.bind(E.PLAY_PROGRESS, (ev) => {
+              this.ready = true;
               if (ev && typeof ev.currentPosition === 'number') {
                 this.currentTime = ev.currentPosition / 1000;
+                if (this.duration <= 0) syncDur();
                 if (!isSeeking) updateProgressUI();
               }
             });
             w.bind(E.PLAY, () => {
+              this.ready = true;
               this.applyAudioSettings();
+              syncDur();
               if (!state.isPlaying) {
                 state.isPlaying = true;
                 renderHeroAndBar();
@@ -4213,16 +4234,6 @@
                 ensureVisualizerLoop();
                 updateMediaSession();
               }
-              w.getDuration((ms) => {
-                if (ms > 0) {
-                  this.duration = ms / 1000;
-                  const c = getCurrentTrack();
-                  if (c && c.source === 'soundcloud' && c.duration !== this.duration) {
-                    c.duration = this.duration;
-                    updateProgressUI();
-                  }
-                }
-              });
             });
             w.bind(E.PAUSE, () => {
               if (state.isPlaying && getCurrentTrack()?.source === 'soundcloud') {
@@ -4240,14 +4251,36 @@
         });
       },
 
-      play() { if (this.widget && this.ready) try { this.widget.play(); this.applyAudioSettings(); } catch (_) {} },
-      pause() { if (this.widget && this.ready) try { this.widget.pause(); } catch (_) {} },
+      syncTick() {
+        if (!this.widget) return;
+        try {
+          this.widget.getPosition((ms) => {
+            if (typeof ms === 'number' && isFinite(ms) && ms >= 0) {
+              this.currentTime = ms / 1000;
+              if (!isSeeking) updateProgressUI();
+            }
+          });
+          if (this.duration <= 0) {
+            this.widget.getDuration((ms) => {
+              if (typeof ms === 'number' && ms > 0) {
+                this.duration = ms / 1000;
+                const c = getCurrentTrack();
+                if (c && c.source === 'soundcloud') c.duration = this.duration;
+                if (!isSeeking) updateProgressUI();
+              }
+            });
+          }
+        } catch (_) {}
+      },
+
+      play() { if (this.widget) try { this.widget.play(); this.applyAudioSettings(); } catch (_) {} },
+      pause() { if (this.widget) try { this.widget.pause(); } catch (_) {} },
       seek(sec) {
-        this.currentTime = sec;
-        if (this.widget && this.ready) try { this.widget.seekTo(Math.max(0, sec) * 1000); } catch (_) {}
+        this.currentTime = Math.max(0, sec);
+        if (this.widget) try { this.widget.seekTo(this.currentTime * 1000); } catch (_) {}
       },
       applyAudioSettings() {
-        if (this.widget && this.ready) {
+        if (this.widget) {
           try { this.widget.setVolume(state.muted ? 0 : Math.round((state.volume || 0) * 100)); } catch (_) {}
         }
       },
@@ -4258,9 +4291,10 @@
         this.pending = null;
         if (this.widget) { try { this.widget.pause(); } catch (_) {} this.widget = null; }
         const scCard = document.getElementById('soundcloud-embed-card');
-        const scFrame = document.getElementById('soundcloud-iframe');
-        if (scCard) scCard.classList.add('hidden');
-        if (scFrame) scFrame.src = '';
+        if (scCard) {
+          scCard.classList.add('hidden');
+          scCard.innerHTML = '';
+        }
       }
     };
 
@@ -7293,7 +7327,10 @@
     setInterval(() => {
       if (state.isPlaying) {
         tickListeningTime();
-        if (!document.hidden) updateProgressUI();
+        if (!document.hidden) {
+          if (getCurrentTrack()?.source === 'soundcloud') scEngine.syncTick();
+          updateProgressUI();
+        }
       } else {
         lastListenTickTs = 0;
       }
