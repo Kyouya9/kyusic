@@ -2162,12 +2162,12 @@
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="yt-title-input" data-i18n="songTitleLabel">Song Title</label>
-              <input id="yt-title-input" type="text" required placeholder="e.g. Blinding Lights" class="text-input" />
+              <label for="yt-title-input" data-i18n="scTitleOptLabel">Song Title (auto-fetched if blank)</label>
+              <input id="yt-title-input" type="text" placeholder="Leave blank to auto-fill" class="text-input" />
             </div>
             <div class="form-field">
               <label for="yt-artist-input" data-i18n="artistLabel">Artist (optional)</label>
-              <input id="yt-artist-input" type="text" placeholder="e.g. The Weeknd" class="text-input" />
+              <input id="yt-artist-input" type="text" placeholder="Auto-filled from YouTube" class="text-input" />
             </div>
           </div>
           <button type="submit" class="btn-primary btn-full" data-i18n="ytSubmit">Add YouTube Song</button>
@@ -4568,7 +4568,7 @@
       return fb ? fb[1] : null;
     }
 
-    function submitYoutubeTrack(e) {
+    async function submitYoutubeTrack(e) {
       e.preventDefault();
       const ytId = extractYoutubeId(document.getElementById('yt-url-input').value);
       if (!ytId) { showToast(tr('toastInvalidYt')); return; }
@@ -4579,10 +4579,24 @@
         playTrack(existing.id, true);
         return;
       }
+      let title = (document.getElementById('yt-title-input').value || '').trim();
+      let artist = (document.getElementById('yt-artist-input').value || '').trim();
+
+      if (!title || !artist) {
+        try {
+          const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + ytId)}&format=json`);
+          if (res.ok) {
+            const info = await res.json();
+            if (!title && info.title) title = info.title.trim();
+            if (!artist && info.author_name) artist = info.author_name.replace(/\s*-\s*Topic$/i, '').trim();
+          }
+        } catch (_) {}
+      }
+
       const track = {
         id: 'yt-' + Date.now(),
-        title: document.getElementById('yt-title-input').value.trim(),
-        artist: document.getElementById('yt-artist-input').value.trim() || 'YouTube',
+        title: title || 'YouTube Song',
+        artist: artist || 'YouTube',
         source: 'youtube',
         youtubeId: ytId,
         duration: 0,
