@@ -37,6 +37,8 @@ if (!desktopConfig.hardwareAcceleration) {
 
 let mainWindow = null;
 let server = null;
+let awaitingSpotifyExternal = false;
+let pendingSpotifyAuth = null;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -96,13 +98,18 @@ async function syncRemoteUI() {
 function startLocalServer() {
   return new Promise((resolve, reject) => {
     server = http.createServer((req, res) => {
-      const urlPath = (req.url || '/').split('?')[0];
+      const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const urlPath = parsedUrl.pathname;
 
-      // Desktop configuration endpoint (Hardware Acceleration toggle)
+      // Desktop configuration endpoint (Hardware Acceleration + External Spotify OAuth)
       if (urlPath === '/__desktop-config') {
         if (req.method === 'GET') {
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-          res.end(JSON.stringify({ desktop: true, hardwareAcceleration: desktopConfig.hardwareAcceleration }));
+          res.end(JSON.stringify({
+            desktop: true,
+            hardwareAcceleration: desktopConfig.hardwareAcceleration,
+            spotifyExternalAuth: true
+          }));
           return;
         }
         if (req.method === 'POST') {
@@ -128,7 +135,46 @@ function startLocalServer() {
         }
       }
 
+      // External-browser Spotify OAuth bridge (allows Gmail/Google sign-in in real browser)
+      if (urlPath === '/__spotify-auth-start' && req.method === 'POST') {
+        awaitingSpotifyExternal = true;
+        pendingSpotifyAuth = null;
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true }));
+        return;
+      }
+
+      if (urlPath === '/__spotify-auth-poll' && req.method === 'GET') {
+        const result = pendingSpotifyAuth;
+        if (result) {
+          pendingSpotifyAuth = null;
+          awaitingSpotifyExternal = false;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ result }));
+        return;
+      }
+
       if (urlPath === '/' || urlPath === '/index.html') {
+        const spCode = parsedUrl.searchParams.get('code');
+        const spError = parsedUrl.searchParams.get('error');
+        if (awaitingSpotifyExternal && (spCode || spError)) {
+          pendingSpotifyAuth = { code: spCode || null, error: spError || null, ts: Date.now() };
+          if (mainWindow) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.focus();
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Kyusic</title>
+            <style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0c0e12;color:#f3f5f8;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
+            .box{padding:28px 34px;border-radius:18px;background:#161a22;border:1px solid #28303e;max-width:380px;}
+            h2{margin:0 0 8px;color:#1db954;}p{margin:0;color:#9aa3b2;font-size:14px;}</style></head>
+            <body><div class="box"><h2>${spCode ? '✓ Connected to Kyusic' : 'Spotify Sign-in Cancelled'}</h2>
+            <p>${spCode ? 'You can close this tab and return to Kyusic.<br>تم الربط بنجاح — يمكنك إغلاق هذه الصفحة.' : 'Return to Kyusic to try again.'}</p></div>
+            <script>setTimeout(() => { try { window.close(); } catch (_) {} }, 1400);</script></body></html>`);
+          return;
+        }
+
         const cachePath = getCachePath();
         const target = fs.existsSync(cachePath) ? cachePath : path.join(__dirname, 'index.html');
         res.writeHead(200, {
