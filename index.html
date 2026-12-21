@@ -1397,6 +1397,184 @@
       color: var(--ng-primary);
       font-weight: 600;
     }
+
+    /* =====================================================================
+       ZEN / FULLSCREEN LYRICS MODE, QUEUE DRAWER, SHORTCUTS, SORT SELECT
+       ===================================================================== */
+    .sort-select {
+      background: var(--ng-card);
+      color: var(--ng-fg);
+      border: 1px solid var(--ng-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .sort-select:hover { border-color: var(--ng-primary); }
+
+    .ab-btn.is-active,
+    .fx-btn.is-active {
+      background: color-mix(in srgb, var(--ng-primary) 18%, transparent);
+      border-color: var(--ng-primary);
+      color: var(--ng-primary);
+    }
+
+    .queue-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--ng-primary);
+      color: #07130b;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--ng-bg) 55%, var(--ng-card));
+      border: 1px solid var(--ng-border);
+      cursor: pointer;
+    }
+    .queue-item:hover {
+      border-color: color-mix(in srgb, var(--ng-primary) 45%, var(--ng-border));
+    }
+    .queue-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .shortcuts-grid { grid-template-columns: 1fr; }
+    }
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--ng-bg) 55%, var(--ng-card));
+      border: 1px solid var(--ng-border);
+      font-size: 12.5px;
+    }
+    .kbd-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--ng-card);
+      border: 1px solid var(--ng-border);
+      color: var(--ng-primary);
+      white-space: nowrap;
+    }
+
+    /* Zen Fullscreen Lyrics Overlay */
+    #zen-overlay {
+      position: fixed;
+      inset: 0 0 var(--player-h, 88px) 0;
+      z-index: 65;
+      background:
+        radial-gradient(620px 420px at 20% 20%, color-mix(in srgb, var(--ng-primary) 16%, transparent), transparent 70%),
+        var(--ng-bg);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 28px;
+      overflow: hidden;
+    }
+    #zen-overlay.hidden { display: none; }
+    .zen-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+    .zen-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 780px) {
+      .zen-grid { grid-template-columns: 1fr; gap: 18px; }
+      .zen-art { max-width: 180px !important; }
+    }
+    .zen-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .zen-art {
+      width: 100%;
+      max-width: 290px;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--ng-primary) 28%, var(--ng-border));
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+    .zen-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; }
+    .zen-artist { margin: 0; font-size: 14px; color: var(--ng-muted); }
+    .zen-lyrics {
+      height: 100%;
+      max-height: 68vh;
+      overflow-y: auto;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      white-space: pre-wrap;
+      line-height: 1.8;
+      font-size: 19px;
+      color: var(--ng-muted);
+    }
+    .zen-lyrics .lyric-line {
+      font-size: 20px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .zen-lyrics .lyric-line.active {
+      color: var(--ng-fg);
+      font-weight: 800;
+      font-size: 24px;
+      background: color-mix(in srgb, var(--ng-primary) 14%, transparent);
+    }
   </style>
 </head>
 <body>
@@ -1570,6 +1748,13 @@
             <span id="view-subtitle" class="section-sub tabular-nums"></span>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sort-select" class="sort-select" onchange="setSortBy(this.value)" aria-label="Sort tracks">
+              <option value="custom" data-i18n="sortCustom">Sort: Default</option>
+              <option value="title" data-i18n="sortTitle">Title (A–Z)</option>
+              <option value="artist" data-i18n="sortArtist">Artist (A–Z)</option>
+              <option value="duration" data-i18n="sortDuration">Duration</option>
+              <option value="plays" data-i18n="sortPlays">Most Played</option>
+            </select>
             <button id="fav-playlist-btn" onclick="toggleCurrentPlaylistFavorite()" class="btn-outline hidden" data-i18n="btnFavAlbum">★ Favorite Album</button>
             <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
             <button onclick="openModal('album-modal')" class="btn-outline" data-i18n="addAlbumShort">+ Album</button>
@@ -1660,6 +1845,9 @@
           <div class="lyrics-head">
             <h4 class="lyrics-title" data-i18n="lyricsTitle">Lyrics</h4>
             <div style="display:flex;align-items:center;gap:4px;">
+              <button onclick="toggleZenMode(true)" class="icon-btn" style="width:28px;height:28px;" title="Zen Fullscreen Lyrics (Z)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
               <button onclick="fetchLyricsForCurrent(true)" class="icon-btn" style="width:28px;height:28px;" title="Auto-fetch lyrics">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
               </button>
@@ -1681,6 +1869,27 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- Zen / Fullscreen Lyrics Overlay -->
+  <div id="zen-overlay" class="hidden" role="dialog" aria-label="Zen Lyrics Mode">
+    <div class="zen-topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge" data-i18n="zenBadge">Zen Lyrics</span>
+      </div>
+      <button onclick="toggleZenMode(false)" class="btn-outline" style="padding:6px 12px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span data-i18n="btnExitZen">Exit Zen (Esc)</span>
+      </button>
+    </div>
+    <div class="zen-grid">
+      <div class="zen-left">
+        <div id="zen-artwork" class="zen-art"></div>
+        <h2 id="zen-title" class="zen-title">—</h2>
+        <p id="zen-artist" class="zen-artist">—</p>
+      </div>
+      <div id="zen-lyrics-view" class="zen-lyrics"></div>
+    </div>
   </div>
 
   <!-- Bottom Sticky Player Bar -->
@@ -1721,6 +1930,11 @@
         </div>
 
         <div class="vol-controls">
+          <button id="ab-loop-btn" onclick="cycleAbLoop()" class="btn-outline ab-btn mono tabular-nums hide-sm" style="padding:4px 8px;" title="A-B Section Loop">A-B</button>
+          <button id="queue-open-btn" onclick="openModal('queue-modal')" class="btn-outline" style="padding:4px 8px;gap:5px;" title="Up Next Queue (Q)" aria-label="Up Next Queue">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><polygon points="15 11 21 15 15 19 15 11" fill="currentColor" stroke="none"/></svg>
+            <span id="queue-count-badge" class="queue-badge hidden">0</span>
+          </button>
           <button id="speed-btn" onclick="cycleSpeed()" class="btn-outline mono tabular-nums" style="padding:4px 8px;" title="Playback Speed">1x</button>
           <button id="mute-btn" onclick="toggleMute()" class="icon-btn" title="Mute" aria-label="Mute">
             <svg id="vol-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -1896,6 +2110,15 @@
           <button onclick="applyEqPreset('electronic')" class="btn-outline" data-i18n="eqElec">Electronic</button>
         </div>
         <div id="eq-sliders" class="eq-grid" dir="ltr"></div>
+        <div style="border-top:1px solid var(--ng-border);padding-top:12px;">
+          <p class="nav-heading" style="margin:0 0 8px;" data-i18n="fxSectionTitle">Audio Modes (FX)</p>
+          <div class="preset-row">
+            <button data-fx="normal" onclick="setAudioFx('normal')" class="btn-outline fx-btn is-active" data-i18n="fxNormal">Normal</button>
+            <button data-fx="slowed" onclick="setAudioFx('slowed')" class="btn-outline fx-btn" data-i18n="fxSlowed">Slowed</button>
+            <button data-fx="nightcore" onclick="setAudioFx('nightcore')" class="btn-outline fx-btn" data-i18n="fxNightcore">Nightcore</button>
+            <button data-fx="8d" onclick="setAudioFx('8d')" class="btn-outline fx-btn" data-i18n="fx8d">8D Audio</button>
+          </div>
+        </div>
         <p class="hint-text" data-i18n="eqHint">Applies in real time to local audio files and built-in tracks.</p>
       </div>
     </div>
@@ -2223,6 +2446,21 @@
                 <span id="set-viz-pill" class="settings-pill mono is-on">ON</span>
               </span>
             </button>
+
+            <button id="set-fade-btn" onclick="toggleSmoothFade()" class="settings-row is-active">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18c4 0 6-12 10-12s6 12 10 12"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setFadeTitle">Smooth Audio Fade</span>
+                  <span class="settings-row-sub" data-i18n="setFadeSub">Gentle volume fade-in / fade-out on pause &amp; play</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-fade-pill" class="settings-pill mono is-on">ON</span>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -2281,6 +2519,21 @@
               </span>
             </button>
 
+            <button onclick="closeModal('settings-modal'); openModal('shortcuts-modal');" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="shortcutsTitle">Keyboard Shortcuts</span>
+                  <span class="settings-row-sub" data-i18n="setSubShortcuts">Quick keys for playback, Zen mode &amp; queue (Press ?)</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="kbd-key">?</span>
+              </span>
+            </button>
+
             <!-- GPU Hardware Acceleration (Kyusic.exe desktop only) -->
             <button id="gpu-toggle-btn" onclick="toggleHardwareAcceleration()" class="settings-row hidden" title="Toggle GPU Hardware Acceleration (restarts app)">
               <span class="settings-row-left">
@@ -2334,6 +2587,46 @@
             <button type="submit" class="btn-primary" data-i18n="btnSave">Save</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: Up Next Queue -->
+  <div id="queue-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'queue-modal')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 data-i18n="queueTitle">Up Next Queue</h3>
+        <button class="icon-btn" onclick="closeModal('queue-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="gap:14px;">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <p class="nav-heading" style="margin:0;" data-i18n="queuePinnedHead">Queued Next (Play Next)</p>
+            <button id="clear-queue-btn" onclick="clearUpNextQueue()" class="nav-link-action hidden" style="color:var(--ng-danger);" data-i18n="queueClear">Clear</button>
+          </div>
+          <div id="queue-pinned-list" class="queue-list"></div>
+        </div>
+        <div>
+          <p class="nav-heading" style="margin:0 0 8px;" data-i18n="queueUpcomingHead">Next From Current List</p>
+          <div id="queue-upcoming-list" class="queue-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 11: Keyboard Shortcuts -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'shortcuts-modal')">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 data-i18n="shortcutsTitle">Keyboard Shortcuts</h3>
+        <button class="icon-btn" onclick="closeModal('shortcuts-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="shortcuts-grid" class="shortcuts-grid"></div>
       </div>
     </div>
   </div>
@@ -2560,7 +2853,35 @@
         toastBackupImported: (n) => `Backup restored (${n} tracks)!`,
         toastBackupInvalid: 'Invalid Kyusic backup file',
         toastReordered: 'Track order saved',
-        playsCount: (n) => `${n}x`
+        playsCount: (n) => `${n}x`,
+        sortCustom: 'Sort: Default',
+        sortTitle: 'Title (A–Z)',
+        sortArtist: 'Artist (A–Z)',
+        sortDuration: 'Duration',
+        sortPlays: 'Most Played',
+        zenBadge: 'Zen Lyrics',
+        btnExitZen: 'Exit Zen (Esc)',
+        fxSectionTitle: 'Audio Modes (FX)',
+        fxNormal: 'Normal',
+        fxSlowed: 'Slowed',
+        fxNightcore: 'Nightcore',
+        fx8d: '8D Audio',
+        setFadeTitle: 'Smooth Audio Fade',
+        setFadeSub: 'Gentle volume fade-in / fade-out on pause & play',
+        shortcutsTitle: 'Keyboard Shortcuts',
+        setSubShortcuts: 'Quick keys for playback, Zen mode & queue (Press ?)',
+        queueTitle: 'Up Next Queue',
+        queuePinnedHead: 'Queued Next (Play Next)',
+        queueUpcomingHead: 'Next From Current List',
+        queueClear: 'Clear',
+        queueEmptyPinned: 'Nothing queued — right-click any song and choose Play Next.',
+        queueEmptyUpcoming: 'No upcoming songs in this list.',
+        toastAbSetA: (t) => `Loop start A set at ${t}`,
+        toastAbSetB: (a, b) => `Looping ${a} → ${b}`,
+        toastAbClear: 'A-B Loop cleared',
+        toastFxApplied: (m) => `Audio mode: ${m}`,
+        toastFadeOn: 'Smooth Fade ON',
+        toastFadeOff: 'Smooth Fade OFF'
       },
       ar: {
         dir: 'rtl',
@@ -2779,7 +3100,35 @@
         toastBackupImported: (n) => `تمت استعادة النسخة الاحتياطية (${n} أغنية)!`,
         toastBackupInvalid: 'ملف النسخة الاحتياطية غير صالح',
         toastReordered: 'تم حفظ ترتيب الأغاني',
-        playsCount: (n) => `${n} مرة`
+        playsCount: (n) => `${n} مرة`,
+        sortCustom: 'الترتيب: الافتراضي',
+        sortTitle: 'الاسم (أ–ي)',
+        sortArtist: 'الفنان (أ–ي)',
+        sortDuration: 'المدة',
+        sortPlays: 'الأكثر تشغيلاً',
+        zenBadge: 'وضع الكلمات (Zen)',
+        btnExitZen: 'خروج (Esc)',
+        fxSectionTitle: 'أوضاع الصوت (FX)',
+        fxNormal: 'عادي',
+        fxSlowed: 'بطيء (Slowed)',
+        fxNightcore: 'سريع (Nightcore)',
+        fx8d: 'صوت 8D محيطي',
+        setFadeTitle: 'تدرّج ناعم للصوت',
+        setFadeSub: 'رفع وخفض الصوت بنعومة عند الإيقاف والتشغيل',
+        shortcutsTitle: 'اختصارات الكيبورد',
+        setSubShortcuts: 'أزرار سريعة للتحكم ووضع الكلمات والانتظار (اضغط ?)',
+        queueTitle: 'قائمة الانتظار (Up Next)',
+        queuePinnedHead: 'مضافة للتشغيل التالي (Play Next)',
+        queueUpcomingHead: 'التالي من القائمة الحالية',
+        queueClear: 'مسح الكل',
+        queueEmptyPinned: 'ما فيه أغاني مضافة — اضغط كلك يمين على أي أغنية واختر Play Next.',
+        queueEmptyUpcoming: 'لا توجد أغاني تالية في هذه القائمة.',
+        toastAbSetA: (t) => `تم تحديد بداية التكرار A عند ${t}`,
+        toastAbSetB: (a, b) => `تكرار المقطع ${a} ← ${b}`,
+        toastAbClear: 'تم إلغاء تكرار A-B',
+        toastFxApplied: (m) => `وضع الصوت: ${m}`,
+        toastFadeOn: 'تم تفعيل التدرّج الناعم للصوت',
+        toastFadeOff: 'تم إيقاف التدرّج الناعم للصوت'
       }
     };
 
@@ -3100,7 +3449,8 @@
           shuffle: state.shuffle,
           repeatMode: state.repeatMode,
           volume: state.volume,
-          eqGains: state.eqGains
+          eqGains: state.eqGains,
+          smoothFade: state.smoothFade !== false
         }));
       } catch (_) {}
     }
@@ -3123,6 +3473,7 @@
         if (p.repeatMode) state.repeatMode = p.repeatMode;
         if (typeof p.volume === 'number') state.volume = p.volume;
         if (Array.isArray(p.eqGains) && p.eqGains.length === 5) state.eqGains = p.eqGains;
+        if (typeof p.smoothFade === 'boolean') state.smoothFade = p.smoothFade;
         if (state.tracks.length > 0 && !state.tracks.some(t => t.id === state.currentTrackId)) {
           state.currentTrackId = state.tracks[0].id;
         }
@@ -3166,6 +3517,7 @@
     let audioCtx = null;
     let inputGain = null;
     let eqNodes = [];
+    let pannerNode = null;
     let masterGain = null;
     let analyser = null;
     let localMediaSource = null;
@@ -3186,6 +3538,9 @@
           return filter;
         });
 
+        pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+        if (pannerNode) pannerNode.pan.value = 0;
+
         masterGain = audioCtx.createGain();
         masterGain.gain.value = state.muted ? 0 : state.volume;
 
@@ -3195,6 +3550,7 @@
 
         let prev = inputGain;
         for (const node of eqNodes) { prev.connect(node); prev = node; }
+        if (pannerNode) { prev.connect(pannerNode); prev = pannerNode; }
         prev.connect(masterGain);
         masterGain.connect(analyser);
         analyser.connect(audioCtx.destination);
@@ -3538,6 +3894,7 @@
       if (!track) return;
 
       stopAllEngines();
+      clearAbLoop(true);
       state.currentTrackId = track.id;
       state.isPlaying = autoPlay;
       if (autoPlay) {
@@ -3582,8 +3939,12 @@
           objectUrls.set(track.id, url);
         }
         localAudio.src = url;
-        localAudio.playbackRate = SPEEDS[state.speedIndex];
+        applyCurrentAudioFx();
         if (autoPlay) {
+          if (state.smoothFade !== false && masterGain && audioCtx) {
+            masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime + 0.25);
+          }
           localAudio.play().catch(() => {
             state.isPlaying = false;
             showToast(tr('toastPressPlay'));
@@ -3594,16 +3955,19 @@
         document.getElementById('viz-mode-label').textContent = 'Direct Stream';
         streamAudio.src = track.url;
         streamAudio.volume = state.muted ? 0 : state.volume;
-        streamAudio.playbackRate = SPEEDS[state.speedIndex];
+        applyCurrentAudioFx();
         if (autoPlay) {
           streamAudio.play().catch(() => {
             state.isPlaying = false;
             showToast(tr('toastStreamErr'));
             renderAll();
           });
+          if (state.smoothFade !== false && !state.muted) fadeHtmlAudioVolume(streamAudio, 0, state.volume, 240);
         }
       }
       renderAll();
+      updateQueueBadge();
+      updateZenOverlay();
       updateMediaSession();
       fetchLyricsForCurrent(false);
     }
@@ -3630,11 +3994,21 @@
         updateMediaSession();
         return;
       }
+      const useFade = state.smoothFade !== false && !state.muted;
       if (state.isPlaying) {
         state.isPlaying = false;
         if (track.source === 'demo') synthPlayer.pause();
-        else if (track.source === 'local') localAudio.pause();
-        else if (track.source === 'url') streamAudio.pause();
+        else if (track.source === 'local') {
+          if (useFade && masterGain && audioCtx) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(masterGain.gain.value, audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+            setTimeout(() => { if (!state.isPlaying) localAudio.pause(); }, 190);
+          } else localAudio.pause();
+        } else if (track.source === 'url') {
+          if (useFade) fadeHtmlAudioVolume(streamAudio, streamAudio.volume, 0, 180, () => { if (!state.isPlaying) streamAudio.pause(); });
+          else streamAudio.pause();
+        }
       } else {
         state.isPlaying = true;
         if (track.source === 'demo') {
@@ -3643,10 +4017,18 @@
         } else if (track.source === 'local') {
           ensureAudioContext();
           if (!localAudio.src) { playTrack(track.id, true); return; }
+          if (useFade && masterGain && audioCtx) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(state.volume, audioCtx.currentTime + 0.22);
+          } else if (masterGain) {
+            masterGain.gain.value = state.muted ? 0 : state.volume;
+          }
           localAudio.play().catch(() => {});
         } else if (track.source === 'url') {
           if (!streamAudio.src) { playTrack(track.id, true); return; }
           streamAudio.play().catch(() => {});
+          if (useFade) fadeHtmlAudioVolume(streamAudio, 0, state.volume, 220);
         }
       }
       renderAll();
@@ -3666,6 +4048,7 @@
       }
       while (upNextQueue.length > 0) {
         const nextId = upNextQueue.shift();
+        updateQueueBadge();
         if (state.tracks.some(t => t.id === nextId)) {
           playTrack(nextId, true);
           return;
@@ -4269,6 +4652,14 @@
         const q = state.searchQuery.trim().toLowerCase();
         list = list.filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
       }
+      const sortMode = currentSortBy || 'custom';
+      if (sortMode !== 'custom' && state.currentView !== 'recent' && state.currentView !== 'top') {
+        list = list.slice();
+        if (sortMode === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+        else if (sortMode === 'artist') list.sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
+        else if (sortMode === 'duration') list.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+        else if (sortMode === 'plays') list.sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+      }
       return list;
     }
 
@@ -4418,7 +4809,7 @@
       container.classList.remove('hidden');
       empty.classList.add('hidden');
 
-      const canReorder = !state.searchQuery.trim() && (state.currentView === 'all' || state.currentView.startsWith('pl-'));
+      const canReorder = (currentSortBy === 'custom') && !state.searchQuery.trim() && (state.currentView === 'all' || state.currentView.startsWith('pl-'));
 
       container.innerHTML = list.map((t, i) => {
         const isCurrent = t.id === state.currentTrackId;
@@ -4469,6 +4860,13 @@
       if (isSeeking) return;
       const cur = getCurrentTimeSec();
       const tot = getTotalDurationSec();
+      if (abA !== null && abB !== null && state.isPlaying && cur >= abB) {
+        seekTo(abA);
+        return;
+      }
+      if (audioFxMode === '8d' && pannerNode && audioCtx && state.isPlaying) {
+        pannerNode.pan.setTargetAtTime(Math.sin(Date.now() * 0.0012) * 0.85, audioCtx.currentTime, 0.25);
+      }
       document.getElementById('time-current').textContent = formatTime(cur);
       document.getElementById('time-total').textContent = tot > 0 ? formatTime(tot) : (getCurrentTrack()?.source === 'youtube' ? 'YT' : '0:00');
       const slider = document.getElementById('seek-slider');
@@ -4562,29 +4960,37 @@
 
     function renderLyricsView(statusMsg) {
       const view = document.getElementById('lyrics-view');
+      const zenView = document.getElementById('zen-lyrics-view');
       if (!view) return;
       parsedSyncedLyrics = [];
       lastActiveLyricIdx = -1;
 
       if (statusMsg) {
-        view.innerHTML = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${escapeHtml(statusMsg)}</p>`;
+        const msgHtml = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${escapeHtml(statusMsg)}</p>`;
+        view.innerHTML = msgHtml;
+        if (zenView) zenView.innerHTML = msgHtml;
         return;
       }
 
       const track = getCurrentTrack();
       if (!track || !track.lyrics) {
-        view.innerHTML = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${tr('lyricsEmpty')}</p>`;
+        const emptyHtml = `<p class="hint-text" style="text-align:center;padding:18px 6px;">${tr('lyricsEmpty')}</p>`;
+        view.innerHTML = emptyHtml;
+        if (zenView) zenView.innerHTML = emptyHtml;
         return;
       }
 
       const synced = parseLRC(track.lyrics);
       if (synced.length > 0) {
         parsedSyncedLyrics = synced;
-        view.innerHTML = synced.map((item, idx) =>
+        const html = synced.map((item, idx) =>
           `<div class="lyric-line" data-lrc-idx="${idx}" onclick="seekTo(${item.time})">${escapeHtml(item.text)}</div>`
         ).join('');
+        view.innerHTML = html;
+        if (zenView) zenView.innerHTML = html;
       } else {
         view.textContent = track.lyrics;
+        if (zenView) zenView.textContent = track.lyrics;
       }
     }
 
@@ -4597,16 +5003,20 @@
       }
       if (activeIdx === lastActiveLyricIdx) return;
       lastActiveLyricIdx = activeIdx;
-      const view = document.getElementById('lyrics-view');
-      if (!view) return;
-      view.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
-      if (activeIdx >= 0) {
-        const el = view.querySelector(`.lyric-line[data-lrc-idx="${activeIdx}"]`);
-        if (el) {
-          el.classList.add('active');
-          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      ['lyrics-view', 'zen-lyrics-view'].forEach(id => {
+        const v = document.getElementById(id);
+        if (!v) return;
+        v.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
+        if (activeIdx >= 0) {
+          const el = v.querySelector(`.lyric-line[data-lrc-idx="${activeIdx}"]`);
+          if (el) {
+            el.classList.add('active');
+            if (id === 'lyrics-view' || zenModeEnabled) {
+              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+          }
         }
-      }
+      });
     }
 
     async function fetchLyricsForCurrent(force = false) {
@@ -4897,6 +5307,8 @@
       if (id === 'album-modal') { switchAlbumTab('folder'); updateAlbumStagedSummary(); }
       if (id === 'spotify-modal') updateSpotifyModalUI();
       if (id === 'settings-modal') syncSettingsPills();
+      if (id === 'queue-modal') renderQueueModal();
+      if (id === 'shortcuts-modal') renderShortcutsModal();
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function backdropClose(ev, id) { if (ev.target.id === id) closeModal(id); }
@@ -5036,13 +5448,25 @@
       }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-      else if (e.key === 'm' || e.key === 'M') toggleMute();
+      else if (k === 'm') toggleMute();
+      else if (k === 'n') nextTrack(true);
+      else if (k === 'p') prevTrack();
+      else if (k === 's') toggleShuffle();
+      else if (k === 'r') cycleRepeat();
+      else if (k === 'f') toggleCurrentFavorite();
+      else if (k === 'l') toggleNowPlayingPanel();
+      else if (k === 'z') toggleZenMode();
+      else if (k === 'q') openModal('queue-modal');
+      else if (e.key === '?') openModal('shortcuts-modal');
       else if (e.key === 'ArrowLeft') seekTo(Math.max(0, getCurrentTimeSec() - 5));
       else if (e.key === 'ArrowRight') seekTo(Math.min(getTotalDurationSec(), getCurrentTimeSec() + 5));
       else if (e.key === 'Escape') {
         closeTrackMenu();
-        ['settings-modal', 'edit-track-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
+        if (zenModeEnabled) toggleZenMode(false);
+        ['settings-modal', 'edit-track-modal', 'queue-modal', 'shortcuts-modal', 'theme-modal', 'add-modal', 'album-modal', 'spotify-modal', 'eq-modal', 'sleep-modal', 'playlist-modal', 'assign-playlist-modal'].forEach(closeModal);
       }
     });
 
@@ -5353,6 +5777,7 @@
       const existingIdx = upNextQueue.indexOf(trackId);
       if (existingIdx !== -1) upNextQueue.splice(existingIdx, 1);
       upNextQueue.unshift(trackId);
+      updateQueueBadge();
       showToast(tr('toastPlayNext')(t.title));
     }
 
@@ -5610,6 +6035,251 @@
         vizPill.classList.toggle('is-on', vizOn);
       }
       if (vizRow) vizRow.classList.toggle('is-active', vizOn);
+
+      const fadePill = document.getElementById('set-fade-pill');
+      const fadeRow = document.getElementById('set-fade-btn');
+      const fadeOn = state.smoothFade !== false;
+      if (fadePill) {
+        fadePill.textContent = fadeOn ? 'ON' : 'OFF';
+        fadePill.classList.toggle('is-on', fadeOn);
+      }
+      if (fadeRow) fadeRow.classList.toggle('is-active', fadeOn);
+    }
+
+    // =========================================================================
+    // 13. ZERO-RAM POWER SUITE (A-B Loop, Smooth Fade, FX, Sort, Queue, Zen, Shortcuts)
+    // =========================================================================
+    let abA = null;
+    let abB = null;
+    let audioFxMode = 'normal'; // 'normal' | 'slowed' | 'nightcore' | '8d'
+    let currentSortBy = 'custom';
+    let zenModeEnabled = false;
+
+    // 1) A-B Section Loop
+    function clearAbLoop(silent = false) {
+      abA = null;
+      abB = null;
+      const btn = document.getElementById('ab-loop-btn');
+      if (btn) {
+        btn.textContent = 'A-B';
+        btn.classList.remove('is-active');
+      }
+      if (!silent) showToast(tr('toastAbClear'));
+    }
+
+    function cycleAbLoop() {
+      const t = getCurrentTrack();
+      if (!t || getTotalDurationSec() <= 0) return;
+      const cur = getCurrentTimeSec();
+      const btn = document.getElementById('ab-loop-btn');
+      if (abA === null) {
+        abA = cur;
+        if (btn) {
+          btn.textContent = `A ${formatTime(abA)}`;
+          btn.classList.add('is-active');
+        }
+        showToast(tr('toastAbSetA')(formatTime(abA)));
+      } else if (abB === null) {
+        if (cur <= abA + 0.5) {
+          clearAbLoop(false);
+          return;
+        }
+        abB = cur;
+        if (btn) {
+          btn.textContent = 'A⇄B';
+          btn.classList.add('is-active');
+        }
+        seekTo(abA);
+        showToast(tr('toastAbSetB')(formatTime(abA), formatTime(abB)));
+      } else {
+        clearAbLoop(false);
+      }
+    }
+
+    // 2) Smooth Audio Fade
+    function fadeHtmlAudioVolume(el, from, to, ms, onDone) {
+      const start = performance.now();
+      const clampedFrom = Math.max(0, Math.min(1, from));
+      const clampedTo = Math.max(0, Math.min(1, to));
+      el.volume = clampedFrom;
+      function step(now) {
+        const p = Math.min(1, (now - start) / ms);
+        el.volume = clampedFrom + (clampedTo - clampedFrom) * p;
+        if (p < 1) requestAnimationFrame(step);
+        else if (onDone) onDone();
+      }
+      requestAnimationFrame(step);
+    }
+
+    function toggleSmoothFade() {
+      state.smoothFade = state.smoothFade === false ? true : false;
+      saveState();
+      syncSettingsPills();
+      showToast(state.smoothFade ? tr('toastFadeOn') : tr('toastFadeOff'));
+    }
+
+    // 3) Audio FX Modes (Normal / Slowed / Nightcore / 8D Audio)
+    function applyCurrentAudioFx() {
+      let rate = SPEEDS[state.speedIndex] || 1;
+      let preserve = true;
+      if (audioFxMode === 'slowed') { rate = 0.85; preserve = false; }
+      else if (audioFxMode === 'nightcore') { rate = 1.25; preserve = false; }
+
+      [localAudio, streamAudio].forEach(a => {
+        try {
+          a.playbackRate = rate;
+          if ('preservesPitch' in a) a.preservesPitch = preserve;
+          else if ('mozPreservesPitch' in a) a.mozPreservesPitch = preserve;
+          else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = preserve;
+        } catch (_) {}
+      });
+      if (ytEngine && ytEngine.ready) {
+        try { ytEngine.setPlaybackRate(rate); } catch (_) {}
+      }
+      if (pannerNode && audioCtx && audioFxMode !== '8d') {
+        try { pannerNode.pan.setTargetAtTime(0, audioCtx.currentTime, 0.1); } catch (_) {}
+      }
+      document.querySelectorAll('.fx-btn[data-fx]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.fx === audioFxMode);
+      });
+    }
+
+    function setAudioFx(mode) {
+      audioFxMode = mode || 'normal';
+      applyCurrentAudioFx();
+      const labelMap = { normal: tr('fxNormal'), slowed: tr('fxSlowed'), nightcore: tr('fxNightcore'), '8d': tr('fx8d') };
+      showToast(tr('toastFxApplied')(labelMap[audioFxMode] || audioFxMode));
+    }
+
+    // 4) Sort By
+    function setSortBy(mode) {
+      currentSortBy = mode || 'custom';
+      renderTrackList();
+    }
+
+    // 5) Up Next Queue Modal
+    function updateQueueBadge() {
+      const badge = document.getElementById('queue-count-badge');
+      if (!badge) return;
+      if (upNextQueue.length > 0) {
+        badge.textContent = upNextQueue.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function removeFromUpNext(idx) {
+      upNextQueue.splice(idx, 1);
+      updateQueueBadge();
+      renderQueueModal();
+    }
+
+    function clearUpNextQueue() {
+      upNextQueue.length = 0;
+      updateQueueBadge();
+      renderQueueModal();
+    }
+
+    function renderQueueModal() {
+      const pinnedEl = document.getElementById('queue-pinned-list');
+      const upEl = document.getElementById('queue-upcoming-list');
+      const clearBtn = document.getElementById('clear-queue-btn');
+      if (!pinnedEl || !upEl) return;
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', upNextQueue.length === 0);
+
+      if (upNextQueue.length === 0) {
+        pinnedEl.innerHTML = `<p class="hint-text" style="margin:0;padding:8px 4px;">${tr('queueEmptyPinned')}</p>`;
+      } else {
+        pinnedEl.innerHTML = upNextQueue.map((id, idx) => {
+          const t = state.tracks.find(x => x.id === id);
+          if (!t) return '';
+          return `
+            <div class="queue-item" onclick="removeFromUpNext(${idx}); closeModal('queue-modal'); playTrack('${t.id}', true);">
+              <div class="queue-thumb">${renderTrackCoverHTML(t)}</div>
+              <div style="min-width:0;flex:1;">
+                <div class="truncate" style="font-size:13px;font-weight:600;">${escapeHtml(t.title)}</div>
+                <div class="truncate" style="font-size:11.5px;color:var(--ng-muted);">${escapeHtml(t.artist)}</div>
+              </div>
+              <button class="icon-btn" onclick="event.stopPropagation(); removeFromUpNext(${idx});" title="Remove" style="width:28px;height:28px;">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const activeQ = getActiveQueue();
+      const curIdx = activeQ.findIndex(t => t.id === state.currentTrackId);
+      const upcoming = curIdx >= 0 ? activeQ.slice(curIdx + 1, curIdx + 16) : activeQ.slice(0, 15);
+      if (upcoming.length === 0) {
+        upEl.innerHTML = `<p class="hint-text" style="margin:0;padding:8px 4px;">${tr('queueEmptyUpcoming')}</p>`;
+      } else {
+        upEl.innerHTML = upcoming.map(t => `
+          <div class="queue-item" onclick="closeModal('queue-modal'); playTrack('${t.id}', true);">
+            <div class="queue-thumb">${renderTrackCoverHTML(t)}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="truncate" style="font-size:13px;font-weight:600;">${escapeHtml(t.title)}</div>
+              <div class="truncate" style="font-size:11.5px;color:var(--ng-muted);">${escapeHtml(t.artist)}</div>
+            </div>
+            <span class="mono tabular-nums" style="font-size:11.5px;color:var(--ng-muted);">${t.duration > 0 ? formatTime(t.duration) : ''}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 6) Zen / Fullscreen Lyrics Mode
+    function updateZenOverlay() {
+      const t = getCurrentTrack();
+      const artEl = document.getElementById('zen-artwork');
+      const titleEl = document.getElementById('zen-title');
+      const artistEl = document.getElementById('zen-artist');
+      if (!artEl || !titleEl || !artistEl) return;
+      if (!t) {
+        artEl.innerHTML = generateArtworkSVG(1);
+        titleEl.textContent = tr('selectTrack');
+        artistEl.textContent = tr('selectTrackSub');
+      } else {
+        artEl.innerHTML = renderTrackCoverHTML(t);
+        titleEl.textContent = t.title;
+        artistEl.textContent = t.artist;
+      }
+    }
+
+    function toggleZenMode(force) {
+      zenModeEnabled = typeof force === 'boolean' ? force : !zenModeEnabled;
+      const overlay = document.getElementById('zen-overlay');
+      if (overlay) overlay.classList.toggle('hidden', !zenModeEnabled);
+      if (zenModeEnabled) {
+        updateZenOverlay();
+        renderLyricsView();
+      }
+    }
+
+    // 7) Keyboard Shortcuts Cheat Sheet
+    function renderShortcutsModal() {
+      const grid = document.getElementById('shortcuts-grid');
+      if (!grid) return;
+      const isAr = state.lang === 'ar';
+      const items = [
+        ['Space', isAr ? 'تشغيل / إيقاف مؤقت' : 'Play / Pause'],
+        ['N', isAr ? 'الأغنية التالية' : 'Next Track'],
+        ['P', isAr ? 'الأغنية السابقة' : 'Previous Track'],
+        ['← / →', isAr ? 'تقديم / ترجيع 5 ثواني' : 'Seek -5s / +5s'],
+        ['M', isAr ? 'كتم الصوت' : 'Mute / Unmute'],
+        ['S', isAr ? 'تفعيل العشوائي' : 'Toggle Shuffle'],
+        ['R', isAr ? 'تبديل التكرار' : 'Cycle Repeat'],
+        ['F', isAr ? 'إضافة / إزالة للمفضلة' : 'Favorite Current'],
+        ['L', isAr ? 'إظهار / إخفاء الكلمات' : 'Toggle Lyrics Panel'],
+        ['Z', isAr ? 'وضع الكلمات بملء الشاشة' : 'Zen Lyrics Mode'],
+        ['Q', isAr ? 'فتح قائمة الانتظار' : 'Open Up Next Queue'],
+        ['Ctrl+Shift+A', isAr ? 'إضافة ألبوم كامل' : 'Add Full Album']
+      ];
+      grid.innerHTML = items.map(([k, label]) => `
+        <div class="shortcut-row">
+          <span>${escapeHtml(label)}</span>
+          <span class="kbd-key">${escapeHtml(k)}</span>
+        </div>
+      `).join('');
     }
 
     // Boot (lazy YouTube API load + low-CPU progress tick)
@@ -5622,6 +6292,7 @@
     initDesktopConfig();
     initMediaSessionHandlers();
     updateMediaSession();
+    updateQueueBadge();
     syncSettingsPills();
     ensureVisualizerLoop();
     setInterval(() => {
