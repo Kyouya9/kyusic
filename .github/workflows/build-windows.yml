@@ -30,15 +30,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Windows portable EXE
+      - name: Build Windows Desktop Installer (NSIS)
         run: npm run build:win
 
-      - name: Publish Kyusic.exe to GitHub Release
+      - name: Publish Kyusic-Setup.exe to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if (gh release view v1.0.0 2>$null) {
-            gh release upload v1.0.0 dist/Kyusic.exe --clobber
+            gh release upload v1.0.0 dist/Kyusic-Setup.exe --clobber
           } else {
-            gh release create v1.0.0 dist/Kyusic.exe --title "Kyusic v1.0.0 (Windows)" --notes "نسخة Kyusic المستقلة لنظام ويندوز (Kyusic.exe) — شغّلها مباشرة بدون تثبيت وبدون متصفح."
+            gh release create v1.0.0 dist/Kyusic-Setup.exe --title "Kyusic v1.0.0 (Windows)" --notes "مثبّت Kyusic لنظام ويندوز (Kyusic-Setup.exe) — يثبّت التطبيق ويضيف أيقونة سطح المكتب تلقائياً بدون صلاحية أدمن."
           }
