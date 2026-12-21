@@ -95,6 +95,76 @@ async function syncRemoteUI() {
   return false;
 }
 
+const ytCaptionsCache = new Map();
+
+function httpsGetText(url, timeoutMs = 6000) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9,ar;q=0.8'
+      }
+    }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    });
+    req.setTimeout(timeoutMs, () => req.destroy(new Error('Timeout')));
+    req.on('error', reject);
+  });
+}
+
+async function fetchYoutubeCaptions(videoId) {
+  if (ytCaptionsCache.has(videoId)) return ytCaptionsCache.get(videoId);
+  const html = await httpsGetText(`https://www.youtube.com/watch?v=${videoId}&hl=en`, 6500);
+  const marker = '"captionTracks":';
+  const idx = html.indexOf(marker);
+  if (idx < 0) return [];
+
+  const start = html.indexOf('[', idx);
+  if (start < 0) return [];
+  let depth = 0, end = -1, inStr = false, esc = false;
+  for (let i = start; i < html.length && i < start + 60000; i++) {
+    const ch = html[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+    } else {
+      if (ch === '"') inStr = true;
+      else if (ch === '[') depth++;
+      else if (ch === ']') { depth--; if (depth === 0) { end = i + 1; break; } }
+    }
+  }
+  if (end < 0) return [];
+
+  const tracks = JSON.parse(html.slice(start, end));
+  if (!Array.isArray(tracks) || tracks.length === 0) return [];
+
+  // Prefer manual captions over auto-generated (asr)
+  const chosen = tracks.find(t => t && t.baseUrl && t.kind !== 'asr') || tracks.find(t => t && t.baseUrl);
+  if (!chosen) return [];
+
+  const jsonUrl = chosen.baseUrl + (chosen.baseUrl.includes('?') ? '&' : '?') + 'fmt=json3';
+  const rawJson = await httpsGetText(jsonUrl, 6000);
+  const data = JSON.parse(rawJson);
+  const lines = [];
+  for (const ev of (data.events || [])) {
+    if (!ev || !Array.isArray(ev.segs)) continue;
+    const text = ev.segs.map(s => s.utf8 || '').join('').replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    lines.push({ time: (ev.tStartMs || 0) / 1000, text });
+  }
+
+  if (ytCaptionsCache.size >= 30) {
+    const firstKey = ytCaptionsCache.keys().next().value;
+    ytCaptionsCache.delete(firstKey);
+  }
+  ytCaptionsCache.set(videoId, lines);
+  return lines;
+}
+
 function startLocalServer() {
   return new Promise((resolve, reject) => {
     server = http.createServer((req, res) => {
@@ -162,6 +232,26 @@ function startLocalServer() {
         }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         res.end(JSON.stringify({ result }));
+        return;
+      }
+
+      // YouTube video captions extractor (zero extra RAM, on-demand)
+      if (urlPath === '/__yt-captions' && req.method === 'GET') {
+        const vid = parsedUrl.searchParams.get('v') || '';
+        if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, lines: [] }));
+          return;
+        }
+        fetchYoutubeCaptions(vid)
+          .then((lines) => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: lines.length > 0, lines }));
+          })
+          .catch(() => {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: false, lines: [] }));
+          });
         return;
       }
 

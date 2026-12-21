@@ -1970,6 +1970,15 @@
         <div id="spotify-embed-card" class="hidden" style="border-radius:12px;overflow:hidden;border:1px solid var(--ng-border);background:var(--ng-bg);">
           <iframe id="spotify-iframe" style="border-radius:12px;display:block;" src="" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
+
+        <!-- Auto-hiding Media Lyrics (Only shown if YouTube captions or MP3 embedded lyrics exist) -->
+        <div id="media-lyrics-card" class="lyrics-card hidden">
+          <div class="lyrics-head">
+            <h4 class="lyrics-title" id="media-lyrics-title">Captions / Lyrics</h4>
+            <span id="media-lyrics-src" class="badge" style="font-size:10.5px;"></span>
+          </div>
+          <div id="media-lyrics-view" class="lyrics-body"></div>
+        </div>
       </div>
     </aside>
   </div>
@@ -4129,6 +4138,7 @@
       renderAll();
       updateQueueBadge();
       updateMediaSession();
+      loadMediaLyricsForCurrent();
     }
 
     function togglePlay() {
@@ -5091,6 +5101,7 @@
       const pct = tot > 0 ? Math.min(100, (cur / tot) * 100) : 0;
       slider.value = pct;
       slider.style.setProperty('--fill', pct + '%');
+      syncMediaLyricLine(cur);
     }
 
     function renderAll() {
@@ -6685,6 +6696,175 @@
           <span style="font-size:14.5px;font-weight:700;">${topArtist ? `${escapeHtml(topArtist)} (${tr('playsCount')(topArtistCount)})` : (isAr ? 'لا يوجد بعد' : 'None yet')}</span>
         </div>
       `;
+    }
+
+    // =========================================================================
+    // 15. MEDIA-EXTRACTED LYRICS (YouTube Captions + MP3 Embedded ID3v2 USLT)
+    //     Auto-hides completely when a track has no captions/embedded lyrics.
+    // =========================================================================
+    let mediaSyncedLines = [];
+    let mediaLastActiveIdx = -1;
+    let mediaLyricsToken = 0;
+
+    function hideMediaLyrics() {
+      mediaSyncedLines = [];
+      mediaLastActiveIdx = -1;
+      const card = document.getElementById('media-lyrics-card');
+      const view = document.getElementById('media-lyrics-view');
+      if (card) card.classList.add('hidden');
+      if (view) view.innerHTML = '';
+    }
+
+    function showMediaLyrics(sourceTag, syncedLines, plainText) {
+      const card = document.getElementById('media-lyrics-card');
+      const view = document.getElementById('media-lyrics-view');
+      const srcEl = document.getElementById('media-lyrics-src');
+      const titleEl = document.getElementById('media-lyrics-title');
+      if (!card || !view) return;
+      if (srcEl) srcEl.textContent = sourceTag || '';
+      if (titleEl) titleEl.textContent = state.lang === 'ar' ? 'كلمات المقطع' : 'Captions / Lyrics';
+
+      mediaSyncedLines = [];
+      mediaLastActiveIdx = -1;
+
+      if (Array.isArray(syncedLines) && syncedLines.length > 0) {
+        mediaSyncedLines = syncedLines;
+        view.innerHTML = syncedLines.map((item, idx) =>
+          `<div class="lyric-line" data-ml-idx="${idx}" onclick="seekTo(${item.time})">${escapeHtml(item.text)}</div>`
+        ).join('');
+        card.classList.remove('hidden');
+      } else if (plainText && plainText.trim()) {
+        view.textContent = plainText.trim();
+        card.classList.remove('hidden');
+      } else {
+        hideMediaLyrics();
+      }
+    }
+
+    function syncMediaLyricLine(curSec) {
+      if (mediaSyncedLines.length === 0) return;
+      let activeIdx = -1;
+      for (let i = 0; i < mediaSyncedLines.length; i++) {
+        if (curSec >= mediaSyncedLines[i].time) activeIdx = i;
+        else break;
+      }
+      if (activeIdx === mediaLastActiveIdx) return;
+      mediaLastActiveIdx = activeIdx;
+      const view = document.getElementById('media-lyrics-view');
+      if (!view) return;
+      view.querySelectorAll('.lyric-line.active').forEach(el => el.classList.remove('active'));
+      if (activeIdx >= 0) {
+        const el = view.querySelector(`.lyric-line[data-ml-idx="${activeIdx}"]`);
+        if (el) {
+          el.classList.add('active');
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    function parseLrcFromText(text) {
+      const lines = String(text || '').split(/\r?\n/);
+      const out = [];
+      const re = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
+      for (const line of lines) {
+        const m = line.match(re);
+        if (m) {
+          const min = parseInt(m[1], 10);
+          const sec = parseInt(m[2], 10);
+          const ms = m[3] ? parseInt(m[3].padEnd(3, '0').slice(0, 3), 10) : 0;
+          out.push({ time: min * 60 + sec + ms / 1000, text: m[4] || '♪' });
+        }
+      }
+      return out.sort((a, b) => a.time - b.time);
+    }
+
+    function decodeId3Text(bytes, encoding) {
+      try {
+        if (encoding === 0) return new TextDecoder('iso-8859-1').decode(bytes);
+        if (encoding === 1) {
+          const isLe = bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE;
+          const isBe = bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF;
+          const slice = (isLe || isBe) ? bytes.subarray(2) : bytes;
+          return new TextDecoder(isBe ? 'utf-16be' : 'utf-16le').decode(slice);
+        }
+        if (encoding === 2) return new TextDecoder('utf-16be').decode(bytes);
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (_) { return ''; }
+    }
+
+    async function extractMp3EmbeddedLyrics(blob) {
+      try {
+        const headBuf = await blob.slice(0, Math.min(blob.size, 524288)).arrayBuffer();
+        const u8 = new Uint8Array(headBuf);
+        if (u8.length < 10 || u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33) return ''; // "ID3"
+        const ver = u8[3];
+        const tagSize = ((u8[6] & 0x7f) << 21) | ((u8[7] & 0x7f) << 14) | ((u8[8] & 0x7f) << 7) | (u8[9] & 0x7f);
+        const limit = Math.min(u8.length, 10 + tagSize);
+        let pos = 10;
+        if (u8[5] & 0x40) { // extended header
+          const extSize = ((u8[pos] & 0x7f) << 21) | ((u8[pos + 1] & 0x7f) << 14) | ((u8[pos + 2] & 0x7f) << 7) | (u8[pos + 3] & 0x7f);
+          pos += ver === 4 ? extSize : (4 + extSize);
+        }
+        while (pos + 10 < limit) {
+          const id = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2], u8[pos + 3]);
+          if (id === '\0\0\0\0') break;
+          const frameSize = ver === 4
+            ? (((u8[pos + 4] & 0x7f) << 21) | ((u8[pos + 5] & 0x7f) << 14) | ((u8[pos + 6] & 0x7f) << 7) | (u8[pos + 7] & 0x7f))
+            : ((u8[pos + 4] << 24) | (u8[pos + 5] << 16) | (u8[pos + 6] << 8) | u8[pos + 7]);
+          pos += 10;
+          if (frameSize <= 0 || pos + frameSize > limit) break;
+          if (id === 'USLT' && frameSize > 5) {
+            const enc = u8[pos];
+            // skip encoding (1 byte) + language (3 bytes) + content descriptor (null-terminated)
+            let p = pos + 4;
+            const end = pos + frameSize;
+            if (enc === 1 || enc === 2) {
+              while (p + 1 < end && !(u8[p] === 0 && u8[p + 1] === 0)) p += 2;
+              p += 2;
+            } else {
+              while (p < end && u8[p] !== 0) p++;
+              p += 1;
+            }
+            if (p < end) {
+              const txt = decodeId3Text(u8.subarray(p, end), enc).replace(/\0/g, '').trim();
+              if (txt) return txt;
+            }
+          }
+          pos += frameSize;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    async function loadMediaLyricsForCurrent() {
+      const token = ++mediaLyricsToken;
+      hideMediaLyrics();
+      const track = getCurrentTrack();
+      if (!track) return;
+
+      if (track.source === 'youtube' && track.youtubeId && location.hostname === '127.0.0.1') {
+        try {
+          const res = await fetch(`/__yt-captions?v=${encodeURIComponent(track.youtubeId)}`, { cache: 'no-store' });
+          if (token !== mediaLyricsToken || !res.ok) return;
+          const data = await res.json();
+          if (token !== mediaLyricsToken) return;
+          if (data && data.ok && Array.isArray(data.lines) && data.lines.length > 0) {
+            showMediaLyrics('YouTube', data.lines, '');
+          }
+        } catch (_) {}
+        return;
+      }
+
+      if (track.source === 'local') {
+        try {
+          const blob = await loadBlob(track.id);
+          if (token !== mediaLyricsToken || !blob) return;
+          const embedded = await extractMp3EmbeddedLyrics(blob);
+          if (token !== mediaLyricsToken || !embedded) return;
+          const synced = parseLrcFromText(embedded);
+          showMediaLyrics('MP3 ID3', synced, synced.length ? '' : embedded);
+        } catch (_) {}
+      }
     }
 
     // Boot (lazy YouTube API load + low-CPU progress tick)
