@@ -2465,6 +2465,23 @@
               </span>
             </button>
 
+            <!-- Window Opacity Slider (Kyusic Desktop only, 0% GPU / 0% extra RAM) -->
+            <div id="opacity-setting-row" class="settings-row is-static hidden" style="flex-direction:column;align-items:stretch;gap:9px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span class="settings-row-left">
+                  <span class="settings-row-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 8l6 6"/><path d="M12 13l4 4"/></svg>
+                  </span>
+                  <span class="settings-row-meta">
+                    <span class="settings-row-title" data-i18n="setOpacityTitle">Window Transparency</span>
+                    <span class="settings-row-sub" data-i18n="setOpacitySub">See behind Kyusic while keeping your theme color</span>
+                  </span>
+                </span>
+                <span id="opacity-val-label" class="settings-pill mono tabular-nums is-on">100%</span>
+              </div>
+              <input id="opacity-slider" type="range" min="35" max="100" step="1" value="100" class="nagham-range" style="--fill:100%;" oninput="onWindowOpacityInput(this.value, false)" onchange="onWindowOpacityInput(this.value, true)" aria-label="Window Opacity" />
+            </div>
+
             <div class="settings-row is-static">
               <span class="settings-row-left">
                 <span class="settings-row-icon">
@@ -3033,7 +3050,9 @@
         toastBulkDeleted: (n) => `Deleted ${n} tracks`,
         toastBulkAddedPl: (n, pl) => `Added ${n} tracks to "${pl}"`,
         selectedCount: (n) => `${n} selected`,
-        toastResumed: (t) => `Resumed from ${t}`
+        toastResumed: (t) => `Resumed from ${t}`,
+        setOpacityTitle: 'Window Transparency',
+        setOpacitySub: 'See behind Kyusic while keeping your theme color'
       },
       ar: {
         dir: 'rtl',
@@ -3292,7 +3311,9 @@
         toastBulkDeleted: (n) => `تم حذف ${n} أغنية`,
         toastBulkAddedPl: (n, pl) => `تمت إضافة ${n} أغنية إلى «${pl}»`,
         selectedCount: (n) => `تم تحديد ${n}`,
-        toastResumed: (t) => `متابعة من ${t}`
+        toastResumed: (t) => `متابعة من ${t}`,
+        setOpacityTitle: 'شفافية النافذة',
+        setOpacitySub: 'يظهر اللي وراء التطبيق مع بقاء لون الثيم الخاص بك'
       }
     };
 
@@ -5886,7 +5907,35 @@
           btn.classList.toggle('is-active', desktopHwAccel);
           lbl.textContent = desktopHwAccel ? 'GPU: ON' : 'GPU: OFF';
         }
+        const opRow = document.getElementById('opacity-setting-row');
+        const opSlider = document.getElementById('opacity-slider');
+        const opLbl = document.getElementById('opacity-val-label');
+        if (opRow && opSlider && opLbl && typeof cfg.opacity === 'number') {
+          opRow.classList.remove('hidden');
+          const pct = Math.max(35, Math.min(100, Math.round(cfg.opacity * 100)));
+          opSlider.value = pct;
+          opSlider.style.setProperty('--fill', ((pct - 35) / 65) * 100 + '%');
+          opLbl.textContent = pct + '%';
+        }
       } catch (_) {}
+    }
+
+    let opacityThrottleTs = 0;
+    function onWindowOpacityInput(pctVal, save) {
+      const pct = Math.max(35, Math.min(100, parseInt(pctVal, 10) || 100));
+      const slider = document.getElementById('opacity-slider');
+      const lbl = document.getElementById('opacity-val-label');
+      if (slider) slider.style.setProperty('--fill', ((pct - 35) / 65) * 100 + '%');
+      if (lbl) lbl.textContent = pct + '%';
+
+      const now = Date.now();
+      if (!save && now - opacityThrottleTs < 35) return;
+      opacityThrottleTs = now;
+      fetch('/__desktop-opacity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ opacity: pct / 100, save: !!save })
+      }).catch(() => {});
     }
 
     async function toggleHardwareAcceleration() {

@@ -15,16 +15,24 @@ function readDesktopConfig() {
   try {
     const raw = fs.readFileSync(getConfigPath(), 'utf8');
     const parsed = JSON.parse(raw);
-    return { hardwareAcceleration: !!parsed.hardwareAcceleration };
+    const op = typeof parsed.opacity === 'number' && isFinite(parsed.opacity)
+      ? Math.max(0.35, Math.min(1, parsed.opacity))
+      : 1;
+    return { hardwareAcceleration: !!parsed.hardwareAcceleration, opacity: op };
   } catch (_) {
-    // Default OFF (0% GPU usage)
-    return { hardwareAcceleration: false };
+    // Default OFF (0% GPU usage), 100% opacity
+    return { hardwareAcceleration: false, opacity: 1 };
   }
 }
 
 function writeDesktopConfig(cfg) {
   try {
-    fs.writeFileSync(getConfigPath(), JSON.stringify({ hardwareAcceleration: !!cfg.hardwareAcceleration }), 'utf8');
+    const cur = readDesktopConfig();
+    const next = {
+      hardwareAcceleration: cfg.hardwareAcceleration !== undefined ? !!cfg.hardwareAcceleration : cur.hardwareAcceleration,
+      opacity: typeof cfg.opacity === 'number' && isFinite(cfg.opacity) ? Math.max(0.35, Math.min(1, cfg.opacity)) : cur.opacity
+    };
+    fs.writeFileSync(getConfigPath(), JSON.stringify(next), 'utf8');
   } catch (_) {}
 }
 
@@ -171,13 +179,14 @@ function startLocalServer() {
       const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
       const urlPath = parsedUrl.pathname;
 
-      // Desktop configuration endpoint (Hardware Acceleration + External Spotify OAuth)
+      // Desktop configuration endpoint (Hardware Acceleration + External Spotify OAuth + Opacity)
       if (urlPath === '/__desktop-config') {
         if (req.method === 'GET') {
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
           res.end(JSON.stringify({
             desktop: true,
             hardwareAcceleration: desktopConfig.hardwareAcceleration,
+            opacity: desktopConfig.opacity,
             spotifyExternalAuth: true
           }));
           return;
@@ -203,6 +212,31 @@ function startLocalServer() {
           });
           return;
         }
+      }
+
+      // Live window opacity control (0% GPU / 0% extra RAM, no restart needed)
+      if (urlPath === '/__desktop-opacity' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(body || '{}');
+            const raw = parseFloat(data.opacity);
+            if (!isFinite(raw)) throw new Error('Invalid');
+            const clamped = Math.max(0.35, Math.min(1, raw));
+            desktopConfig.opacity = clamped;
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.setOpacity(clamped);
+            }
+            if (data.save !== false) writeDesktopConfig({ opacity: clamped });
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: true, opacity: clamped }));
+          } catch (_) {
+            res.writeHead(400);
+            res.end('Bad Request');
+          }
+        });
+        return;
       }
 
       // External-browser Spotify OAuth bridge (allows Gmail/Google sign-in in real browser)
@@ -331,6 +365,9 @@ async function createWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
+  if (desktopConfig.opacity < 1) {
+    try { mainWindow.setOpacity(desktopConfig.opacity); } catch (_) {}
+  }
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
