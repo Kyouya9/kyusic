@@ -6656,6 +6656,47 @@
     }
 
     // Listening Stats Modal (computed on demand = 0% background RAM)
+    const LISTEN_TIME_KEY = 'kyusic_listen_sec_v1';
+    let totalListenSec = 0;
+    let lastListenTickTs = 0;
+    let lastListenSaveTs = 0;
+
+    function loadListeningTime() {
+      try {
+        const v = parseFloat(localStorage.getItem(LISTEN_TIME_KEY) || '0');
+        if (isFinite(v) && v >= 0) totalListenSec = v;
+      } catch (_) {}
+    }
+
+    function saveListeningTime() {
+      try { localStorage.setItem(LISTEN_TIME_KEY, String(Math.floor(totalListenSec))); } catch (_) {}
+    }
+
+    function tickListeningTime() {
+      const now = Date.now();
+      if (lastListenTickTs > 0) {
+        const delta = (now - lastListenTickTs) / 1000;
+        if (delta > 0 && delta < 3) totalListenSec += delta;
+      }
+      lastListenTickTs = now;
+      if (now - lastListenSaveTs >= 10000) {
+        lastListenSaveTs = now;
+        saveListeningTime();
+      }
+    }
+
+    window.addEventListener('beforeunload', saveListeningTime);
+
+    function formatListenDuration(sec, isAr) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return isAr ? `${h} ساعة و ${m} دقيقة` : `${h}h ${m}m`;
+      if (m > 0) return isAr ? `${m} دقيقة و ${r} ثانية` : `${m}m ${r}s`;
+      return isAr ? `${r} ثانية` : `${r}s`;
+    }
+
     function renderStatsModal() {
       const body = document.getElementById('stats-modal-body');
       if (!body) return;
@@ -6681,6 +6722,10 @@
       });
 
       body.innerHTML = `
+        <div class="stat-highlight" style="text-align:center;padding:15px;">
+          <span class="stat-lbl">${isAr ? 'إجمالي مدة الاستماع' : 'Total Listening Time'}</span>
+          <span class="stat-val tabular-nums" style="font-size:24px;margin-top:2px;">${formatListenDuration(totalListenSec, isAr)}</span>
+        </div>
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-val tabular-nums">${totalTracks}</span>
@@ -6881,6 +6926,7 @@
 
     // Boot (lazy YouTube API load + low-CPU progress tick)
     loadState();
+    loadListeningTime();
     restoreLastSessionPosition();
     applyThemeColors(state.customColors, state.themePreset);
     buildEqUI();
@@ -6894,7 +6940,12 @@
     syncSettingsPills();
     ensureVisualizerLoop();
     setInterval(() => {
-      if (state.isPlaying && !document.hidden) updateProgressUI();
+      if (state.isPlaying) {
+        tickListeningTime();
+        if (!document.hidden) updateProgressUI();
+      } else {
+        lastListenTickTs = 0;
+      }
     }, 500);
     if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== '127.0.0.1') {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
