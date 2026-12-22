@@ -18,10 +18,14 @@ function readDesktopConfig() {
     const op = typeof parsed.opacity === 'number' && isFinite(parsed.opacity)
       ? Math.max(0.35, Math.min(1, parsed.opacity))
       : 1;
-    return { hardwareAcceleration: !!parsed.hardwareAcceleration, opacity: op };
+    return {
+      hardwareAcceleration: !!parsed.hardwareAcceleration,
+      opacity: op,
+      alwaysOnTop: !!parsed.alwaysOnTop
+    };
   } catch (_) {
-    // Default OFF (0% GPU usage), 100% opacity
-    return { hardwareAcceleration: false, opacity: 1 };
+    // Default OFF (0% GPU usage), 100% opacity, Always on Top OFF
+    return { hardwareAcceleration: false, opacity: 1, alwaysOnTop: false };
   }
 }
 
@@ -30,7 +34,8 @@ function writeDesktopConfig(cfg) {
     const cur = readDesktopConfig();
     const next = {
       hardwareAcceleration: cfg.hardwareAcceleration !== undefined ? !!cfg.hardwareAcceleration : cur.hardwareAcceleration,
-      opacity: typeof cfg.opacity === 'number' && isFinite(cfg.opacity) ? Math.max(0.35, Math.min(1, cfg.opacity)) : cur.opacity
+      opacity: typeof cfg.opacity === 'number' && isFinite(cfg.opacity) ? Math.max(0.35, Math.min(1, cfg.opacity)) : cur.opacity,
+      alwaysOnTop: cfg.alwaysOnTop !== undefined ? !!cfg.alwaysOnTop : cur.alwaysOnTop
     };
     fs.writeFileSync(getConfigPath(), JSON.stringify(next), 'utf8');
   } catch (_) {}
@@ -194,6 +199,7 @@ function startLocalServer() {
             desktop: true,
             hardwareAcceleration: desktopConfig.hardwareAcceleration,
             opacity: desktopConfig.opacity,
+            alwaysOnTop: desktopConfig.alwaysOnTop,
             spotifyExternalAuth: true
           }));
           return;
@@ -238,6 +244,29 @@ function startLocalServer() {
             if (data.save !== false) writeDesktopConfig({ opacity: clamped });
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
             res.end(JSON.stringify({ ok: true, opacity: clamped }));
+          } catch (_) {
+            res.writeHead(400);
+            res.end('Bad Request');
+          }
+        });
+        return;
+      }
+
+      // Live Always-on-Top pin control (no restart needed)
+      if (urlPath === '/__desktop-ontop' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(body || '{}');
+            const nextVal = !!data.alwaysOnTop;
+            desktopConfig.alwaysOnTop = nextVal;
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.setAlwaysOnTop(nextVal);
+            }
+            writeDesktopConfig({ alwaysOnTop: nextVal });
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: true, alwaysOnTop: nextVal }));
           } catch (_) {
             res.writeHead(400);
             res.end('Bad Request');
@@ -378,6 +407,9 @@ async function createWindow() {
   mainWindow.setMenuBarVisibility(false);
   if (desktopConfig.opacity < 1) {
     try { mainWindow.setOpacity(desktopConfig.opacity); } catch (_) {}
+  }
+  if (desktopConfig.alwaysOnTop) {
+    try { mainWindow.setAlwaysOnTop(true); } catch (_) {}
   }
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);

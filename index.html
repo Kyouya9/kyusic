@@ -1710,6 +1710,14 @@
       overflow-y: auto;
       min-height: 0;
     }
+
+    /* Dynamic Cover Glow (0% extra RAM, pure CSS gradient wash) */
+    body.dynamic-glow .content-scroll {
+      background-image: radial-gradient(ellipse 90% 280px at 50% -40px, color-mix(in srgb, var(--ng-glow, var(--ng-primary)) 22%, transparent), transparent 74%);
+    }
+    body.dynamic-glow #now-playing-panel {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--ng-glow, var(--ng-primary)) 20%, var(--ng-sidebar)) 0%, var(--ng-sidebar) 280px);
+    }
   </style>
 </head>
 <body>
@@ -1859,6 +1867,11 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="pin-top-btn" onclick="toggleAlwaysOnTop()" class="btn-outline hidden" title="Always on Top (Pin above windows)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+            <span class="hide-sm" data-i18n="btnPinTop">Pin</span>
+          </button>
+
           <button id="mini-toggle-btn" onclick="toggleMiniMode()" class="btn-outline" title="Mini Player Mode">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
             <span class="hide-sm" data-i18n="btnMiniView">Mini</span>
@@ -1940,6 +1953,9 @@
       <div class="np-header">
         <h3 class="np-header-title" data-i18n="npPanelTitle">Now Playing</h3>
         <div style="display:flex;align-items:center;gap:6px;">
+          <button id="mini-pin-btn" class="icon-btn hidden" onclick="toggleAlwaysOnTop()" title="Always on Top" aria-label="Pin above windows">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
           <button id="mini-expand-btn" class="btn-outline" onclick="toggleMiniMode(false)" style="padding:5px 10px;font-size:12px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span data-i18n="btnExpandView">Expand</span>
@@ -2474,6 +2490,54 @@
               </div>
               <input id="opacity-slider" type="range" min="35" max="100" step="1" value="100" class="nagham-range" style="--fill:100%;" oninput="onWindowOpacityInput(this.value, false)" onchange="onWindowOpacityInput(this.value, true)" aria-label="Window Opacity" />
             </div>
+
+            <!-- Always on Top (Kyusic Desktop only) -->
+            <button id="set-ontop-btn" onclick="toggleAlwaysOnTop()" class="settings-row hidden">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setOnTopTitle">Always on Top</span>
+                  <span class="settings-row-sub" data-i18n="setOnTopSub">Keep Kyusic pinned above games &amp; apps</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-ontop-pill" class="settings-pill mono">OFF</span>
+              </span>
+            </button>
+
+            <!-- Dynamic Cover Glow -->
+            <button id="set-glow-btn" onclick="toggleDynamicCoverGlow()" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setGlowTitle">Dynamic Cover Glow</span>
+                  <span class="settings-row-sub" data-i18n="setGlowSub">Match ambient glow to the playing song's cover art</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-glow-pill" class="settings-pill mono">OFF</span>
+              </span>
+            </button>
+
+            <!-- Hide Empty Sidebar Sections -->
+            <button id="set-clean-sidebar-btn" onclick="toggleHideEmptySections()" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setCleanSidebarTitle">Hide Empty Sections</span>
+                  <span class="settings-row-sub" data-i18n="setCleanSidebarSub">Auto-hide unused sidebar tabs with 0 songs</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-clean-sidebar-pill" class="settings-pill mono">OFF</span>
+              </span>
+            </button>
 
             <div class="settings-row is-static">
               <span class="settings-row-left">
@@ -3090,7 +3154,20 @@
         setShowLocalUiTitle: 'Show Local Upload Button in UI',
         setShowLocalUiSub: 'Pin Upload MP3 button in the main bar & Add modal',
         toastLocalUiOn: 'Local upload button shown in UI',
-        toastLocalUiOff: 'Local upload button moved to Settings only'
+        toastLocalUiOff: 'Local upload button moved to Settings only',
+        btnPinTop: 'Pin',
+        setOnTopTitle: 'Always on Top',
+        setOnTopSub: 'Keep Kyusic pinned above games & apps',
+        setGlowTitle: 'Dynamic Cover Glow',
+        setGlowSub: 'Match ambient glow to the playing song cover art',
+        setCleanSidebarTitle: 'Hide Empty Sections',
+        setCleanSidebarSub: 'Auto-hide unused sidebar tabs with 0 songs',
+        toastPinOn: 'Pinned above all windows 📌',
+        toastPinOff: 'Unpinned from top',
+        toastGlowOn: 'Dynamic Cover Glow ON',
+        toastGlowOff: 'Dynamic Cover Glow OFF',
+        toastCleanOn: 'Empty sidebar sections hidden',
+        toastCleanOff: 'All sidebar sections shown'
       },
       ar: {
         dir: 'rtl',
@@ -3366,7 +3443,20 @@
         setShowLocalUiTitle: 'إظهار زر رفع الملفات في الواجهة',
         setShowLocalUiSub: 'إظهار أو إخفاء زر Upload MP3 في الواجهة الرئيسية ونافذة الإضافة',
         toastLocalUiOn: 'تم إظهار زر رفع ملفات الجهاز في الواجهة',
-        toastLocalUiOff: 'تم إخفاء زر رفع الملفات من الواجهة (موجود في الإعدادات)'
+        toastLocalUiOff: 'تم إخفاء زر رفع الملفات من الواجهة (موجود في الإعدادات)',
+        btnPinTop: 'تثبيت',
+        setOnTopTitle: 'تثبيت فوق النوافذ (Always on Top)',
+        setOnTopSub: 'إبقاء Kyusic ظاهراً فوق الألعاب والبرامج',
+        setGlowTitle: 'توهّج بلون الغلاف (Dynamic Glow)',
+        setGlowSub: 'يتغيّر لون توهّج الواجهة تلقائياً حسب غلاف الأغنية',
+        setCleanSidebarTitle: 'إخفاء الأقسام الفاضية',
+        setCleanSidebarSub: 'إخفاء الأقسام اللي عدد أغانيها 0 من القائمة اليسار تلقائياً',
+        toastPinOn: 'تم تثبيت Kyusic فوق النوافذ 📌',
+        toastPinOff: 'تم إلغاء التثبيت',
+        toastGlowOn: 'تم تفعيل التوهّج الديناميكي للغلاف',
+        toastGlowOff: 'تم إيقاف التوهّج الديناميكي',
+        toastCleanOn: 'تم إخفاء الأقسام الفاضية',
+        toastCleanOff: 'تم إظهار كل الأقسام'
       }
     };
 
@@ -3689,7 +3779,9 @@
           volume: state.volume,
           eqGains: state.eqGains,
           smoothFade: state.smoothFade !== false,
-          showLocalUploadInUI: !!state.showLocalUploadInUI
+          showLocalUploadInUI: !!state.showLocalUploadInUI,
+          dynamicCoverGlow: !!state.dynamicCoverGlow,
+          hideEmptySections: !!state.hideEmptySections
         }));
       } catch (_) {}
     }
@@ -3714,6 +3806,8 @@
         if (Array.isArray(p.eqGains) && p.eqGains.length === 5) state.eqGains = p.eqGains;
         if (typeof p.smoothFade === 'boolean') state.smoothFade = p.smoothFade;
         if (typeof p.showLocalUploadInUI === 'boolean') state.showLocalUploadInUI = p.showLocalUploadInUI;
+        if (typeof p.dynamicCoverGlow === 'boolean') state.dynamicCoverGlow = p.dynamicCoverGlow;
+        if (typeof p.hideEmptySections === 'boolean') state.hideEmptySections = p.hideEmptySections;
         if (state.tracks.length > 0 && !state.tracks.some(t => t.id === state.currentTrackId)) {
           state.currentTrackId = state.tracks[0].id;
         }
@@ -4390,6 +4484,7 @@
       updateQueueBadge();
       updateMediaSession();
       loadMediaLyricsForCurrent();
+      updateDynamicCoverGlow();
     }
 
     function togglePlay() {
@@ -5196,8 +5291,22 @@
       const scCount = document.getElementById('count-soundcloud');
       if (scCount) scCount.textContent = state.tracks.filter(t => t.source === 'soundcloud').length;
 
+      const viewCounts = {
+        all: state.tracks.length,
+        favorites: state.favorites.length,
+        recent: state.tracks.filter(t => t.lastPlayedAt > 0).length,
+        top: state.tracks.filter(t => (t.playCount || 0) > 0).length,
+        local: state.tracks.filter(t => t.source === 'local').length,
+        youtube: state.tracks.filter(t => t.source === 'youtube').length,
+        url: state.tracks.filter(t => t.source === 'url').length,
+        spotify: state.tracks.filter(t => t.source === 'spotify').length,
+        soundcloud: state.tracks.filter(t => t.source === 'soundcloud').length
+      };
       document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === state.currentView);
+        const v = btn.dataset.view;
+        btn.classList.toggle('active', v === state.currentView);
+        const shouldHide = !!state.hideEmptySections && v !== 'all' && v !== state.currentView && (viewCounts[v] || 0) === 0;
+        btn.classList.toggle('hidden', shouldHide);
       });
 
       const plNav = document.getElementById('playlists-nav');
@@ -6465,6 +6574,41 @@
           opSlider.style.setProperty('--fill', ((pct - 35) / 65) * 100 + '%');
           opLbl.textContent = pct + '%';
         }
+        desktopAlwaysOnTop = !!cfg.alwaysOnTop;
+        ['pin-top-btn', 'mini-pin-btn', 'set-ontop-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+        syncAlwaysOnTopUI();
+      } catch (_) {}
+    }
+
+    let desktopAlwaysOnTop = false;
+
+    function syncAlwaysOnTopUI() {
+      const topPin = document.getElementById('pin-top-btn');
+      const miniPin = document.getElementById('mini-pin-btn');
+      const setRow = document.getElementById('set-ontop-btn');
+      const setPill = document.getElementById('set-ontop-pill');
+      if (topPin) topPin.classList.toggle('is-active', desktopAlwaysOnTop);
+      if (miniPin) miniPin.style.color = desktopAlwaysOnTop ? 'var(--ng-primary)' : '';
+      if (setRow) setRow.classList.toggle('is-active', desktopAlwaysOnTop);
+      if (setPill) {
+        setPill.textContent = desktopAlwaysOnTop ? 'ON' : 'OFF';
+        setPill.classList.toggle('is-on', desktopAlwaysOnTop);
+      }
+    }
+
+    async function toggleAlwaysOnTop() {
+      desktopAlwaysOnTop = !desktopAlwaysOnTop;
+      syncAlwaysOnTopUI();
+      try {
+        await fetch('/__desktop-ontop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alwaysOnTop: desktopAlwaysOnTop })
+        });
+        showToast(desktopAlwaysOnTop ? tr('toastPinOn') : tr('toastPinOff'));
       } catch (_) {}
     }
 
@@ -6787,7 +6931,106 @@
         localUiPill.classList.toggle('is-on', localUiOn);
       }
       if (localUiRow) localUiRow.classList.toggle('is-active', localUiOn);
+
+      const glowPill = document.getElementById('set-glow-pill');
+      const glowRow = document.getElementById('set-glow-btn');
+      const glowOn = !!state.dynamicCoverGlow;
+      if (glowPill) {
+        glowPill.textContent = glowOn ? 'ON' : 'OFF';
+        glowPill.classList.toggle('is-on', glowOn);
+      }
+      if (glowRow) glowRow.classList.toggle('is-active', glowOn);
+
+      const cleanPill = document.getElementById('set-clean-sidebar-pill');
+      const cleanRow = document.getElementById('set-clean-sidebar-btn');
+      const cleanOn = !!state.hideEmptySections;
+      if (cleanPill) {
+        cleanPill.textContent = cleanOn ? 'ON' : 'OFF';
+        cleanPill.classList.toggle('is-on', cleanOn);
+      }
+      if (cleanRow) cleanRow.classList.toggle('is-active', cleanOn);
     }
+
+    // Dynamic Cover Glow (extracts vibrant accent from cover art using 16x16 canvas, 0% extra RAM)
+    function updateDynamicCoverGlow() {
+      const enabled = !!state.dynamicCoverGlow;
+      document.body.classList.toggle('dynamic-glow', enabled);
+      if (!enabled) {
+        document.documentElement.style.removeProperty('--ng-glow');
+        return;
+      }
+      const t = getCurrentTrack();
+      if (!t) return;
+      const fallbackPalettes = ['#14b8a6', '#f59e0b', '#3b82f6', '#f43f5e', '#22c55e', '#0ea5e9'];
+      const fallbackColor = fallbackPalettes[Math.abs(t.artSeed || 1) % fallbackPalettes.length];
+      document.documentElement.style.setProperty('--ng-glow', fallbackColor);
+
+      const imgSrc = t.coverData || (t.source === 'youtube' && t.youtubeId ? `https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg` : null);
+      if (!imgSrc) return;
+      const img = new Image();
+      if (!imgSrc.startsWith('data:')) img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 16; cv.height = 16;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, 16, 16);
+          const data = ctx.getImageData(0, 0, 16, 16).data;
+          let rSum = 0, gSum = 0, bSum = 0, weightSum = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const sat = max > 0 ? (max - min) / max : 0;
+            const lum = (r + g + b) / 3;
+            if (lum < 25 || lum > 240) continue;
+            const w = 0.2 + sat * 2.5;
+            rSum += r * w; gSum += g * w; bSum += b * w; weightSum += w;
+          }
+          if (weightSum > 0 && state.dynamicCoverGlow && getCurrentTrack()?.id === t.id) {
+            const r = Math.min(255, Math.round(rSum / weightSum));
+            const g = Math.min(255, Math.round(gSum / weightSum));
+            const b = Math.min(255, Math.round(bSum / weightSum));
+            document.documentElement.style.setProperty('--ng-glow', `rgb(${r}, ${g}, ${b})`);
+          }
+        } catch (_) {}
+      };
+      img.src = imgSrc;
+    }
+
+    function toggleDynamicCoverGlow() {
+      state.dynamicCoverGlow = !state.dynamicCoverGlow;
+      saveState();
+      updateDynamicCoverGlow();
+      syncSettingsPills();
+      showToast(state.dynamicCoverGlow ? tr('toastGlowOn') : tr('toastGlowOff'));
+    }
+
+    function toggleHideEmptySections() {
+      state.hideEmptySections = !state.hideEmptySections;
+      saveState();
+      renderSidebar();
+      syncSettingsPills();
+      showToast(state.hideEmptySections ? tr('toastCleanOn') : tr('toastCleanOff'));
+    }
+
+    // Global Ctrl+V Paste-Anywhere Smart Link Importer
+    window.addEventListener('paste', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const text = (e.clipboardData?.getData('text') || '').trim();
+      if (!text || !detectSmartLinkType(text)) return;
+      e.preventDefault();
+      const urlInp = document.getElementById('smart-url-input');
+      const titleInp = document.getElementById('smart-title-input');
+      const artistInp = document.getElementById('smart-artist-input');
+      if (urlInp) {
+        urlInp.value = text;
+        if (titleInp) titleInp.value = '';
+        if (artistInp) artistInp.value = '';
+        updateSmartLinkBadge(text);
+        submitSmartLink({ preventDefault() {}, target: document.getElementById('add-panel-smart') || { reset() {} } });
+      }
+    });
 
     // =========================================================================
     // 13. ZERO-RAM POWER SUITE (A-B Loop, Smooth Fade, FX, Sort, Queue, Zen, Shortcuts)
@@ -7542,6 +7785,7 @@
     updateQueueBadge();
     applyLocalUploadUiVisibility();
     syncSettingsPills();
+    updateDynamicCoverGlow();
     ensureVisualizerLoop();
     setInterval(() => {
       if (state.isPlaying) {
