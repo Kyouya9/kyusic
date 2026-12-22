@@ -22,11 +22,11 @@ function readDesktopConfig() {
       hardwareAcceleration: !!parsed.hardwareAcceleration,
       opacity: op,
       alwaysOnTop: !!parsed.alwaysOnTop,
-      acrylicBlur: parsed.acrylicBlur !== undefined ? !!parsed.acrylicBlur : true
+      acrylicBlur: !!parsed.acrylicBlur
     };
   } catch (_) {
-    // Default OFF (0% GPU usage), 100% opacity, Always on Top OFF, Acrylic Blur ON
-    return { hardwareAcceleration: false, opacity: 1, alwaysOnTop: false, acrylicBlur: true };
+    // Default OFF (0% GPU usage), 100% opacity, Always on Top OFF, Acrylic Blur OFF
+    return { hardwareAcceleration: false, opacity: 1, alwaysOnTop: false, acrylicBlur: false };
   }
 }
 
@@ -202,7 +202,7 @@ function startLocalServer() {
             hardwareAcceleration: desktopConfig.hardwareAcceleration,
             opacity: desktopConfig.opacity,
             alwaysOnTop: desktopConfig.alwaysOnTop,
-            acrylicBlur: desktopConfig.acrylicBlur,
+            acrylicBlur: !!(desktopConfig.acrylicBlur && desktopConfig.hardwareAcceleration),
             spotifyExternalAuth: true
           }));
           return;
@@ -278,7 +278,7 @@ function startLocalServer() {
         return;
       }
 
-      // Live Windows 11 Acrylic Frosted-Glass Blur toggle (shows desktop behind with blur, keeps UI crisp)
+      // Windows 11 Acrylic Frosted-Glass Blur toggle (auto-enables GPU compositing and relaunches cleanly)
       if (urlPath === '/__desktop-blur' && req.method === 'POST') {
         let body = '';
         req.on('data', (chunk) => { body += chunk; });
@@ -286,25 +286,13 @@ function startLocalServer() {
           try {
             const data = JSON.parse(body || '{}');
             const nextVal = !!data.acrylicBlur;
-            desktopConfig.acrylicBlur = nextVal;
-            if (mainWindow && !mainWindow.isDestroyed()) {
-              try {
-                if (nextVal) {
-                  mainWindow.setBackgroundColor('#00000000');
-                  if (process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
-                    mainWindow.setBackgroundMaterial('acrylic');
-                  }
-                } else {
-                  if (process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
-                    mainWindow.setBackgroundMaterial('none');
-                  }
-                  mainWindow.setBackgroundColor('#0f1115');
-                }
-              } catch (_) {}
-            }
-            writeDesktopConfig({ acrylicBlur: nextVal });
+            writeDesktopConfig(nextVal ? { acrylicBlur: true, hardwareAcceleration: true } : { acrylicBlur: false });
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-            res.end(JSON.stringify({ ok: true, acrylicBlur: nextVal }));
+            res.end(JSON.stringify({ ok: true, restarting: true, acrylicBlur: nextVal }));
+            setTimeout(() => {
+              app.relaunch();
+              app.exit(0);
+            }, 250);
           } catch (_) {
             res.writeHead(400);
             res.end('Bad Request');
@@ -427,13 +415,14 @@ async function createWindow() {
   await syncRemoteUI();
   const port = await startLocalServer();
 
+  const useAcrylic = !!(desktopConfig.acrylicBlur && desktopConfig.hardwareAcceleration && process.platform === 'win32');
   const winOpts = {
     width: 1180,
     height: 760,
     minWidth: 420,
     minHeight: 560,
     title: 'Kyusic',
-    backgroundColor: desktopConfig.acrylicBlur ? '#00000000' : '#0f1115',
+    backgroundColor: useAcrylic ? '#00000000' : '#0f1115',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
@@ -441,13 +430,19 @@ async function createWindow() {
       nodeIntegration: false
     }
   };
-  if (desktopConfig.acrylicBlur && process.platform === 'win32') {
+  if (useAcrylic) {
     winOpts.backgroundMaterial = 'acrylic';
   }
-  mainWindow = new BrowserWindow(winOpts);
+  try {
+    mainWindow = new BrowserWindow(winOpts);
+  } catch (_) {
+    delete winOpts.backgroundMaterial;
+    winOpts.backgroundColor = '#0f1115';
+    mainWindow = new BrowserWindow(winOpts);
+  }
 
   mainWindow.setMenuBarVisibility(false);
-  if (desktopConfig.acrylicBlur && process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
+  if (useAcrylic && typeof mainWindow.setBackgroundMaterial === 'function') {
     try { mainWindow.setBackgroundMaterial('acrylic'); } catch (_) {}
   }
   if (desktopConfig.opacity < 1) {
