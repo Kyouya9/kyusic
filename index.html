@@ -1898,7 +1898,7 @@
             <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
             <button id="select-mode-btn" onclick="toggleSelectMode()" class="btn-outline" data-i18n="btnSelectMode">Select</button>
             <button onclick="openModal('album-modal')" class="btn-outline" data-i18n="addAlbumShort">+ Album</button>
-            <button onclick="document.getElementById('file-picker').click()" class="btn-outline" data-i18n="btnUploadMp3">Upload MP3</button>
+            <button id="header-upload-mp3-btn" onclick="document.getElementById('file-picker').click()" class="btn-outline hidden" data-i18n="btnUploadMp3">Upload MP3</button>
             <button onclick="playAllVisible()" class="btn-soft">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               <span data-i18n="btnPlayAll">Play All</span>
@@ -2127,105 +2127,47 @@
     </div>
   </div>
 
-  <!-- MODAL 1: Add Song -->
+  <!-- MODAL 1: Unified Smart Add Music -->
   <div id="add-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'add-modal')">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:480px;">
       <div class="modal-head">
         <h3 data-i18n="addModalTitle">Add Music to Your Library</h3>
         <button class="icon-btn" onclick="closeModal('add-modal')" aria-label="Close">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="tabs-bar">
-        <button data-addtab="local" onclick="switchAddTab('local')" class="add-tab active" data-i18n="tabLocal">Local Files</button>
-        <button data-addtab="youtube" onclick="switchAddTab('youtube')" class="add-tab" data-i18n="tabYoutube">YouTube Link</button>
-        <button data-addtab="spotify" onclick="switchAddTab('spotify')" class="add-tab">Spotify</button>
-        <button data-addtab="soundcloud" onclick="switchAddTab('soundcloud')" class="add-tab">SoundCloud</button>
-        <button data-addtab="url" onclick="switchAddTab('url')" class="add-tab" data-i18n="tabUrl">Direct Audio URL</button>
-      </div>
-      <div class="modal-body">
-        <div id="add-panel-local" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="dropzone" onclick="document.getElementById('file-picker').click()">
-            <div class="empty-icon" style="color:var(--ng-primary);">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="modal-body" style="gap:14px;">
+        <form id="add-panel-smart" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitSmartLink(event)">
+          <div class="form-field">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <label for="smart-url-input" data-i18n="smartUrlLabel">Paste any link (YouTube, SoundCloud, Spotify, or MP3)</label>
+              <span id="smart-detect-badge" class="settings-pill hidden" style="font-size:10.5px;"></span>
             </div>
-            <p style="margin:0;font-weight:700;" data-i18n="dropTitle">Click to pick audio files or drag them here</p>
-            <p class="hint-text" data-i18n="dropSub">Supports MP3, WAV, M4A, OGG, FLAC, AAC — select multiple files at once.</p>
+            <input id="smart-url-input" type="url" required placeholder="https://youtube.com/... or soundcloud.com/... or spotify.com/..." class="text-input" dir="ltr" oninput="updateSmartLinkBadge(this.value)" />
           </div>
-          <p class="hint-text" data-i18n="dropNote">Files are saved locally inside the app (IndexedDB) and work offline with full Equalizer &amp; Visualizer support.</p>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="smart-title-input" data-i18n="scTitleOptLabel">Song Title (auto-fetched if blank)</label>
+              <input id="smart-title-input" type="text" placeholder="Auto-filled" class="text-input" />
+            </div>
+            <div class="form-field">
+              <label for="smart-artist-input" data-i18n="artistLabel">Artist (optional)</label>
+              <input id="smart-artist-input" type="text" placeholder="Auto-filled" class="text-input" />
+            </div>
+          </div>
+
+          <button id="smart-submit-btn" type="submit" class="btn-primary btn-full" data-i18n="smartSubmitBtn">Add Song</button>
+          <p class="hint-text" style="margin:0;text-align:center;" data-i18n="smartHint">Kyusic automatically detects YouTube, SoundCloud, Spotify, or direct audio links and sorts them into the right section.</p>
+        </form>
+
+        <!-- Optional Local PC Upload section (shown only when enabled in Settings) -->
+        <div id="add-modal-local-wrap" class="hidden" style="border-top:1px solid var(--ng-border);padding-top:12px;">
+          <button type="button" onclick="document.getElementById('file-picker').click()" class="btn-outline btn-full" style="padding:10px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="btnUploadLocalModal">Upload Audio Files from PC</span>
+          </button>
         </div>
-
-        <form id="add-panel-youtube" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitYoutubeTrack(event)">
-          <div class="form-field">
-            <label for="yt-url-input" data-i18n="ytUrlLabel">YouTube or YouTube Music URL</label>
-            <input id="yt-url-input" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="text-input" dir="ltr" />
-          </div>
-          <div class="form-grid-2">
-            <div class="form-field">
-              <label for="yt-title-input" data-i18n="scTitleOptLabel">Song Title (auto-fetched if blank)</label>
-              <input id="yt-title-input" type="text" placeholder="Leave blank to auto-fill" class="text-input" />
-            </div>
-            <div class="form-field">
-              <label for="yt-artist-input" data-i18n="artistLabel">Artist (optional)</label>
-              <input id="yt-artist-input" type="text" placeholder="Auto-filled from YouTube" class="text-input" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary btn-full" data-i18n="ytSubmit">Add YouTube Song</button>
-        </form>
-
-        <form id="add-panel-spotify" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitSpotifyTrack(event)">
-          <div class="form-field">
-            <label for="sp-url-input" data-i18n="spUrlLabel">Spotify Song, Album, or Playlist URL</label>
-            <input id="sp-url-input" type="url" required placeholder="https://open.spotify.com/track/..." class="text-input" dir="ltr" />
-          </div>
-          <div class="form-grid-2">
-            <div class="form-field">
-              <label for="sp-title-input" data-i18n="songTitleLabel">Song Title</label>
-              <input id="sp-title-input" type="text" required placeholder="e.g. Starboy" class="text-input" />
-            </div>
-            <div class="form-field">
-              <label for="sp-artist-input" data-i18n="artistLabel">Artist (optional)</label>
-              <input id="sp-artist-input" type="text" placeholder="e.g. The Weeknd" class="text-input" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary btn-full" data-i18n="spSubmit">Add from Spotify</button>
-        </form>
-
-        <form id="add-panel-soundcloud" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitSoundCloudTrack(event)">
-          <div class="form-field">
-            <label for="sc-url-input" data-i18n="scUrlLabel">SoundCloud Song, Album, or Playlist URL</label>
-            <input id="sc-url-input" type="url" required placeholder="https://soundcloud.com/artist/track" class="text-input" dir="ltr" />
-          </div>
-          <div class="form-grid-2">
-            <div class="form-field">
-              <label for="sc-title-input" data-i18n="scTitleOptLabel">Song Title (auto-fetched if blank)</label>
-              <input id="sc-title-input" type="text" placeholder="Leave blank to auto-fill" class="text-input" />
-            </div>
-            <div class="form-field">
-              <label for="sc-artist-input" data-i18n="artistLabel">Artist (optional)</label>
-              <input id="sc-artist-input" type="text" placeholder="Auto-filled from SoundCloud" class="text-input" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary btn-full" data-i18n="scSubmit">Add from SoundCloud</button>
-        </form>
-
-        <form id="add-panel-url" class="hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="submitUrlTrack(event)">
-          <div class="form-field">
-            <label for="direct-url-input" data-i18n="directUrlLabel">Direct Audio or Radio Stream URL (MP3 / OGG / WAV)</label>
-            <input id="direct-url-input" type="url" required placeholder="https://example.com/song.mp3" class="text-input" dir="ltr" />
-          </div>
-          <div class="form-grid-2">
-            <div class="form-field">
-              <label for="direct-title-input" data-i18n="directTitleLabel">Track / Stream Title</label>
-              <input id="direct-title-input" type="text" required placeholder="Track title" class="text-input" />
-            </div>
-            <div class="form-field">
-              <label for="direct-artist-input" data-i18n="artistLabel">Artist (optional)</label>
-              <input id="direct-artist-input" type="text" placeholder="Artist name" class="text-input" />
-            </div>
-          </div>
-          <button type="submit" class="btn-primary btn-full" data-i18n="directSubmit">Add Audio URL</button>
-        </form>
       </div>
     </div>
   </div>
@@ -2623,6 +2565,36 @@
         <div class="settings-group">
           <p class="settings-group-title" data-i18n="setGrpBackup">Library &amp; Backup</p>
           <div class="settings-card">
+            <button onclick="closeModal('settings-modal'); document.getElementById('file-picker').click();" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setUploadLocalTitle">Upload Local Audio Files (PC)</span>
+                  <span class="settings-row-sub" data-i18n="setUploadLocalSub">Import MP3, WAV, FLAC, or OGG files from your device</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span class="settings-chevron">›</span>
+              </span>
+            </button>
+
+            <button id="set-local-ui-btn" onclick="toggleShowLocalUploadInUI()" class="settings-row">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setShowLocalUiTitle">Show Local Upload Button in UI</span>
+                  <span class="settings-row-sub" data-i18n="setShowLocalUiSub">Pin Upload MP3 button in the main bar &amp; Add modal</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-local-ui-pill" class="settings-pill mono">OFF</span>
+              </span>
+            </button>
+
             <button onclick="closeModal('settings-modal'); openModal('stats-modal');" class="settings-row">
               <span class="settings-row-left">
                 <span class="settings-row-icon">
@@ -3108,7 +3080,17 @@
         scTitleOptLabel: 'Song Title (auto-fetched if blank)',
         scSubmit: 'Add from SoundCloud',
         toastScInvalid: 'Invalid SoundCloud URL (use a soundcloud.com link)',
-        toastScAdded: 'Added from SoundCloud'
+        toastScAdded: 'Added from SoundCloud',
+        smartUrlLabel: 'Paste any link (YouTube, SoundCloud, Spotify, or MP3)',
+        smartSubmitBtn: 'Add Song',
+        smartHint: 'Kyusic automatically detects YouTube, SoundCloud, Spotify, or direct audio links and sorts them into the right section.',
+        btnUploadLocalModal: 'Upload Audio Files from PC',
+        setUploadLocalTitle: 'Upload Local Audio Files (PC)',
+        setUploadLocalSub: 'Import MP3, WAV, FLAC, or OGG files from your device',
+        setShowLocalUiTitle: 'Show Local Upload Button in UI',
+        setShowLocalUiSub: 'Pin Upload MP3 button in the main bar & Add modal',
+        toastLocalUiOn: 'Local upload button shown in UI',
+        toastLocalUiOff: 'Local upload button moved to Settings only'
       },
       ar: {
         dir: 'rtl',
@@ -3374,7 +3356,17 @@
         scTitleOptLabel: 'اسم الأغنية (يُجلب تلقائياً إذا تركته فاضي)',
         scSubmit: 'إضافة من SoundCloud',
         toastScInvalid: 'رابط SoundCloud غير صالح (استخدم رابط soundcloud.com)',
-        toastScAdded: 'تمت الإضافة من SoundCloud'
+        toastScAdded: 'تمت الإضافة من SoundCloud',
+        smartUrlLabel: 'الصق أي رابط (YouTube أو SoundCloud أو Spotify أو MP3)',
+        smartSubmitBtn: 'إضافة الأغنية',
+        smartHint: 'يتعرّف Kyusic تلقائياً على نوع الرابط (YouTube أو SoundCloud أو Spotify أو رابط صوت) ويرتّبه في قسمه الصحيح لحاله.',
+        btnUploadLocalModal: 'رفع ملفات صوتية من الجهاز (PC)',
+        setUploadLocalTitle: 'رفع ملفات صوتية من الجهاز (PC)',
+        setUploadLocalSub: 'إضافة ملفات MP3 أو WAV أو FLAC أو OGG من كمبيوترك',
+        setShowLocalUiTitle: 'إظهار زر رفع الملفات في الواجهة',
+        setShowLocalUiSub: 'إظهار أو إخفاء زر Upload MP3 في الواجهة الرئيسية ونافذة الإضافة',
+        toastLocalUiOn: 'تم إظهار زر رفع ملفات الجهاز في الواجهة',
+        toastLocalUiOff: 'تم إخفاء زر رفع الملفات من الواجهة (موجود في الإعدادات)'
       }
     };
 
@@ -3696,7 +3688,8 @@
           repeatMode: state.repeatMode,
           volume: state.volume,
           eqGains: state.eqGains,
-          smoothFade: state.smoothFade !== false
+          smoothFade: state.smoothFade !== false,
+          showLocalUploadInUI: !!state.showLocalUploadInUI
         }));
       } catch (_) {}
     }
@@ -3720,6 +3713,7 @@
         if (typeof p.volume === 'number') state.volume = p.volume;
         if (Array.isArray(p.eqGains) && p.eqGains.length === 5) state.eqGains = p.eqGains;
         if (typeof p.smoothFade === 'boolean') state.smoothFade = p.smoothFade;
+        if (typeof p.showLocalUploadInUI === 'boolean') state.showLocalUploadInUI = p.showLocalUploadInUI;
         if (state.tracks.length > 0 && !state.tracks.some(t => t.id === state.currentTrackId)) {
           state.currentTrackId = state.tracks[0].id;
         }
@@ -5473,9 +5467,224 @@
       reader.readAsDataURL(file);
     });
 
-    function switchAddTab(tab) {
-      ['local', 'youtube', 'spotify', 'soundcloud', 'url'].forEach(k => document.getElementById(`add-panel-${k}`).classList.toggle('hidden', k !== tab));
-      document.querySelectorAll('.add-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.addtab === tab));
+    function switchAddTab() {
+      const inp = document.getElementById('smart-url-input');
+      if (inp) setTimeout(() => inp.focus(), 25);
+    }
+
+    function detectSmartLinkType(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return null;
+      if (extractYoutubeId(url)) return { type: 'youtube', label: '✓ YouTube' };
+      if (/youtube\.com|youtu\.be/i.test(url) && extractYoutubePlaylistId(url)) return { type: 'youtube_playlist', label: '✓ YouTube Playlist' };
+      if (/^https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(url)) return { type: 'soundcloud', label: '✓ SoundCloud' };
+      if (parseSpotifyUrl(url)) return { type: 'spotify', label: '✓ Spotify' };
+      if (/^https?:\/\/.+/i.test(url)) return { type: 'url', label: '✓ Audio URL' };
+      return null;
+    }
+
+    function updateSmartLinkBadge(val) {
+      const badge = document.getElementById('smart-detect-badge');
+      if (!badge) return;
+      const detected = detectSmartLinkType(val);
+      if (!detected) {
+        badge.classList.add('hidden');
+        badge.classList.remove('is-on');
+        return;
+      }
+      badge.textContent = detected.label;
+      badge.classList.remove('hidden');
+      badge.classList.add('is-on');
+    }
+
+    async function submitSmartLink(e) {
+      e.preventDefault();
+      const rawUrl = (document.getElementById('smart-url-input').value || '').trim();
+      let title = (document.getElementById('smart-title-input').value || '').trim();
+      let artist = (document.getElementById('smart-artist-input').value || '').trim();
+      const detected = detectSmartLinkType(rawUrl);
+      if (!detected) { showToast(tr('toastInvalidYt')); return; }
+
+      const submitBtn = document.getElementById('smart-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (detected.type === 'youtube') {
+          const ytId = extractYoutubeId(rawUrl);
+          const existing = state.tracks.find(t => t.source === 'youtube' && t.youtubeId === ytId);
+          if (existing) { closeModal('add-modal'); showToast(tr('toastDuplicate')); playTrack(existing.id, true); return; }
+          if (!title || !artist) {
+            try {
+              const r = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + ytId)}&format=json`);
+              if (r.ok) {
+                const info = await r.json();
+                if (!title && info.title) title = info.title.trim();
+                if (!artist && info.author_name) artist = info.author_name.replace(/\s*-\s*Topic$/i, '').trim();
+              }
+            } catch (_) {}
+          }
+          const track = {
+            id: 'yt-' + Date.now(),
+            title: title || 'YouTube Song',
+            artist: artist || 'YouTube',
+            source: 'youtube',
+            youtubeId: ytId,
+            duration: 0,
+            artSeed: Math.floor(Math.random() * 100) + 10
+          };
+          state.tracks.unshift(track);
+          saveState();
+          e.target.reset();
+          updateSmartLinkBadge('');
+          closeModal('add-modal');
+          showToast(tr('toastYtAdded'));
+          playTrack(track.id, true);
+          return;
+        }
+
+        if (detected.type === 'youtube_playlist') {
+          const listId = extractYoutubePlaylistId(rawUrl);
+          const existing = state.tracks.find(t => t.source === 'youtube' && t.youtubePlaylistId === listId);
+          if (existing) { closeModal('add-modal'); showToast(tr('toastDuplicate')); playTrack(existing.id, true); return; }
+          const track = {
+            id: 'ytpl-' + Date.now(),
+            title: title || 'YouTube Playlist',
+            artist: artist || 'YouTube',
+            source: 'youtube',
+            youtubePlaylistId: listId,
+            duration: 0,
+            artSeed: Math.floor(Math.random() * 100) + 15
+          };
+          state.tracks.unshift(track);
+          saveState();
+          e.target.reset();
+          updateSmartLinkBadge('');
+          closeModal('add-modal');
+          showToast(tr('toastYtAdded'));
+          playTrack(track.id, true);
+          return;
+        }
+
+        if (detected.type === 'soundcloud') {
+          const existing = state.tracks.find(t => t.source === 'soundcloud' && t.soundcloudUrl === rawUrl);
+          if (existing) { closeModal('add-modal'); showToast(tr('toastDuplicate')); playTrack(existing.id, true); return; }
+          let coverData;
+          try {
+            const r = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(rawUrl)}`);
+            if (r.ok) {
+              const info = await r.json();
+              if (!title && info.title) title = info.title.replace(/\s+by\s+[^-]+$/i, '').trim();
+              if (!artist && info.author_name) artist = info.author_name.trim();
+              if (info.thumbnail_url) coverData = info.thumbnail_url;
+            }
+          } catch (_) {}
+          if (!title) {
+            try {
+              const u = new URL(rawUrl);
+              const segs = u.pathname.split('/').filter(Boolean);
+              title = decodeURIComponent((segs[segs.length - 1] || 'SoundCloud Track').replace(/[-_]+/g, ' '));
+              if (!artist && segs.length >= 2) artist = decodeURIComponent(segs[0].replace(/[-_]+/g, ' '));
+            } catch (_) { title = 'SoundCloud Track'; }
+          }
+          const track = {
+            id: 'sc-' + Date.now(),
+            title,
+            artist: artist || 'SoundCloud',
+            source: 'soundcloud',
+            soundcloudUrl: rawUrl,
+            coverData: coverData || undefined,
+            duration: 0,
+            artSeed: Math.floor(Math.random() * 100) + 35
+          };
+          state.tracks.unshift(track);
+          saveState();
+          e.target.reset();
+          updateSmartLinkBadge('');
+          closeModal('add-modal');
+          showToast(tr('toastScAdded'));
+          playTrack(track.id, true);
+          return;
+        }
+
+        if (detected.type === 'spotify') {
+          const parsed = parseSpotifyUrl(rawUrl);
+          const existing = state.tracks.find(t => t.source === 'spotify' && t.spotifyId === parsed.id && t.spotifyType === parsed.type);
+          if (existing) { closeModal('add-modal'); showToast(tr('toastDuplicate')); playTrack(existing.id, true); return; }
+          let coverData;
+          try {
+            const r = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(rawUrl)}`);
+            if (r.ok) {
+              const info = await r.json();
+              if (!title && info.title) title = info.title.trim();
+              if (info.thumbnail_url) coverData = info.thumbnail_url;
+            }
+          } catch (_) {}
+          const track = {
+            id: 'sp-' + Date.now(),
+            title: title || 'Spotify Track',
+            artist: artist || 'Spotify',
+            source: 'spotify',
+            spotifyType: parsed.type,
+            spotifyId: parsed.id,
+            coverData: coverData || undefined,
+            duration: 0,
+            artSeed: Math.floor(Math.random() * 100) + 30
+          };
+          state.tracks.unshift(track);
+          saveState();
+          e.target.reset();
+          updateSmartLinkBadge('');
+          closeModal('add-modal');
+          showToast(tr('toastSpAdded'));
+          playTrack(track.id, true);
+          return;
+        }
+
+        // Direct Audio URL
+        const existing = state.tracks.find(t => t.source === 'url' && t.url === rawUrl);
+        if (existing) { closeModal('add-modal'); showToast(tr('toastDuplicate')); playTrack(existing.id, true); return; }
+        if (!title) {
+          try {
+            const u = new URL(rawUrl);
+            const last = u.pathname.split('/').filter(Boolean).pop() || 'Audio Stream';
+            title = decodeURIComponent(last.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '));
+          } catch (_) { title = 'Audio Stream'; }
+        }
+        const track = {
+          id: 'url-' + Date.now(),
+          title,
+          artist: artist || tr('srcUrl'),
+          source: 'url',
+          url: rawUrl,
+          duration: 0,
+          artSeed: Math.floor(Math.random() * 100) + 20
+        };
+        state.tracks.unshift(track);
+        saveState();
+        e.target.reset();
+        updateSmartLinkBadge('');
+        closeModal('add-modal');
+        showToast(tr('toastUrlAdded'));
+        playTrack(track.id, true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function applyLocalUploadUiVisibility() {
+      const show = !!state.showLocalUploadInUI;
+      const hdrBtn = document.getElementById('header-upload-mp3-btn');
+      const modalWrap = document.getElementById('add-modal-local-wrap');
+      if (hdrBtn) hdrBtn.classList.toggle('hidden', !show);
+      if (modalWrap) modalWrap.classList.toggle('hidden', !show);
+    }
+
+    function toggleShowLocalUploadInUI() {
+      state.showLocalUploadInUI = !state.showLocalUploadInUI;
+      saveState();
+      applyLocalUploadUiVisibility();
+      syncSettingsPills();
+      showToast(state.showLocalUploadInUI ? tr('toastLocalUiOn') : tr('toastLocalUiOff'));
     }
 
     async function submitSoundCloudTrack(e) {
@@ -6569,6 +6778,15 @@
         fadePill.classList.toggle('is-on', fadeOn);
       }
       if (fadeRow) fadeRow.classList.toggle('is-active', fadeOn);
+
+      const localUiPill = document.getElementById('set-local-ui-pill');
+      const localUiRow = document.getElementById('set-local-ui-btn');
+      const localUiOn = !!state.showLocalUploadInUI;
+      if (localUiPill) {
+        localUiPill.textContent = localUiOn ? 'ON' : 'OFF';
+        localUiPill.classList.toggle('is-on', localUiOn);
+      }
+      if (localUiRow) localUiRow.classList.toggle('is-active', localUiOn);
     }
 
     // =========================================================================
@@ -7322,6 +7540,7 @@
     initMediaSessionHandlers();
     updateMediaSession();
     updateQueueBadge();
+    applyLocalUploadUiVisibility();
     syncSettingsPills();
     ensureVisualizerLoop();
     setInterval(() => {
