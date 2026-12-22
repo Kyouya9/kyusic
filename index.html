@@ -1848,6 +1848,34 @@
     body.cover-bg-on .track-list-card {
       background-color: color-mix(in srgb, var(--ng-card) 58%, transparent);
     }
+
+    /* Windows 11 Native Acrylic Frosted-Glass Blur (RustyFiles-style: desktop blurs behind, UI stays 100% crisp) */
+    html:has(body.acrylic-blur-on),
+    body.acrylic-blur-on {
+      background: transparent !important;
+    }
+    body.acrylic-blur-on #app-shell {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+    }
+    body.acrylic-blur-on .main-col,
+    body.acrylic-blur-on .content-scroll {
+      background-color: color-mix(in srgb, var(--ng-bg) 30%, transparent);
+    }
+    body.acrylic-blur-on #sidebar,
+    body.acrylic-blur-on #now-playing-panel,
+    body.acrylic-blur-on .topbar,
+    body.acrylic-blur-on .player-bar {
+      background-color: color-mix(in srgb, var(--ng-sidebar) 46%, transparent);
+    }
+    body.acrylic-blur-on .hero-card,
+    body.acrylic-blur-on .track-list-card {
+      background-color: color-mix(in srgb, var(--ng-card) 46%, transparent);
+    }
+    body.acrylic-blur-on.cover-bg-on #ambient-cover-bg {
+      opacity: 0.28;
+    }
   </style>
 </head>
 <body>
@@ -2633,6 +2661,22 @@
               </span>
             </button>
 
+            <!-- Frosted Glass Blur (Windows 11 Acrylic — Kyusic Desktop only) -->
+            <button id="set-acrylic-btn" onclick="toggleAcrylicBlur()" class="settings-row hidden">
+              <span class="settings-row-left">
+                <span class="settings-row-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18" opacity="0.45"/></svg>
+                </span>
+                <span class="settings-row-meta">
+                  <span class="settings-row-title" data-i18n="setAcrylicTitle">Frosted Glass Blur (Acrylic)</span>
+                  <span class="settings-row-sub" data-i18n="setAcrylicSub">Show desktop behind window with blur while keeping UI 100% crisp</span>
+                </span>
+              </span>
+              <span class="settings-row-right">
+                <span id="set-acrylic-pill" class="settings-pill mono">ON</span>
+              </span>
+            </button>
+
             <!-- Window Opacity Slider (Kyusic Desktop only, 0% GPU / 0% extra RAM) -->
             <div id="opacity-setting-row" class="settings-row is-static hidden" style="flex-direction:column;align-items:stretch;gap:9px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -3330,6 +3374,10 @@
         btnPinTop: 'Pin',
         setOnTopTitle: 'Always on Top',
         setOnTopSub: 'Keep Kyusic pinned above games & apps',
+        setAcrylicTitle: 'Frosted Glass Blur (Acrylic)',
+        setAcrylicSub: 'Show desktop behind window with blur while keeping UI 100% crisp',
+        toastAcrylicOn: 'Frosted glass blur enabled',
+        toastAcrylicOff: 'Frosted glass blur disabled',
         setCoverBgTitle: 'Cover Art Background',
         setCoverBgSub: 'Show playing song cover softly behind the app',
         toastCoverBgOn: 'Cover art background enabled',
@@ -3636,6 +3684,10 @@
         btnPinTop: 'تثبيت',
         setOnTopTitle: 'تثبيت فوق النوافذ (Always on Top)',
         setOnTopSub: 'إبقاء Kyusic ظاهراً فوق الألعاب والبرامج',
+        setAcrylicTitle: 'بلور زجاجي خلفي (Acrylic Blur)',
+        setAcrylicSub: 'يُظهر ما خلف النافذة ببلور ناعم مع بقاء النصوص والأزرار واضحة 100%',
+        toastAcrylicOn: 'تم تفعيل البلور الزجاجي الخلفي',
+        toastAcrylicOff: 'تم إيقاف البلور الزجاجي الخلفي',
         setCoverBgTitle: 'صورة الأغنية كخلفية شفافة',
         setCoverBgSub: 'عرض غلاف الأغنية الشغالة خلف التطبيق بشكل ناعم وشفاف',
         toastCoverBgOn: 'تم تفعيل خلفية صورة الأغنية',
@@ -6946,6 +6998,38 @@
           opSlider.style.setProperty('--fill', ((pct - 35) / 65) * 100 + '%');
           opLbl.textContent = pct + '%';
         }
+        if (typeof cfg.acrylicBlur === 'boolean') {
+          desktopAcrylicBlur = cfg.acrylicBlur;
+          const blurRow = document.getElementById('set-acrylic-btn');
+          if (blurRow) blurRow.classList.remove('hidden');
+          syncAcrylicUI();
+        }
+      } catch (_) {}
+    }
+
+    let desktopAcrylicBlur = false;
+
+    function syncAcrylicUI() {
+      document.body.classList.toggle('acrylic-blur-on', desktopAcrylicBlur);
+      const row = document.getElementById('set-acrylic-btn');
+      const pill = document.getElementById('set-acrylic-pill');
+      if (row) row.classList.toggle('is-active', desktopAcrylicBlur);
+      if (pill) {
+        pill.textContent = desktopAcrylicBlur ? 'ON' : 'OFF';
+        pill.classList.toggle('is-on', desktopAcrylicBlur);
+      }
+    }
+
+    async function toggleAcrylicBlur() {
+      desktopAcrylicBlur = !desktopAcrylicBlur;
+      syncAcrylicUI();
+      try {
+        await fetch('/__desktop-blur', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acrylicBlur: desktopAcrylicBlur })
+        });
+        showToast(desktopAcrylicBlur ? tr('toastAcrylicOn') : tr('toastAcrylicOff'));
       } catch (_) {}
     }
 

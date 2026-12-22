@@ -21,11 +21,12 @@ function readDesktopConfig() {
     return {
       hardwareAcceleration: !!parsed.hardwareAcceleration,
       opacity: op,
-      alwaysOnTop: !!parsed.alwaysOnTop
+      alwaysOnTop: !!parsed.alwaysOnTop,
+      acrylicBlur: parsed.acrylicBlur !== undefined ? !!parsed.acrylicBlur : true
     };
   } catch (_) {
-    // Default OFF (0% GPU usage), 100% opacity, Always on Top OFF
-    return { hardwareAcceleration: false, opacity: 1, alwaysOnTop: false };
+    // Default OFF (0% GPU usage), 100% opacity, Always on Top OFF, Acrylic Blur ON
+    return { hardwareAcceleration: false, opacity: 1, alwaysOnTop: false, acrylicBlur: true };
   }
 }
 
@@ -35,7 +36,8 @@ function writeDesktopConfig(cfg) {
     const next = {
       hardwareAcceleration: cfg.hardwareAcceleration !== undefined ? !!cfg.hardwareAcceleration : cur.hardwareAcceleration,
       opacity: typeof cfg.opacity === 'number' && isFinite(cfg.opacity) ? Math.max(0.35, Math.min(1, cfg.opacity)) : cur.opacity,
-      alwaysOnTop: cfg.alwaysOnTop !== undefined ? !!cfg.alwaysOnTop : cur.alwaysOnTop
+      alwaysOnTop: cfg.alwaysOnTop !== undefined ? !!cfg.alwaysOnTop : cur.alwaysOnTop,
+      acrylicBlur: cfg.acrylicBlur !== undefined ? !!cfg.acrylicBlur : cur.acrylicBlur
     };
     fs.writeFileSync(getConfigPath(), JSON.stringify(next), 'utf8');
   } catch (_) {}
@@ -200,6 +202,7 @@ function startLocalServer() {
             hardwareAcceleration: desktopConfig.hardwareAcceleration,
             opacity: desktopConfig.opacity,
             alwaysOnTop: desktopConfig.alwaysOnTop,
+            acrylicBlur: desktopConfig.acrylicBlur,
             spotifyExternalAuth: true
           }));
           return;
@@ -267,6 +270,41 @@ function startLocalServer() {
             writeDesktopConfig({ alwaysOnTop: nextVal });
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
             res.end(JSON.stringify({ ok: true, alwaysOnTop: nextVal }));
+          } catch (_) {
+            res.writeHead(400);
+            res.end('Bad Request');
+          }
+        });
+        return;
+      }
+
+      // Live Windows 11 Acrylic Frosted-Glass Blur toggle (shows desktop behind with blur, keeps UI crisp)
+      if (urlPath === '/__desktop-blur' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(body || '{}');
+            const nextVal = !!data.acrylicBlur;
+            desktopConfig.acrylicBlur = nextVal;
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              try {
+                if (nextVal) {
+                  mainWindow.setBackgroundColor('#00000000');
+                  if (process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
+                    mainWindow.setBackgroundMaterial('acrylic');
+                  }
+                } else {
+                  if (process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
+                    mainWindow.setBackgroundMaterial('none');
+                  }
+                  mainWindow.setBackgroundColor('#0f1115');
+                }
+              } catch (_) {}
+            }
+            writeDesktopConfig({ acrylicBlur: nextVal });
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ ok: true, acrylicBlur: nextVal }));
           } catch (_) {
             res.writeHead(400);
             res.end('Bad Request');
@@ -389,22 +427,29 @@ async function createWindow() {
   await syncRemoteUI();
   const port = await startLocalServer();
 
-  mainWindow = new BrowserWindow({
+  const winOpts = {
     width: 1180,
     height: 760,
     minWidth: 420,
     minHeight: 560,
     title: 'Kyusic',
-    backgroundColor: '#0f1115',
+    backgroundColor: desktopConfig.acrylicBlur ? '#00000000' : '#0f1115',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false
     }
-  });
+  };
+  if (desktopConfig.acrylicBlur && process.platform === 'win32') {
+    winOpts.backgroundMaterial = 'acrylic';
+  }
+  mainWindow = new BrowserWindow(winOpts);
 
   mainWindow.setMenuBarVisibility(false);
+  if (desktopConfig.acrylicBlur && process.platform === 'win32' && typeof mainWindow.setBackgroundMaterial === 'function') {
+    try { mainWindow.setBackgroundMaterial('acrylic'); } catch (_) {}
+  }
   if (desktopConfig.opacity < 1) {
     try { mainWindow.setOpacity(desktopConfig.opacity); } catch (_) {}
   }
