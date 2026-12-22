@@ -1901,6 +1901,7 @@
               <option value="duration" data-i18n="sortDuration">Duration</option>
               <option value="plays" data-i18n="sortPlays">Most Played</option>
             </select>
+            <button id="edit-playlist-btn" onclick="openEditPlaylist()" class="btn-outline hidden" data-i18n="btnEditAlbum">Edit</button>
             <button id="fav-playlist-btn" onclick="toggleCurrentPlaylistFavorite()" class="btn-outline hidden" data-i18n="btnFavAlbum">★ Favorite Album</button>
             <button id="share-playlist-btn" onclick="shareCurrentPlaylist()" class="btn-outline hidden" data-i18n="btnSharePlaylist">Share</button>
             <button id="delete-playlist-btn" onclick="deleteCurrentPlaylist()" class="btn-outline hidden" style="color:var(--ng-danger);" data-i18n="btnDeletePlaylist">Delete Playlist</button>
@@ -2250,6 +2251,34 @@
           <input id="playlist-name-input" type="text" required maxlength="40" placeholder="e.g. Late Night Drive, Chill..." class="text-input" />
         </div>
         <button type="submit" class="btn-primary btn-full" data-i18n="plCreateBtn">Create Playlist</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4B: Edit Album / Playlist -->
+  <div id="edit-playlist-modal" class="modal-backdrop hidden" onclick="backdropClose(event, 'edit-playlist-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 data-i18n="editAlbumTitle">Edit Album / Playlist</h3>
+        <button class="icon-btn" onclick="closeModal('edit-playlist-modal')" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" onsubmit="saveEditPlaylist(event)">
+        <div class="form-field">
+          <label for="edit-pl-name-input" data-i18n="editAlbumNameLabel">Album Name</label>
+          <input id="edit-pl-name-input" type="text" required maxlength="50" class="text-input" />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ng-text);cursor:pointer;">
+          <input id="edit-pl-fav-cb" type="checkbox" style="accent-color:var(--ng-primary);width:15px;height:15px;" />
+          <span data-i18n="editAlbumFavLabel">Pin as Favorite Album ★</span>
+        </label>
+        <div class="form-field">
+          <label for="edit-pl-filter-input" data-i18n="editAlbumSongsLabel">Songs in Album (check to include, uncheck to remove)</label>
+          <input id="edit-pl-filter-input" type="search" data-i18n-placeholder="editAlbumSearchPh" placeholder="Filter songs..." class="text-input" oninput="renderEditPlaylistTracks(this.value)" />
+        </div>
+        <div id="edit-pl-tracks-list" class="assign-list" style="max-height:240px;overflow-y:auto;"></div>
+        <button type="submit" class="btn-primary btn-full" data-i18n="editAlbumSaveBtn">Save Changes</button>
       </form>
     </div>
   </div>
@@ -2877,6 +2906,17 @@
         ytOpenExt: 'Open on YouTube ↗',
         ytHint: 'If a video blocks embedded playback, click "Open on YouTube ↗" or add local audio files for full EQ control.',
         btnDeletePlaylist: 'Delete Playlist',
+        btnEditAlbum: 'Edit',
+        menuEditAlbum: 'Edit Album',
+        menuShareAlbum: 'Share Album',
+        menuDeleteAlbum: 'Delete Album',
+        editAlbumTitle: 'Edit Album / Playlist',
+        editAlbumNameLabel: 'Album Name',
+        editAlbumFavLabel: 'Pin as Favorite Album ★',
+        editAlbumSongsLabel: 'Songs in Album (check to include, uncheck to remove)',
+        editAlbumSearchPh: 'Filter songs...',
+        editAlbumSaveBtn: 'Save Changes',
+        toastAlbumUpdated: (n) => `Updated "${n}"`,
         btnUploadMp3: 'Upload MP3',
         btnPlayAll: 'Play All',
         emptyHint: 'Upload local audio files, paste a YouTube link, or add a direct audio URL.',
@@ -3172,6 +3212,17 @@
         ytOpenExt: 'فتح في يوتيوب ↗',
         ytHint: 'إذا منع الفيديو التشغيل المدمج، اضغط «فتح في يوتيوب ↗» أو استخدم ملفات جهازك للتحكم بالمعادل.',
         btnDeletePlaylist: 'حذف القائمة',
+        btnEditAlbum: 'تعديل',
+        menuEditAlbum: 'تعديل الألبوم',
+        menuShareAlbum: 'مشاركة الألبوم',
+        menuDeleteAlbum: 'حذف الألبوم',
+        editAlbumTitle: 'تعديل الألبوم / القائمة',
+        editAlbumNameLabel: 'اسم الألبوم',
+        editAlbumFavLabel: 'تثبيت في الألبومات المفضلة ★',
+        editAlbumSongsLabel: 'الأغاني داخل الألبوم (ضع صح للإضافة أو شيل الصح للإزالة)',
+        editAlbumSearchPh: 'ابحث عن أغنية...',
+        editAlbumSaveBtn: 'حفظ التعديلات',
+        toastAlbumUpdated: (n) => `تم تحديث الألبوم «${n}»`,
         btnUploadMp3: 'رفع ملفات MP3',
         btnPlayAll: 'تشغيل الكل',
         emptyHint: 'ارفع ملفات صوتية من جهازك، أو الصق رابط يوتيوب أو رابط بث مباشر.',
@@ -4933,11 +4984,12 @@
       showToast(tr('toastPlCreated')(name));
     }
 
-    function deleteCurrentPlaylist() {
-      if (!state.currentView.startsWith('pl-')) return;
-      const pl = state.playlists.find(p => p.id === state.currentView);
-      state.playlists = state.playlists.filter(p => p.id !== state.currentView);
-      state.currentView = 'all';
+    function deleteCurrentPlaylist(targetPlId) {
+      const pid = targetPlId || state.currentView;
+      if (!pid || !pid.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === pid);
+      state.playlists = state.playlists.filter(p => p.id !== pid);
+      if (state.currentView === pid) state.currentView = 'all';
       saveState();
       showToast(tr('toastPlDeleted')(pl ? pl.name : ''));
       renderAll();
@@ -5300,7 +5352,7 @@
             : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
           const star = pl.favorite ? `<span style="color:var(--ng-primary);font-size:12px;flex-shrink:0;">★</span>` : '';
           return `
-            <button onclick="setView('${pl.id}')" class="nav-item ${state.currentView === pl.id ? 'active' : ''}">
+            <button onclick="setView('${pl.id}')" oncontextmenu="openPlaylistMenu('${pl.id}', event)" class="nav-item ${state.currentView === pl.id ? 'active' : ''}">
               <span class="nav-item-label">
                 ${icon}
                 <span class="truncate">${escapeHtml(pl.name)}</span>
@@ -5381,6 +5433,7 @@
       const list = getFilteredTracks();
       const container = document.getElementById('track-list');
       const empty = document.getElementById('empty-state');
+      const editPlBtn = document.getElementById('edit-playlist-btn');
       const delPlBtn = document.getElementById('delete-playlist-btn');
       const favPlBtn = document.getElementById('fav-playlist-btn');
       const sharePlBtn = document.getElementById('share-playlist-btn');
@@ -5399,6 +5452,7 @@
       if (state.currentView.startsWith('pl-')) {
         const pl = state.playlists.find(p => p.id === state.currentView);
         document.getElementById('view-title').textContent = pl ? pl.name : tr('playlistsHeading');
+        if (editPlBtn) editPlBtn.classList.remove('hidden');
         delPlBtn.classList.remove('hidden');
         favPlBtn.classList.remove('hidden');
         if (sharePlBtn) sharePlBtn.classList.remove('hidden');
@@ -5406,6 +5460,7 @@
         favPlBtn.textContent = (pl && pl.favorite) ? tr('btnUnfavAlbum') : tr('btnFavAlbum');
       } else {
         document.getElementById('view-title').textContent = titles[state.currentView] || tr('navAll');
+        if (editPlBtn) editPlBtn.classList.add('hidden');
         delPlBtn.classList.add('hidden');
         favPlBtn.classList.add('hidden');
         if (sharePlBtn) sharePlBtn.classList.add('hidden');
@@ -6039,9 +6094,10 @@
       showToast(tr('toastAlbumCreated')(albumName, checked.length));
     }
 
-    function toggleCurrentPlaylistFavorite() {
-      if (!state.currentView.startsWith('pl-')) return;
-      const pl = state.playlists.find(p => p.id === state.currentView);
+    function toggleCurrentPlaylistFavorite(targetPlId) {
+      const pid = targetPlId || state.currentView;
+      if (!pid || !pid.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === pid);
       if (!pl) return;
       pl.favorite = !pl.favorite;
       saveState();
@@ -6169,6 +6225,123 @@
       if (cb) cb.checked = true;
       const inp = document.getElementById('album-existing-name');
       if (inp) inp.focus();
+    }
+
+    function openPlaylistMenu(plId, ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      const pl = state.playlists.find(p => p.id === plId);
+      const menu = document.getElementById('track-context-menu');
+      if (!pl || !menu) return;
+      activeMenuTrackId = null;
+
+      menu.innerHTML = `
+        <button class="track-menu-item" onclick="closeTrackMenu(); setView('${plId}'); playAllVisible();">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>${tr('btnPlayAll')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); openEditPlaylist('${plId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>${tr('menuEditAlbum')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); toggleCurrentPlaylistFavorite('${plId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="${pl.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>${pl.favorite ? tr('btnUnfavAlbum') : tr('btnFavAlbum')}</span>
+        </button>
+        <button class="track-menu-item" onclick="closeTrackMenu(); shareCurrentPlaylist('${plId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>${tr('menuShareAlbum')}</span>
+        </button>
+        <div class="track-menu-divider"></div>
+        <button class="track-menu-item danger" onclick="closeTrackMenu(); deleteCurrentPlaylist('${plId}');">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>${tr('menuDeleteAlbum')}</span>
+        </button>
+      `;
+
+      menu.classList.remove('hidden');
+      const menuRect = menu.getBoundingClientRect();
+      const pad = 10;
+      let left = ev ? ev.clientX : pad;
+      let top = ev ? ev.clientY : pad;
+      if (left + menuRect.width > window.innerWidth - pad) left = Math.max(pad, left - menuRect.width);
+      if (top + menuRect.height > window.innerHeight - pad) top = Math.max(pad, top - menuRect.height);
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    let editingPlaylistId = null;
+    let editingPlaylistSelectedSet = new Set();
+
+    function openEditPlaylist(targetPlId) {
+      const pid = targetPlId || state.currentView;
+      if (!pid || !pid.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === pid);
+      if (!pl) return;
+      editingPlaylistId = pl.id;
+      editingPlaylistSelectedSet = new Set(pl.trackIds || []);
+      const nameInp = document.getElementById('edit-pl-name-input');
+      const favCb = document.getElementById('edit-pl-fav-cb');
+      const filterInp = document.getElementById('edit-pl-filter-input');
+      if (nameInp) nameInp.value = pl.name || '';
+      if (favCb) favCb.checked = !!pl.favorite;
+      if (filterInp) filterInp.value = '';
+      renderEditPlaylistTracks('');
+      openModal('edit-playlist-modal');
+      if (nameInp) setTimeout(() => { nameInp.focus(); nameInp.select(); }, 30);
+    }
+
+    function toggleEditPlaylistTrack(trackId, checked) {
+      if (checked) editingPlaylistSelectedSet.add(trackId);
+      else editingPlaylistSelectedSet.delete(trackId);
+    }
+
+    function renderEditPlaylistTracks(filterText = '') {
+      const list = document.getElementById('edit-pl-tracks-list');
+      if (!list) return;
+      const q = String(filterText || '').trim().toLowerCase();
+      const tracks = q
+        ? state.tracks.filter(t => (t.title || '').toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q))
+        : state.tracks;
+      if (tracks.length === 0) {
+        list.innerHTML = `<p class="hint-text" style="text-align:center;padding:12px;">${tr('emptyNoResults')}</p>`;
+        return;
+      }
+      list.innerHTML = tracks.map(t => {
+        const isChecked = editingPlaylistSelectedSet.has(t.id);
+        return `
+          <label class="assign-item" style="cursor:pointer;">
+            <span style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleEditPlaylistTrack('${t.id}', this.checked)" style="accent-color:var(--ng-primary);width:15px;height:15px;flex-shrink:0;" />
+              <span class="truncate" style="font-size:13px;">${escapeHtml(t.title)}</span>
+            </span>
+            <span class="truncate" style="font-size:11px;color:var(--ng-muted);max-width:110px;">${escapeHtml(t.artist)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function saveEditPlaylist(e) {
+      e.preventDefault();
+      const pl = state.playlists.find(p => p.id === editingPlaylistId);
+      if (!pl) return;
+      const nameInp = document.getElementById('edit-pl-name-input');
+      const favCb = document.getElementById('edit-pl-fav-cb');
+      const newName = (nameInp?.value || '').trim();
+      if (!newName) return;
+      pl.name = newName;
+      pl.favorite = !!(favCb && favCb.checked);
+      // Preserve existing order for kept tracks, append newly added tracks
+      const kept = (pl.trackIds || []).filter(id => editingPlaylistSelectedSet.has(id));
+      const keptSet = new Set(kept);
+      const added = state.tracks.map(t => t.id).filter(id => editingPlaylistSelectedSet.has(id) && !keptSet.has(id));
+      pl.trackIds = [...kept, ...added];
+      saveState();
+      closeModal('edit-playlist-modal');
+      renderAll();
+      showToast(tr('toastAlbumUpdated')(pl.name));
     }
 
     document.addEventListener('click', (e) => {
@@ -7329,9 +7502,10 @@
     }
 
     // Share / Copy Playlist
-    function shareCurrentPlaylist() {
-      if (!state.currentView.startsWith('pl-')) return;
-      const pl = state.playlists.find(p => p.id === state.currentView);
+    function shareCurrentPlaylist(targetPlId) {
+      const pid = targetPlId || state.currentView;
+      if (!pid || !pid.startsWith('pl-')) return;
+      const pl = state.playlists.find(p => p.id === pid);
       if (!pl) return;
       const tracks = (pl.trackIds || []).map(id => state.tracks.find(t => t.id === id)).filter(Boolean);
       const lines = [`🎵 ${pl.name} (${tracks.length}) — Kyusic`, ''];
