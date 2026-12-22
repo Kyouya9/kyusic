@@ -1867,11 +1867,6 @@
         </div>
 
         <div class="topbar-actions">
-          <button id="pin-top-btn" onclick="toggleAlwaysOnTop()" class="btn-outline hidden" title="Always on Top (Pin above windows)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-            <span class="hide-sm" data-i18n="btnPinTop">Pin</span>
-          </button>
-
           <button id="mini-toggle-btn" onclick="toggleMiniMode()" class="btn-outline" title="Mini Player Mode">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
             <span class="hide-sm" data-i18n="btnMiniView">Mini</span>
@@ -1953,9 +1948,6 @@
       <div class="np-header">
         <h3 class="np-header-title" data-i18n="npPanelTitle">Now Playing</h3>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button id="mini-pin-btn" class="icon-btn hidden" onclick="toggleAlwaysOnTop()" title="Always on Top" aria-label="Pin above windows">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-          </button>
           <button id="mini-expand-btn" class="btn-outline" onclick="toggleMiniMode(false)" style="padding:5px 10px;font-size:12px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span data-i18n="btnExpandView">Expand</span>
@@ -2490,22 +2482,6 @@
               </div>
               <input id="opacity-slider" type="range" min="35" max="100" step="1" value="100" class="nagham-range" style="--fill:100%;" oninput="onWindowOpacityInput(this.value, false)" onchange="onWindowOpacityInput(this.value, true)" aria-label="Window Opacity" />
             </div>
-
-            <!-- Always on Top (Kyusic Desktop only) -->
-            <button id="set-ontop-btn" onclick="toggleAlwaysOnTop()" class="settings-row hidden">
-              <span class="settings-row-left">
-                <span class="settings-row-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-                </span>
-                <span class="settings-row-meta">
-                  <span class="settings-row-title" data-i18n="setOnTopTitle">Always on Top</span>
-                  <span class="settings-row-sub" data-i18n="setOnTopSub">Keep Kyusic pinned above games &amp; apps</span>
-                </span>
-              </span>
-              <span class="settings-row-right">
-                <span id="set-ontop-pill" class="settings-pill mono">OFF</span>
-              </span>
-            </button>
 
             <!-- Dynamic Cover Glow -->
             <button id="set-glow-btn" onclick="toggleDynamicCoverGlow()" class="settings-row">
@@ -6574,41 +6550,6 @@
           opSlider.style.setProperty('--fill', ((pct - 35) / 65) * 100 + '%');
           opLbl.textContent = pct + '%';
         }
-        desktopAlwaysOnTop = !!cfg.alwaysOnTop;
-        ['pin-top-btn', 'mini-pin-btn', 'set-ontop-btn'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.classList.remove('hidden');
-        });
-        syncAlwaysOnTopUI();
-      } catch (_) {}
-    }
-
-    let desktopAlwaysOnTop = false;
-
-    function syncAlwaysOnTopUI() {
-      const topPin = document.getElementById('pin-top-btn');
-      const miniPin = document.getElementById('mini-pin-btn');
-      const setRow = document.getElementById('set-ontop-btn');
-      const setPill = document.getElementById('set-ontop-pill');
-      if (topPin) topPin.classList.toggle('is-active', desktopAlwaysOnTop);
-      if (miniPin) miniPin.style.color = desktopAlwaysOnTop ? 'var(--ng-primary)' : '';
-      if (setRow) setRow.classList.toggle('is-active', desktopAlwaysOnTop);
-      if (setPill) {
-        setPill.textContent = desktopAlwaysOnTop ? 'ON' : 'OFF';
-        setPill.classList.toggle('is-on', desktopAlwaysOnTop);
-      }
-    }
-
-    async function toggleAlwaysOnTop() {
-      desktopAlwaysOnTop = !desktopAlwaysOnTop;
-      syncAlwaysOnTopUI();
-      try {
-        await fetch('/__desktop-ontop', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ alwaysOnTop: desktopAlwaysOnTop })
-        });
-        showToast(desktopAlwaysOnTop ? tr('toastPinOn') : tr('toastPinOff'));
       } catch (_) {}
     }
 
