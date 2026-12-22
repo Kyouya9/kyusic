@@ -4113,11 +4113,15 @@
                 onTrackEnded();
               }
             },
-            onError: () => {
+            onError: (ev) => {
               const cur = getCurrentTrack();
               if (cur && cur.source === 'youtube') {
                 state.isPlaying = false;
-                showToast(tr('toastStreamErr'));
+                const code = ev && ev.data;
+                const blocked = code === 101 || code === 150 || code === 153;
+                showToast(blocked
+                  ? (state.lang === 'ar' ? 'يوتيوب ميوزك / صاحب القناة مانع تشغيل هذا المقطع خارج يوتيوب — جرب نسخة عادية أو SoundCloud' : 'YouTube blocked external playback for this track — try a regular YouTube or SoundCloud link')
+                  : tr('toastStreamErr'));
                 renderAll();
               }
             }
@@ -6959,7 +6963,9 @@
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const text = (e.clipboardData?.getData('text') || '').trim();
-      if (!text || !detectSmartLinkType(text)) return;
+      const detected = text ? detectSmartLinkType(text) : null;
+      if (!detected) return;
+      if (detected.type === 'url' && !/\.(mp3|wav|ogg|flac|m4a|aac|opus)(\?.*)?$/i.test(text)) return;
       e.preventDefault();
       const urlInp = document.getElementById('smart-url-input');
       const titleInp = document.getElementById('smart-title-input');
