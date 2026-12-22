@@ -1812,31 +1812,41 @@
       background-position: center;
       background-repeat: no-repeat;
       opacity: 0;
-      transform: scale(1.06);
-      filter: blur(12px) saturate(1.2);
+      transform: scale(1.03);
+      filter: blur(3px) saturate(1.15);
       transition: opacity 0.35s ease;
     }
+    #ambient-cover-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ng-primary) 18%, color-mix(in srgb, var(--ng-bg) 38%, transparent)) 0%,
+        color-mix(in srgb, var(--ng-bg) 62%, transparent) 100%
+      );
+    }
     body.cover-bg-on #ambient-cover-bg {
-      opacity: 0.34;
+      opacity: 0.72;
     }
     body.cover-bg-on #app-shell {
       position: relative;
       z-index: 1;
       background: transparent;
     }
+    body.cover-bg-on .main-col,
+    body.cover-bg-on .content-scroll {
+      background-color: transparent;
+    }
     body.cover-bg-on #sidebar,
     body.cover-bg-on #now-playing-panel,
     body.cover-bg-on .topbar,
     body.cover-bg-on .player-bar {
-      background-color: color-mix(in srgb, var(--ng-sidebar) 76%, transparent);
-    }
-    body.cover-bg-on .main-col,
-    body.cover-bg-on .content-scroll {
-      background-color: color-mix(in srgb, var(--ng-bg) 58%, transparent);
+      background-color: color-mix(in srgb, var(--ng-sidebar) 62%, transparent);
     }
     body.cover-bg-on .hero-card,
     body.cover-bg-on .track-list-card {
-      background-color: color-mix(in srgb, var(--ng-card) 74%, transparent);
+      background-color: color-mix(in srgb, var(--ng-card) 58%, transparent);
     }
   </style>
 </head>
