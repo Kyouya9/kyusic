@@ -272,6 +272,71 @@
       color: var(--ng-muted);
       line-height: 1.5;
     }
+    .sidebar-color-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ng-muted);
+    }
+    .sidebar-color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 22px);
+      gap: 6px;
+    }
+    .sidebar-color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .sidebar-color-swatch:hover {
+      transform: scale(1.1);
+    }
+    .sidebar-color-swatch.active {
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Cyber dark-tinted aesthetic (activated by the 9 sidebar swatches, 0% extra RAM) */
+    html[data-cyber="1"] .content-scroll {
+      background-image: radial-gradient(ellipse 80% 42% at 50% 0%, color-mix(in srgb, var(--ng-primary) 18%, transparent), transparent 68%);
+    }
+    html[data-cyber="1"] #now-playing-panel {
+      background-image: radial-gradient(ellipse 100% 34% at 50% 0%, color-mix(in srgb, var(--ng-primary) 16%, transparent), transparent 64%);
+    }
+    html[data-cyber="1"] .hero-card,
+    html[data-cyber="1"] .track-list-card,
+    html[data-cyber="1"] .modal-box,
+    html[data-cyber="1"] .track-menu {
+      border-radius: 8px;
+      background-image: linear-gradient(180deg, color-mix(in srgb, var(--ng-primary) 9%, transparent) 0%, transparent 48%);
+    }
+    html[data-cyber="1"] .nav-item,
+    html[data-cyber="1"] .btn-primary,
+    html[data-cyber="1"] .btn-outline,
+    html[data-cyber="1"] .btn-soft,
+    html[data-cyber="1"] .text-input {
+      border-radius: 6px;
+    }
+    html[data-cyber="1"] .nav-item.active {
+      background: var(--ng-primary);
+      color: var(--ng-primary-fg);
+    }
+    html[data-cyber="1"] .nav-item.active .nav-count {
+      color: var(--ng-primary-fg);
+      opacity: 0.85;
+    }
+    html[data-cyber="1"] .track-row.is-current {
+      background: color-mix(in srgb, var(--ng-primary) 16%, transparent);
+    }
 
     /* Main Column */
     .main-col {
@@ -1846,8 +1911,12 @@
         </div>
       </nav>
 
-      <div class="sidebar-footer" data-i18n="sidebarTip">
-        Drag &amp; drop MP3, WAV, M4A, or FLAC files anywhere to add them instantly.
+      <div class="sidebar-footer">
+        <div class="sidebar-color-head">
+          <span data-i18n="sidebarColors">Colors</span>
+          <button type="button" class="nav-link-action" onclick="openModal('theme-modal')" data-i18n="sidebarColorsMore">Custom</button>
+        </div>
+        <div id="sidebar-color-grid" class="sidebar-color-grid"></div>
       </div>
     </aside>
 
@@ -2893,6 +2962,8 @@
         newPlaylistShort: '+ New',
         noPlaylistsYet: 'No playlists yet',
         sidebarTip: 'Drag & drop MP3, WAV, M4A, or FLAC files anywhere to add them instantly.',
+        sidebarColors: 'Colors',
+        sidebarColorsMore: 'Custom',
         searchPlaceholder: 'Search songs or artists...',
         btnThemes: 'Themes',
         btnEq: 'EQ',
@@ -3199,6 +3270,8 @@
         newPlaylistShort: '+ جديد',
         noPlaylistsYet: 'لا توجد قوائم بعد',
         sidebarTip: 'اسحب ملفات MP3 أو WAV أو M4A وأفلتها في أي مكان لإضافتها فوراً.',
+        sidebarColors: 'الألوان',
+        sidebarColorsMore: 'تخصيص',
         searchPlaceholder: 'ابحث باسم الأغنية أو الفنان...',
         btnThemes: 'الثيمات',
         btnEq: 'المعادل',
@@ -3496,6 +3569,15 @@
     // 1. THEME PRESETS & DYNAMIC COLOR ENGINE
     // =========================================================================
     const THEME_PRESETS = [
+      { id: 'cyber-crimson', name: { en: 'Cyber Crimson',   ar: 'قرمزي سايبر' },      primary: '#e11d48', bg: '#10060a', card: '#190b10', fg: '#fdf2f5', cyber: true },
+      { id: 'cyber-orange',  name: { en: 'Cyber Orange',    ar: 'برتقالي سايبر' },    primary: '#f97316', bg: '#100804', card: '#1a0f08', fg: '#fff7ed', cyber: true },
+      { id: 'cyber-green',   name: { en: 'Cyber Emerald',   ar: 'أخضر سايبر' },       primary: '#22c55e', bg: '#050f09', card: '#0c1911', fg: '#f0fdf4', cyber: true },
+      { id: 'cyber-blue',    name: { en: 'Cyber Blue',      ar: 'أزرق سايبر' },       primary: '#3b82f6', bg: '#060a14', card: '#0e1526', fg: '#eff6ff', cyber: true },
+      { id: 'cyber-violet',  name: { en: 'Cyber Violet',    ar: 'بنفسجي سايبر' },     primary: '#a855f7', bg: '#0d0614', card: '#170d24', fg: '#faf5ff', cyber: true },
+      { id: 'cyber-pink',    name: { en: 'Cyber Pink',      ar: 'وردي سايبر' },       primary: '#ec4899', bg: '#13060e', card: '#1f0c18', fg: '#fdf2f8', cyber: true },
+      { id: 'cyber-cyan',    name: { en: 'Cyber Cyan',      ar: 'سماوي سايبر' },      primary: '#06b6d4', bg: '#050e12', card: '#0c1920', fg: '#ecfeff', cyber: true },
+      { id: 'cyber-amber',   name: { en: 'Cyber Gold',      ar: 'ذهبي سايبر' },       primary: '#eab308', bg: '#110d04', card: '#1c1609', fg: '#fefce8', cyber: true },
+      { id: 'cyber-mono',    name: { en: 'Cyber Mono',      ar: 'رمادي مونو' },       primary: '#e2e8f0', bg: '#09090b', card: '#141418', fg: '#f8fafc', cyber: true },
       { id: 'emerald',       name: { en: 'Obsidian Emerald', ar: 'زمردي داكن' },        primary: '#1db954', bg: '#0c0e12', card: '#161a22', fg: '#f3f5f8' },
       { id: 'teal',          name: { en: 'Midnight Teal',    ar: 'فيروزي ليلي' },       primary: '#14b8a6', bg: '#0f1115', card: '#181c24', fg: '#f3f5f8' },
       { id: 'crimson',       name: { en: 'Crimson Studio',   ar: 'أحمر استوديو' },      primary: '#f43f5e', bg: '#0d0c10', card: '#18151d', fg: '#f8f5f7' },
@@ -3510,6 +3592,25 @@
       { id: 'velvet-rose',   name: { en: 'Velvet Rose',           ar: 'وردي مخملي (داكن)' },    primary: '#f472b6', bg: '#150d14', card: '#211520', fg: '#fdf2f8' },
       { id: 'livery-sakura', name: { en: 'Sakura Pink Livery',    ar: 'ليفري وردي ساكورا' },    primary: '#ec4899', bg: '#180e16', card: '#241521', fg: '#fdf2f8', livery: 'sakura',  swatch: 'linear-gradient(135deg,#ec4899 45%,#f9a8d4 45% 75%,#fb7185 75%)' }
     ];
+
+    // 3x3 instant sidebar swatch order matching the visual palette grid
+    const SIDEBAR_SWATCH_IDS = [
+      'cyber-orange', 'cyber-green', 'cyber-crimson',
+      'cyber-blue',   'cyber-violet', 'cyber-pink',
+      'cyber-cyan',   'cyber-amber',  'cyber-mono'
+    ];
+
+    function renderSidebarColorSwatches() {
+      const grid = document.getElementById('sidebar-color-grid');
+      if (!grid) return;
+      grid.innerHTML = SIDEBAR_SWATCH_IDS.map(id => {
+        const p = THEME_PRESETS.find(t => t.id === id);
+        if (!p) return '';
+        const active = state.themePreset === p.id ? 'active' : '';
+        const label = p.name[state.lang] || p.name.en;
+        return `<button type="button" class="sidebar-color-swatch ${active}" style="background:${p.primary};" title="${label}" aria-label="${label}" onclick="applyThemePreset('${p.id}')"></button>`;
+      }).join('');
+    }
 
     function hexToRgb(hex) {
       const h = (hex || '#000000').replace('#', '');
@@ -3546,12 +3647,19 @@
         document.documentElement.removeAttribute('data-livery');
         if (ribbon) ribbon.classList.add('hidden');
       }
+      if (preset && preset.cyber) {
+        document.documentElement.setAttribute('data-cyber', '1');
+      } else {
+        document.documentElement.removeAttribute('data-cyber');
+      }
 
       const root = document.documentElement.style;
       const isDarkBg = luminance(colors.bg) < 0.5;
       const sidebar = mixHex(colors.bg, colors.card, 0.55);
       const surface = isDarkBg ? mixHex(colors.card, '#ffffff', 0.08) : mixHex(colors.card, '#000000', 0.06);
-      const border = isDarkBg ? mixHex(colors.card, '#ffffff', 0.14) : mixHex(colors.card, '#000000', 0.12);
+      const border = (preset && preset.cyber)
+        ? mixHex(colors.card, colors.primary, 0.28)
+        : (isDarkBg ? mixHex(colors.card, '#ffffff', 0.14) : mixHex(colors.card, '#000000', 0.12));
       const muted = mixHex(colors.fg, colors.bg, 0.42);
       const primaryFg = luminance(colors.primary) > 0.56 ? '#091114' : '#ffffff';
 
@@ -3570,6 +3678,7 @@
 
       syncThemeColors();
       syncThemeModalInputs();
+      renderSidebarColorSwatches();
     }
 
     function applyThemePreset(id) {
