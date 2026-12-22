@@ -283,6 +283,24 @@
       text-transform: uppercase;
       color: var(--ng-muted);
     }
+    .sidebar-color-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+    .sidebar-color-toggle:hover { color: var(--ng-fg); }
+    .sidebar-color-arrow { transition: transform 0.16s ease; }
+    .sidebar-footer.collapsed .sidebar-color-head { margin-bottom: 0; }
+    .sidebar-footer.collapsed .sidebar-color-arrow { transform: rotate(-90deg); }
+    .sidebar-footer.collapsed .sidebar-color-grid { display: none; }
     .sidebar-color-grid {
       display: grid;
       grid-template-columns: repeat(3, 22px);
@@ -1949,9 +1967,12 @@
         </div>
       </nav>
 
-      <div class="sidebar-footer">
+      <div id="sidebar-colors-footer" class="sidebar-footer">
         <div class="sidebar-color-head">
-          <span data-i18n="sidebarColors">Colors</span>
+          <button type="button" class="sidebar-color-toggle" onclick="toggleSidebarColors()" aria-label="Toggle Colors">
+            <svg class="sidebar-color-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <span data-i18n="sidebarColors">Colors</span>
+          </button>
           <button type="button" class="nav-link-action" onclick="openModal('theme-modal')" data-i18n="sidebarColorsMore">Custom</button>
         </div>
         <div id="sidebar-color-grid" class="sidebar-color-grid"></div>
@@ -3672,6 +3693,20 @@
         const label = p.name[state.lang] || p.name.en;
         return `<button type="button" class="sidebar-color-swatch ${active}" style="background:${p.primary};" title="${label}" aria-label="${label}" onclick="applyThemePreset('${p.id}')"></button>`;
       }).join('');
+      applySidebarColorsCollapsed();
+    }
+
+    function applySidebarColorsCollapsed() {
+      const footer = document.getElementById('sidebar-colors-footer');
+      if (!footer) return;
+      const collapsed = localStorage.getItem('kyusic_colors_collapsed') === '1';
+      footer.classList.toggle('collapsed', collapsed);
+    }
+
+    function toggleSidebarColors() {
+      const collapsed = localStorage.getItem('kyusic_colors_collapsed') === '1';
+      localStorage.setItem('kyusic_colors_collapsed', collapsed ? '0' : '1');
+      applySidebarColorsCollapsed();
     }
 
     function hexToRgb(hex) {
