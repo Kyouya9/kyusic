@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, Menu } = require('electron');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -49,6 +49,7 @@ if (!desktopConfig.hardwareAcceleration) {
   app.commandLine.appendSwitch('disable-gpu');
   app.commandLine.appendSwitch('disable-gpu-compositing');
 }
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 let mainWindow = null;
 let server = null;
@@ -427,7 +428,9 @@ async function createWindow() {
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      backgroundThrottling: true,
+      spellcheck: false
     }
   };
   if (useAcrylic) {
@@ -442,6 +445,7 @@ async function createWindow() {
   }
 
   mainWindow.setMenuBarVisibility(false);
+  mainWindow.webContents.setBackgroundThrottling(true);
   if (useAcrylic && typeof mainWindow.setBackgroundMaterial === 'function') {
     try { mainWindow.setBackgroundMaterial('acrylic'); } catch (_) {}
   }
@@ -470,6 +474,7 @@ async function createWindow() {
   });
 }
 
+Menu.setApplicationMenu(null);
 app.whenReady().then(createWindow);
 
 app.on('window-all-closed', () => {
